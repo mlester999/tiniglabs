@@ -7,6 +7,8 @@ import {
   Globe,
   HardDrive,
   MessageSquareText,
+  PanelLeftClose,
+  PanelLeftOpen,
   Terminal,
 } from "lucide-react";
 import type { IntegrationSnippets } from "../types";
@@ -104,6 +106,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
   const [setupMode, setSetupMode] = useState<"prompt" | "manual">("prompt");
   const [promptSource, setPromptSource] = useState<"local" | "github">("local");
   const [sidebarMode, setSidebarMode] = useState<"mcp" | "cli">("mcp");
+  const [agentListOpen, setAgentListOpen] = useState(true);
 
   if (!integrations) {
     return (
@@ -121,14 +124,25 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
 
   return (
     <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden">
-      {/* Left Panel (Desktop/Tablet) / Top Horizontal Agent Bar (Mobile) */}
+      {/* Left Panel (Desktop/Tablet, collapsible) / Top Horizontal Agent Bar (Mobile) */}
+      {agentListOpen && (
       <aside className="md:w-[260px] shrink-0 border-b md:border-b-0 md:border-r border-white/[0.07] bg-[#0E0E11] p-4 flex flex-col gap-3 md:overflow-y-auto">
         <div className="flex items-center justify-between md:block gap-2">
-          <div>
-            <h1 className="text-sm font-semibold text-zinc-100">Connect an app or agent</h1>
-            <p className="text-[11px] text-zinc-500 mt-0.5 hidden md:block">
-              Paste 1 prompt into Claude Code, Codex, or Antigravity.
-            </p>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <h1 className="text-sm font-semibold text-zinc-100">Connect an app or agent</h1>
+              <p className="text-[11px] text-zinc-500 mt-0.5 hidden md:block">
+                Paste 1 prompt into Claude Code, Codex, or Antigravity.
+              </p>
+            </div>
+            <button
+              onClick={() => setAgentListOpen(false)}
+              className="hidden md:flex p-1.5 rounded-md text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.06] transition cursor-pointer shrink-0"
+              title="Hide agent list"
+              aria-label="Hide agent list"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
           </div>
 
           <div className="grid grid-cols-2 bg-[#0B0B0D] border border-white/[0.08] rounded-lg p-0.5 gap-0.5 md:mt-3 shrink-0">
@@ -191,10 +205,21 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
           Runs on your GPU or CPU over stdio MCP. No sign-in required.
         </div>
       </aside>
+      )}
 
       {/* Right Guided 1-2-3 Stepper */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-7 py-6">
         <div className="max-w-2xl space-y-7">
+          {!agentListOpen && (
+            <button
+              onClick={() => setAgentListOpen(true)}
+              className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg panel hover:border-white/[0.18] text-xs font-medium text-zinc-300 hover:text-zinc-100 transition cursor-pointer"
+              aria-label="Show agent list"
+            >
+              <PanelLeftOpen className="w-3.5 h-3.5" />
+              <span>Agents ({activeAgent.name})</span>
+            </button>
+          )}
           {selectedAgent !== "cli" ? (
             <>
               {/* STEP 1 */}

@@ -7,6 +7,8 @@ import {
   Home,
   Menu,
   Mic,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   X,
 } from "lucide-react";
@@ -53,6 +55,13 @@ const DEFAULT_MASTERING: MasteringSettings = {
 export const App: React.FC = () => {
   const [page, setPage] = useState<NavPage>("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("tinig.leftSidebar") !== "hidden";
+    } catch {
+      return true;
+    }
+  });
   const [health, setHealth] = useState<HardwareHealth | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [voices, setVoices] = useState<VoiceProfile[]>([]);
@@ -146,6 +155,29 @@ export const App: React.FC = () => {
       .catch((err) => console.error("Init error:", err));
   }, []);
 
+  const toggleDesktopSidebar = useCallback(() => {
+    setDesktopSidebarOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("tinig.leftSidebar", next ? "open" : "hidden");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+        e.preventDefault();
+        toggleDesktopSidebar();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [toggleDesktopSidebar]);
+
   const navigate = (next: NavPage) => {
     setPage(next);
     setMobileMenuOpen(false);
@@ -228,6 +260,15 @@ export const App: React.FC = () => {
             aria-label="Close navigation"
           >
             <X className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={toggleDesktopSidebar}
+            className="hidden lg:flex p-1.5 rounded-lg text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.06] transition cursor-pointer"
+            title="Hide left sidebar (Ctrl+B)"
+            aria-label="Hide left sidebar"
+          >
+            <PanelLeftClose className="w-4 h-4" />
           </button>
         </div>
 
@@ -325,13 +366,58 @@ export const App: React.FC = () => {
 
       {/* Main Layout */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Desktop Persistent Left Rail */}
-        <nav className="hidden lg:block w-[228px] shrink-0 border-r border-white/[0.07] bg-[#0E0E11]">
-          {SidebarContent}
-        </nav>
+        {/* Desktop Collapsible Left Rail */}
+        {desktopSidebarOpen && (
+          <nav className="hidden lg:block w-[228px] shrink-0 border-r border-white/[0.07] bg-[#0E0E11]">
+            {SidebarContent}
+          </nav>
+        )}
 
-        {/* Active View */}
-        <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
+        {/* Active View Column */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          {/* Desktop Slim Restore Bar (only shown when left sidebar is hidden) */}
+          {!desktopSidebarOpen && (
+            <div className="hidden lg:flex h-11 shrink-0 border-b border-white/[0.07] bg-[#0E0E11] px-4 items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  onClick={toggleDesktopSidebar}
+                  className="px-2 py-1 rounded-md border border-white/[0.09] hover:bg-white/[0.06] text-xs font-medium text-zinc-300 hover:text-zinc-100 flex items-center gap-1.5 transition cursor-pointer"
+                  title="Show left sidebar (Ctrl+B)"
+                  aria-label="Show left sidebar"
+                >
+                  <PanelLeftOpen className="w-3.5 h-3.5" />
+                  <span>Sidebar</span>
+                </button>
+                <span className="text-zinc-700">|</span>
+                <div className="flex items-center gap-1">
+                  {navItems.map((item) => (
+                    <button
+                      key={item.id}
+                      onClick={() => navigate(item.id)}
+                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                        page === item.id
+                          ? "bg-white/[0.1] text-zinc-100"
+                          : "text-zinc-500 hover:text-zinc-200"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {health?.performance && (
+                <button
+                  onClick={() => navigate("settings")}
+                  className="text-[11px] font-mono text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <span>{health.performance.acceleratorName}</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
           {page === "home" && (
             <HomePage
               voices={voices}
@@ -393,7 +479,8 @@ export const App: React.FC = () => {
               }}
             />
           )}
-        </main>
+          </main>
+        </div>
       </div>
 
       {/* Persistent Responsive Bottom Transport & Waveform */}

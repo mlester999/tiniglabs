@@ -10,6 +10,8 @@ import {
   Gauge,
   Layers,
   Mic,
+  PanelRightClose,
+  PanelRightOpen,
   Play,
   Plus,
   SlidersHorizontal,
@@ -182,7 +184,26 @@ export const DirectorStudio: React.FC<Props> = ({
 }) => {
   const [editorMode, setEditorMode] = useState<"visual" | "code">("visual");
   const [inspectorTab, setInspectorTab] = useState<"voice" | "mastering" | "hardware">("voice");
-  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [inspectorOpen, setInspectorOpen] = useState(false); // mobile/tablet drawer
+  const [desktopInspectorOpen, setDesktopInspectorOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("tinig.rightInspector") !== "hidden";
+    } catch {
+      return true;
+    }
+  });
+
+  const toggleDesktopInspector = () => {
+    setDesktopInspectorOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("tinig.rightInspector", next ? "open" : "hidden");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
   const [rawCode, setRawCode] = useState<string>(() => beatsToScript(beats, primaryVoiceId));
   const [format, setFormat] = useState<OutputFormat>("wav");
   const [seed, setSeed] = useState(42);
@@ -405,6 +426,14 @@ export const DirectorStudio: React.FC<Props> = ({
           aria-label="Close inspector"
         >
           <X className="w-4 h-4" />
+        </button>
+        <button
+          onClick={toggleDesktopInspector}
+          className="hidden xl:flex p-1.5 rounded-lg text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.06] transition cursor-pointer"
+          title="Hide right inspector"
+          aria-label="Hide right inspector"
+        >
+          <PanelRightClose className="w-4 h-4" />
         </button>
       </div>
 
@@ -772,6 +801,21 @@ export const DirectorStudio: React.FC<Props> = ({
               <span>{primaryVoice?.name || "Voice"} &amp; EQ</span>
             </button>
 
+            {/* Desktop Right Inspector Toggle (xl+) */}
+            <button
+              onClick={toggleDesktopInspector}
+              className="hidden xl:flex px-2.5 py-1.5 rounded-lg border border-white/[0.1] hover:bg-white/[0.06] text-xs font-medium text-zinc-300 hover:text-zinc-100 items-center gap-1.5 transition cursor-pointer"
+              title={desktopInspectorOpen ? "Hide right inspector" : "Show right inspector"}
+              aria-label={desktopInspectorOpen ? "Hide right inspector" : "Show right inspector"}
+            >
+              {desktopInspectorOpen ? (
+                <PanelRightClose className="w-3.5 h-3.5" />
+              ) : (
+                <PanelRightOpen className="w-3.5 h-3.5" />
+              )}
+              <span>{desktopInspectorOpen ? "Hide Panel" : `${primaryVoice?.name || "Voice"} & EQ`}</span>
+            </button>
+
             {rendering ? (
               <button
                 onClick={handleCancel}
@@ -1082,10 +1126,12 @@ export const DirectorStudio: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Desktop Right Inspector (xl+) */}
-      <aside className="hidden xl:flex w-[340px] shrink-0 border-l border-white/[0.07] bg-[#0E0E11] flex-col min-h-0 overflow-hidden">
-        {InspectorBody}
-      </aside>
+      {/* Desktop Collapsible Right Inspector (xl+) */}
+      {desktopInspectorOpen && (
+        <aside className="hidden xl:flex w-[340px] shrink-0 border-l border-white/[0.07] bg-[#0E0E11] flex-col min-h-0 overflow-hidden">
+          {InspectorBody}
+        </aside>
+      )}
 
       {/* Mobile / Tablet Slide-Over Inspector Drawer (< xl) */}
       {inspectorOpen && (
