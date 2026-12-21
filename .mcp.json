@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "voxdirector": {
+      "command": "node",
+      "args": ["./bin/voxdirector.js", "mcp"]
+    }
+  }
+}

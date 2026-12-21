@@ -1,0 +1,85 @@
+{
+  "name": "voxdirector",
+  "version": "1.0.0",
+  "description": "Open-source local AI Voiceover & Director Studio powered by VoxCPM2 + llama.cpp Vulkan, with Web Studio UI, CLI, MCP Server, and Agent Skills for Claude Code, Codex, and Antigravity.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "keywords": [
+    "tts",
+    "voxcpm2",
+    "llama-cpp",
+    "vulkan",
+    "mcp",
+    "model-context-protocol",
+    "ai-voiceover",
+    "tagalog-tts",
+    "filipino-tts",
+    "director-mode",
+    "voice-cloning",
+    "voice-design",
+    "claude-code",
+    "codex",
+    "antigravity",
+    "agent-skills"
+  ],
+  "bin": {
+    "voxdirector": "./bin/voxdirector.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./mcp": "./dist/mcp/server.js"
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "skills/",
+    "voices/builtin/manifest.json",
+    "voices/builtin/*.wav",
+    "templates/",
+    "README.md",
+    "LICENSE",
+    "CLAUDE.md",
+    "AGENTS.md"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev:server": "tsx watch src/cli.ts serve --port 4800",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build:server": "tsc -p tsconfig.json",
+    "build:web": "vite build --config web/vite.config.ts",
+    "build": "npm run build:server && npm run build:web",
+    "start": "node bin/voxdirector.js serve",
+    "mcp": "node bin/voxdirector.js mcp",
+    "test": "npm run build:server && node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "commander": "^13.1.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "multer": "^2.0.0",
+    "open": "^10.1.2",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.4",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.1",
+    "@types/multer": "^1.4.12",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "lucide-react": "^0.503.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.4",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.3"
+  }
+}

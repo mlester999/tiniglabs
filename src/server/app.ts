@@ -1,0 +1,453 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import express, { type Request, type Response } from "express";
+import cors from "cors";
+import multer from "multer";
+import {
+  autoDetectPaths,
+  detectGpuDevices,
+  getHardwareHealth,
+  loadConfig,
+  PACKAGE_ROOT,
+  pickBestVkDevice,
+  saveConfig,
+} from "../core/config.js";
+import { EMOTIONS, parseDirectorScript, serializeDirectorItems } from "../core/director.js";
+import { MASTERING_PRESETS } from "../core/audio.js";
+import {
+  addCustomVoice,
+  deleteCustomVoice,
+  getVoice,
+  listVoices,
+  loadTemplates,
+} from "../core/voices.js";
+import { deleteRender, getRender, listRenders } from "../core/history.js";
+import {
+  cancelJob,
+  getActiveJob,
+  remasterExistingRender,
+  startRenderJob,
+} from "../core/engine.js";
+import type { MasteringPresetId, OutputFormat, RenderProgressEvent } from "../core/types.js";
+
+const upload = multer({
+  dest: path.join(os.tmpdir(), "voxdirector-uploads"),
+  limits: { fileSize: 50 * 1024 * 1024 },
+});
+
+export function buildIntegrationSnippets() {
+  const cliBin = path.join(PACKAGE_ROOT, "bin", "voxdirector.js");
+  const cliBinPosix = cliBin.replace(/\\/g, "/");
+  return {
+    localBinPath: cliBin,
+    claudeCodeCli: `claude mcp add voxdirector -- node "${cliBin}" mcp`,
+    claudeCodeNpx: `claude mcp add voxdirector -- npx -y voxdirector mcp`,
+    claudeJson: JSON.stringify(
+      {
+        mcpServers: {
+          voxdirector: {
+            command: "node",
+            args: [cliBin, "mcp"],
+          },
+        },
+      },
+      null,
+      2,
+    ),
+    codexCli: `codex mcp add voxdirector -- node "${cliBin}" mcp`,
+    codexToml: `[mcp_servers.voxdirector]\ncommand = "node"\nargs = ["${cliBinPosix}", "mcp"]`,
+    antigravityJson: JSON.stringify(
+      {
+        mcpServers: {
+          voxdirector: {
+            command: "node",
+            args: [cliBin, "mcp"],
+          },
+        },
+      },
+      null,
+      2,
+    ),
+    cursorJson: JSON.stringify(
+      {
+        mcpServers: {
+          voxdirector: {
+            command: "npx",
+            args: ["-y", "voxdirector", "mcp"],
+          },
+        },
+      },
+      null,
+      2,
+    ),
+    skillsAddGithub: `npx skills add <your-github-username>/voxdirector --skill voxdirector`,
+    skillsAddLocal: `npx skills add "${PACKAGE_ROOT}" --skill voxdirector`,
+    tools: [
+      { name: "voxdirector_generate_speech", desc: "Render 48 kHz WAV/MP3 with Director Mode beats, emotions & pauses" },
+      { name: "voxdirector_list_voices", desc: "List all commercial-safe built-in & custom voices" },
+      { name: "voxdirector_list_emotions", desc: "List all acting/emotion cues & Director Mode syntax" },
+      { name: "voxdirector_preview_script", desc: "Dry-run parse a Director script into beats & duration" },
+      { name: "voxdirector_design_voice", desc: "Create & save a new synthetic Apache-2.0 voice from text" },
+      { name: "voxdirector_remaster_audio", desc: "Instant (<0.5s) EQ, de-esser & LUFS remaster without GPU" },
+      { name: "voxdirector_list_renders", desc: "Browse past rendered audio files and paths" },
+      { name: "voxdirector_health", desc: "Check Vulkan GPU, llama-tts, VoxCPM2 weights & FFmpeg" },
+    ],
+  };
+}
+
+export function createApp() {
+  const app = express();
+  app.use(cors());
+  app.use(express.json({ limit: "4mb" }));
+
+  // --- Health & Settings ---
+  app.get("/api/health", (_req: Request, res: Response) => {
+    res.json({
+      health: getHardwareHealth(),
+      config: loadConfig(),
+    });
+  });
+
+  app.post("/api/config", (req: Request, res: Response) => {
+    const allowed = [
+      "llamaTtsPath",
+      "modelPath",
+      "mmprojPath",
+      "vkDevice",
+      "outputDir",
+      "defaultVoice",
+      "defaultMastering",
+      "defaultPauseSec",
+      "defaultSeed",
+      "defaultTemp",
+    ] as const;
+    const patch: Record<string, unknown> = {};
+    for (const key of allowed) {
+      if (req.body && req.body[key] !== undefined) {
+        patch[key] = req.body[key];
+      }
+    }
+    const config = saveConfig(patch);
+    res.json({ config, health: getHardwareHealth() });
+  });
+
+  app.post("/api/config/autodetect", (_req: Request, res: Response) => {
+    const detected = autoDetectPaths();
+    const devs = detected.llamaTtsPath ? detectGpuDevices(detected.llamaTtsPath) : [];
+    const vkDevice = pickBestVkDevice(devs);
+    const config = saveConfig({
+      llamaTtsPath: detected.llamaTtsPath,
+      modelPath: detected.modelPath,
+      mmprojPath: detected.mmprojPath,
+      vkDevice,
+    });
+    res.json({ config, health: getHardwareHealth() });
+  });
+
+  // --- Metadata ---
+  app.get("/api/emotions", (_req: Request, res: Response) => {
+    res.json(EMOTIONS);
+  });
+
+  app.get("/api/mastering-presets", (_req: Request, res: Response) => {
+    res.json(MASTERING_PRESETS);
+  });
+
+  app.get("/api/templates", (_req: Request, res: Response) => {
+    res.json(loadTemplates());
+  });
+
+  app.get("/api/integrations", (_req: Request, res: Response) => {
+    res.json(buildIntegrationSnippets());
+  });
+
+  // --- Voices ---
+  app.get("/api/voices", (_req: Request, res: Response) => {
+    const voices = listVoices().map((v) => ({
+      ...v,
+      audioUrl: `/api/voices/${encodeURIComponent(v.id)}/audio`,
+    }));
+    res.json(voices);
+  });
+
+  app.get("/api/voices/:id/audio", (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    const voice = getVoice(id);
+    if (!voice || !fs.existsSync(voice.audioPath)) {
+      res.status(404).json({ error: "Voice audio not found" });
+      return;
+    }
+    res.sendFile(path.resolve(voice.audioPath), { dotfiles: "allow" });
+  });
+
+  app.post("/api/voices/upload", upload.single("audio"), async (req: Request, res: Response) => {
+    const file = req.file;
+    if (!file) {
+      res.status(400).json({ error: "Missing audio file upload" });
+      return;
+    }
+    try {
+      const name = String(req.body.name || "").trim();
+      if (!name) {
+        res.status(400).json({ error: "Voice name is required" });
+        return;
+      }
+      const consent = String(req.body.consent || "false") === "true";
+      if (!consent) {
+        res.status(400).json({ error: "You must confirm you own or have permission to clone this voice." });
+        return;
+      }
+      const saved = await addCustomVoice({
+        id: req.body.id ? String(req.body.id) : undefined,
+        name,
+        subtitle: req.body.subtitle ? String(req.body.subtitle) : "Custom Uploaded Voice",
+        category: req.body.category ? String(req.body.category) : "Custom Voices",
+        language: req.body.language ? String(req.body.language) : "Tagalog / English",
+        gender: (req.body.gender as "male" | "female" | "neutral") || "neutral",
+        ageGroup: req.body.ageGroup ? String(req.body.ageGroup) : "Adult",
+        description: req.body.description ? String(req.body.description) : undefined,
+        defaultMastering: (req.body.defaultMastering as MasteringPresetId) || "story_warm",
+        sourceAudioPath: file.path,
+        commercialSafe: true,
+      });
+      res.json({ ...saved, audioUrl: `/api/voices/${encodeURIComponent(saved.id)}/audio` });
+    } catch (err: unknown) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    } finally {
+      try {
+        fs.unlinkSync(file.path);
+      } catch {
+        // ignore
+      }
+    }
+  });
+
+  app.post("/api/voices/save-from-render", async (req: Request, res: Response) => {
+    try {
+      const renderId = String(req.body.renderId || "");
+      const name = String(req.body.name || "").trim();
+      if (!renderId || !name) {
+        res.status(400).json({ error: "renderId and name are required" });
+        return;
+      }
+      const render = getRender(renderId);
+      if (!render || !fs.existsSync(render.filePath)) {
+        res.status(404).json({ error: "Render not found" });
+        return;
+      }
+      const saved = await addCustomVoice({
+        id: req.body.id ? String(req.body.id) : undefined,
+        name,
+        subtitle: req.body.subtitle ? String(req.body.subtitle) : "Custom Voice Design",
+        category: req.body.category ? String(req.body.category) : "Custom Voices",
+        gender: (req.body.gender as "male" | "female" | "neutral") || "neutral",
+        ageGroup: req.body.ageGroup ? String(req.body.ageGroup) : "Adult",
+        description: req.body.description ? String(req.body.description) : render.voiceDesign,
+        defaultMastering: render.mastering.preset || "story_warm",
+        sourceAudioPath: render.filePath,
+        designPrompt: render.voiceDesign,
+        commercialSafe: true,
+      });
+      res.json({ ...saved, audioUrl: `/api/voices/${encodeURIComponent(saved.id)}/audio` });
+    } catch (err: unknown) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.delete("/api/voices/:id", (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    const v = getVoice(id);
+    if (!v) {
+      res.status(404).json({ error: "Voice not found" });
+      return;
+    }
+    if (v.builtin) {
+      res.status(400).json({ error: "Built-in starter voices cannot be deleted." });
+      return;
+    }
+    deleteCustomVoice(id);
+    res.json({ ok: true });
+  });
+
+  // --- Director Script Preview & Serialization ---
+  app.post("/api/preview", (req: Request, res: Response) => {
+    const script = String(req.body.script || "");
+    const parsed = parseDirectorScript(script, {
+      defaultVoiceId: req.body.voiceId ? String(req.body.voiceId) : undefined,
+      defaultEmotion: req.body.emotion ? String(req.body.emotion) : undefined,
+      defaultPauseSec: typeof req.body.pauseSec === "number" ? req.body.pauseSec : 0.45,
+      maxChars: typeof req.body.maxChars === "number" ? req.body.maxChars : 320,
+    });
+    res.json(parsed);
+  });
+
+  app.post("/api/serialize", (req: Request, res: Response) => {
+    const items = Array.isArray(req.body.items) ? req.body.items : [];
+    const defaultVoiceId = req.body.defaultVoiceId ? String(req.body.defaultVoiceId) : undefined;
+    res.json({ script: serializeDirectorItems(items, defaultVoiceId) });
+  });
+
+  // --- Rendering & SSE Job Progress ---
+  app.post("/api/render", (req: Request, res: Response) => {
+    const script = String(req.body.script || "").trim();
+    if (!script) {
+      res.status(400).json({ error: "Script text is required" });
+      return;
+    }
+    const job = startRenderJob({
+      script,
+      voiceId: req.body.voiceId ? String(req.body.voiceId) : undefined,
+      voiceDesign: req.body.voiceDesign ? String(req.body.voiceDesign) : undefined,
+      emotion: req.body.emotion ? String(req.body.emotion) : undefined,
+      mastering: req.body.mastering,
+      format: (req.body.format as OutputFormat) || "wav",
+      pauseSec: typeof req.body.pauseSec === "number" ? req.body.pauseSec : undefined,
+      seed: typeof req.body.seed === "number" ? req.body.seed : undefined,
+      temp: typeof req.body.temp === "number" ? req.body.temp : undefined,
+      maxChars: typeof req.body.maxChars === "number" ? req.body.maxChars : undefined,
+      title: req.body.title ? String(req.body.title) : undefined,
+    });
+    res.json({ jobId: job.id });
+  });
+
+  app.get("/api/jobs/:jobId/stream", (req: Request, res: Response) => {
+    const jobId = String(req.params.jobId);
+    const job = getActiveJob(jobId);
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+
+    const send = (ev: RenderProgressEvent) => {
+      const payload = ev.record
+        ? {
+            ...ev,
+            record: {
+              ...ev.record,
+              audioUrl: `/api/renders/${encodeURIComponent(ev.record.id)}/audio?v=${Date.now()}`,
+            },
+          }
+        : ev;
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    if (!job) {
+      send({
+        jobId,
+        status: "failed",
+        beatIndex: 0,
+        beatTotal: 1,
+        percent: 0,
+        message: "Job not found or expired",
+        error: "Job not found",
+      });
+      res.end();
+      return;
+    }
+
+    send(job.lastEvent);
+    if (["completed", "failed", "cancelled"].includes(job.lastEvent.status)) {
+      res.end();
+      return;
+    }
+
+    const onProgress = (ev: RenderProgressEvent) => {
+      send(ev);
+      if (["completed", "failed", "cancelled"].includes(ev.status)) {
+        job.emitter.off("progress", onProgress);
+        res.end();
+      }
+    };
+
+    job.emitter.on("progress", onProgress);
+    req.on("close", () => {
+      job.emitter.off("progress", onProgress);
+    });
+  });
+
+  app.post("/api/jobs/:jobId/cancel", (req: Request, res: Response) => {
+    const ok = cancelJob(String(req.params.jobId));
+    res.json({ ok });
+  });
+
+  // --- Renders & Instant Re-Master ---
+  app.get("/api/renders", (_req: Request, res: Response) => {
+    const renders = listRenders().map((r) => ({
+      ...r,
+      audioUrl: `/api/renders/${encodeURIComponent(r.id)}/audio?v=${encodeURIComponent(r.sizeBytes)}`,
+    }));
+    res.json(renders);
+  });
+
+  app.get("/api/renders/:id/audio", (req: Request, res: Response) => {
+    const rec = getRender(String(req.params.id));
+    if (!rec || !fs.existsSync(rec.filePath)) {
+      res.status(404).json({ error: "Render audio not found" });
+      return;
+    }
+    if (req.query.download === "1") {
+      res.setHeader("Content-Disposition", `attachment; filename="${rec.fileName}"`);
+      res.sendFile(path.resolve(rec.filePath), { dotfiles: "allow" });
+      return;
+    }
+    res.sendFile(path.resolve(rec.filePath), { dotfiles: "allow" });
+  });
+
+  app.post("/api/renders/:id/remaster", async (req: Request, res: Response) => {
+    try {
+      const updated = await remasterExistingRender({
+        renderId: String(req.params.id),
+        mastering: req.body.mastering || {},
+        format: req.body.format as OutputFormat | undefined,
+      });
+      res.json({
+        ...updated,
+        audioUrl: `/api/renders/${encodeURIComponent(String(req.params.id))}/audio?v=${Date.now()}`,
+      });
+    } catch (err: unknown) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.delete("/api/renders/:id", (req: Request, res: Response) => {
+    const ok = deleteRender(String(req.params.id));
+    res.json({ ok });
+  });
+
+  // --- Serve Built React Web Studio ---
+  const webDist = path.join(PACKAGE_ROOT, "dist", "web");
+  if (fs.existsSync(webDist)) {
+    app.use(express.static(webDist, { dotfiles: "allow" }));
+    app.get("/{*splat}", (req: Request, res: Response, next) => {
+      if (req.path.startsWith("/api/")) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(webDist, "index.html"), { dotfiles: "allow" });
+    });
+  }
+
+  return app;
+}
+
+export async function startServer(options: { port?: number; host?: string } = {}) {
+  const cfg = loadConfig();
+  const port = options.port ?? cfg.port ?? 4800;
+  const host = options.host || "127.0.0.1";
+  const app = createApp();
+  return new Promise<{ url: string; close: () => Promise<void> }>((resolve, reject) => {
+    const server = app.listen(port, host, () => {
+      const url = `http://${host}:${port}`;
+      resolve({
+        url,
+        close: () =>
+          new Promise<void>((res, rej) => {
+            server.closeAllConnections?.();
+            server.close((e) => (e ? rej(e) : res()));
+          }),
+      });
+    });
+    server.on("error", reject);
+  });
+}

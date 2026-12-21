@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local runtime binaries and multi-GB model weights (downloaded via `voxdirector setup`)
+runtime/
+models/
+*.gguf
+*.exe
+*.dll
+
+# Local user data, renders, and temporary files
+outputs/
+data/
+.voxdirector/
+voices/custom/
+tmp/
+*.tgz
