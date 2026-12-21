@@ -6,11 +6,8 @@ import {
   Clapperboard,
   Copy,
   Cpu,
-  Gauge,
   Play,
-  ShieldCheck,
-  Sliders,
-  Sparkles,
+  SlidersHorizontal,
   Square,
   Terminal,
   Timer,
@@ -37,13 +34,6 @@ interface Props {
 }
 
 const FEATURED_IDS = ["arturo", "jomar", "marco", "clarisse", "lito", "trixie"];
-
-function paletteForCategory(cat: string) {
-  if (cat.includes("Balita")) return { from: "#F59E0B", to: "#EA580C", dot: "bg-amber-400" };
-  if (cat.includes("Kuwento")) return { from: "#FB923C", to: "#FACC15", dot: "bg-orange-400" };
-  if (cat.includes("Dokyu")) return { from: "#818CF8", to: "#A855F7", dot: "bg-indigo-400" };
-  return { from: "#14B8A6", to: "#38BDF8", dot: "bg-teal-400" };
-}
 
 export const HomePage: React.FC<Props> = ({
   voices,
@@ -159,127 +149,109 @@ export const HomePage: React.FC<Props> = ({
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="max-w-6xl mx-auto px-7 py-8 space-y-10">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-10 space-y-10 sm:space-y-12">
         {/* HERO SECTION */}
         <section className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full px-3 py-1">
-              <Sparkles className="w-3.5 h-3.5" />
-              Open-Source Filipino &amp; Taglish AI Voice Studio
-            </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-full px-3 py-1">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              Apache-2.0 · 100% Commercial-Safe
-            </span>
-          </div>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+            <div className="lg:col-span-8 space-y-4">
+              <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-zinc-400">
+                Open-Source Filipino &amp; Taglish Voice Studio · Apache-2.0
+              </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-7 space-y-4">
-              <h1 className="text-4xl lg:text-[46px] font-extrabold tracking-tight text-zinc-100 leading-[1.08]">
-                Boses na may{" "}
-                <span className="bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 bg-clip-text text-transparent">
-                  damdamin.
-                </span>
+              <h1 className="text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-[-0.03em] text-zinc-50 leading-[1.08]">
+                Boses na may damdamin.
               </h1>
-              <p className="text-sm lg:text-base text-zinc-400 leading-relaxed max-w-2xl">
-                Studio-grade 48 kHz <strong className="text-zinc-200">Tagalog &amp; Taglish</strong> AI voiceovers running 100% locally on your GPU or CPU. Direct pauses, emotion beats, and broadcast de-essing — built for Filipino Reels creators, podcasts, Claude Code, Codex &amp; Antigravity.
+
+              <p className="text-sm sm:text-[15px] text-zinc-400 leading-relaxed max-w-xl">
+                Local 48 kHz Tagalog and Taglish voiceovers with beat-by-beat emotion, real pauses, and broadcast de-essing. Commercial-safe for FB Reels, YouTube, Claude Code, and Codex.
               </p>
 
-              {/* Primary CTAs + npx Quick Copy */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <button
                   onClick={() => onOpenStudio(selectedVoice?.id)}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-zinc-950 text-xs font-bold flex items-center gap-2 shadow-lg shadow-amber-500/20 transition cursor-pointer"
+                  className="px-4 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-zinc-950 text-xs font-semibold flex items-center gap-2 transition cursor-pointer"
                 >
                   Open Director Studio
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
 
                 <button
                   onClick={() => copyText("hero_npx", "npx tinig")}
-                  className="px-4 py-2.5 rounded-xl bg-black/50 hover:bg-white/[0.06] border border-white/[0.12] text-xs font-mono text-zinc-200 flex items-center gap-2.5 transition cursor-pointer"
-                  title="Copy npx install command"
+                  className="px-3.5 py-2.5 rounded-lg panel hover:border-white/[0.18] text-xs font-mono text-zinc-200 flex items-center gap-2 transition cursor-pointer"
+                  title="Copy npx command"
                 >
-                  <span className="text-amber-400">$</span>
+                  <span className="text-zinc-500">$</span>
                   <span>npx tinig</span>
                   {copiedCmd === "hero_npx" ? (
                     <Check className="w-3.5 h-3.5 text-emerald-400" />
                   ) : (
-                    <Copy className="w-3.5 h-3.5 text-zinc-400" />
+                    <Copy className="w-3.5 h-3.5 text-zinc-500" />
                   )}
                 </button>
 
                 <button
                   onClick={() => onOpenPage("mcp")}
-                  className="px-4 py-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-xs font-semibold text-zinc-200 flex items-center gap-2 transition cursor-pointer"
+                  className="px-3.5 py-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-medium text-zinc-200 flex items-center gap-2 transition cursor-pointer"
                 >
-                  <Bot className="w-3.5 h-3.5 text-amber-400" />
-                  Connect Claude / Codex MCP
+                  <Bot className="w-3.5 h-3.5 text-zinc-400" />
+                  Connect Claude / Codex
                 </button>
               </div>
             </div>
 
-            {/* Live Hardware Readiness Mini-Summary */}
+            {/* Quiet Precision Hardware Meter */}
             {perf && (
               <div
                 onClick={() => onOpenPage("settings")}
-                className="lg:col-span-5 rounded-2xl studio-surface border border-white/[0.09] hover:border-white/[0.18] p-4 space-y-3 transition cursor-pointer"
+                className="lg:col-span-4 rounded-xl panel hover:border-white/[0.16] p-4 space-y-2.5 transition cursor-pointer"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Gauge className="w-4 h-4 text-amber-400" />
-                    <span className="text-xs font-bold text-zinc-100">Your Hardware Readiness</span>
-                  </div>
-                  <span
-                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
-                      tierStyle(perf.tier).badge
-                    }`}
-                  >
-                    {perf.tierLabel} · {perf.score}/100
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-medium text-zinc-300 flex items-center gap-1.5">
+                    <span className={`w-1.5 h-1.5 rounded-full ${tierStyle(perf.tier).dot}`} />
+                    {perf.tierLabel}
                   </span>
+                  <span className="font-mono text-zinc-400">{perf.score}/100</span>
                 </div>
 
-                <div className="h-2 w-full rounded-full bg-black/55 border border-white/[0.06] overflow-hidden">
+                <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
                   <div
-                    className={`h-full rounded-full bg-gradient-to-r ${tierStyle(perf.tier).bar}`}
+                    className={`h-full rounded-full ${tierStyle(perf.tier).bar}`}
                     style={{ width: `${Math.max(8, perf.score)}%` }}
                   />
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] font-mono text-zinc-400">
-                  <span className="truncate flex items-center gap-1.5">
-                    <Cpu className="w-3.5 h-3.5 text-amber-400/80 shrink-0" />
+                <div className="flex items-center justify-between text-[11px] font-mono text-zinc-500 gap-2">
+                  <span className="truncate flex items-center gap-1">
+                    <Cpu className="w-3 h-3 shrink-0" />
                     {perf.acceleratorName}
                   </span>
-                  <span className="text-amber-300 shrink-0 ml-2">
-                    15s Reel {formatEtaDuration(perf.estimates.reel15sSec)}
+                  <span className="text-zinc-300 shrink-0">
+                    15s {formatEtaDuration(perf.estimates.reel15sSec)}
                   </span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* INTERACTIVE ELEVENLABS-STYLE HERO DEMO CARD */}
-          <div className="rounded-3xl studio-surface border border-white/[0.10] overflow-hidden">
-            {/* Voice Talent Pill Bar */}
-            <div className="px-5 py-3.5 border-b border-white/[0.07] bg-white/[0.015] flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
+          {/* INTERACTIVE TRY-IT STUDIO BOX */}
+          <div className="rounded-xl panel overflow-hidden">
+            {/* Voice Cast Tabs (horizontally scrollable on mobile) */}
+            <div className="px-3 sm:px-4 py-2.5 border-b border-white/[0.07] bg-[#0F0F12] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                 {featured.map((v) => {
                   const active = v.id === selectedVoice?.id;
-                  const pal = paletteForCategory(v.category);
                   return (
                     <button
                       key={v.id}
                       onClick={() => setSelectedId(v.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border flex items-center gap-2 transition cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition cursor-pointer ${
                         active
-                          ? "bg-amber-500/18 border-amber-500/45 text-amber-100 shadow-sm shadow-amber-500/10"
-                          : "bg-black/35 border-white/[0.08] text-zinc-400 hover:text-zinc-200 hover:border-white/[0.16]"
+                          ? "bg-white/[0.11] text-zinc-50"
+                          : "text-zinc-400 hover:text-zinc-200 hover:bg-white/[0.04]"
                       }`}
                     >
-                      <span className={`w-2 h-2 rounded-full ${pal.dot}`} />
                       <span>{v.name}</span>
-                      <span className="text-[10px] font-normal text-zinc-500 hidden sm:inline">
+                      <span className="text-[11px] text-zinc-500 ml-1.5 hidden 2xl:inline">
                         {v.subtitle.split("·")[0].trim()}
                       </span>
                     </button>
@@ -293,8 +265,8 @@ export const HomePage: React.FC<Props> = ({
                     onPlayTrack(
                       {
                         id: `ref_${selectedVoice.id}`,
-                        title: `${selectedVoice.name} · Voice Sample`,
-                        subtitle: `${selectedVoice.subtitle} · 48 kHz Pure VoxCPM2`,
+                        title: `${selectedVoice.name} · Sample`,
+                        subtitle: selectedVoice.subtitle,
                         audioUrl: selectedVoice.audioUrl,
                         filePath: selectedVoice.audioPath,
                         badge: "48kHz",
@@ -302,33 +274,32 @@ export const HomePage: React.FC<Props> = ({
                       true,
                     )
                   }
-                  className="px-3 py-1.5 rounded-full bg-white/[0.07] hover:bg-amber-500/20 border border-white/[0.1] text-xs font-semibold text-zinc-100 hover:text-amber-200 flex items-center gap-1.5 transition cursor-pointer"
+                  className="self-start sm:self-auto px-3 py-1.5 rounded-lg border border-white/[0.1] hover:bg-white/[0.06] text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <Play className="w-3 h-3 fill-current" />
                   Listen to {selectedVoice.name}
                 </button>
               )}
             </div>
 
-            {/* Interactive Script Area */}
-            <div className="p-5 space-y-4">
+            <div className="p-4 sm:p-5 space-y-4">
               <textarea
                 rows={3}
                 value={tryText}
                 onChange={(e) => setTryText(e.target.value)}
-                placeholder="Type any Tagalog, Taglish, or English line here..."
-                className="w-full bg-transparent text-base lg:text-lg leading-relaxed text-zinc-100 placeholder:text-zinc-600 outline-none resize-none"
+                placeholder="Type any Tagalog, Taglish, or English line..."
+                className="w-full bg-transparent text-sm sm:text-base leading-relaxed text-zinc-100 placeholder:text-zinc-600 outline-none resize-none"
               />
 
               {progress && rendering && (
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between text-xs font-mono">
-                    <span className="text-amber-200 truncate">{progress.message}</span>
-                    <span className="text-amber-300 ml-3">{progress.percent}%</span>
+                    <span className="text-zinc-300 truncate">{progress.message}</span>
+                    <span className="text-zinc-400 ml-3">{progress.percent}%</span>
                   </div>
-                  <div className="h-1.5 w-full rounded-full bg-black/50 overflow-hidden relative">
+                  <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-amber-500 via-orange-400 to-teal-400 relative progress-shimmer"
+                      className="h-full bg-[#F97316] transition-all duration-300"
                       style={{ width: `${Math.max(5, progress.percent)}%` }}
                     />
                   </div>
@@ -336,47 +307,45 @@ export const HomePage: React.FC<Props> = ({
               )}
 
               {err && (
-                <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3 py-2">
+                <div className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-2">
                   {err}
                 </div>
               )}
 
-              {/* Bottom Hero Card Action Bar */}
-              <div className="pt-3 border-t border-white/[0.07] flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-400">
+              <div className="pt-3 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-zinc-500">
                   <span>{tryText.trim().length} chars</span>
-                  <span className="text-zinc-700">·</span>
+                  <span>·</span>
                   <span>~{estAudioSec}s audio</span>
-                  <span className="text-zinc-700">·</span>
-                  <span className="text-amber-300 flex items-center gap-1">
-                    <Timer className="w-3.5 h-3.5" />
-                    Est. {formatEtaDuration(estRenderSec)} on {perf?.accelerator === "cpu" ? "CPU" : "GPU"}
+                  <span>·</span>
+                  <span className="text-zinc-300 inline-flex items-center gap-1">
+                    <Timer className="w-3 h-3" />
+                    Est. {formatEtaDuration(estRenderSec)} ({perf?.accelerator === "cpu" ? "CPU" : "GPU"})
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => onOpenStudio(selectedVoice?.id, tryText)}
-                    className="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.11] border border-white/[0.09] text-xs font-semibold text-zinc-200 transition cursor-pointer"
+                    className="px-3 py-2 rounded-lg border border-white/[0.09] hover:bg-white/[0.05] text-xs font-medium text-zinc-300 transition cursor-pointer"
                   >
-                    Direct Beats &amp; Pauses →
+                    Direct Beats &amp; Pauses
                   </button>
 
                   {rendering ? (
                     <button
                       onClick={() => activeJobRef.current && api.cancelJob(activeJobRef.current)}
-                      className="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                      className="px-3.5 py-2 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                     >
-                      <Square className="w-3.5 h-3.5 fill-current" />
+                      <Square className="w-3 h-3 fill-current" />
                       Cancel
                     </button>
                   ) : (
                     <button
                       onClick={handleQuickGenerate}
                       disabled={!tryText.trim()}
-                      className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 disabled:opacity-40 text-zinc-950 text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition cursor-pointer"
+                      className="px-4 py-2 rounded-lg bg-zinc-100 hover:bg-white disabled:opacity-40 text-zinc-950 text-xs font-semibold transition cursor-pointer"
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
                       Generate as {selectedVoice?.name || "Jomar"}
                     </button>
                   )}
@@ -386,129 +355,126 @@ export const HomePage: React.FC<Props> = ({
           </div>
         </section>
 
-        {/* MEET THE FILIPINO VOICE CAST */}
+        {/* FEATURED FILIPINO CAST */}
         <section className="space-y-4">
-          <div className="flex items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-lg font-bold tracking-tight text-zinc-100">
-                Kilalanin ang Filipino Voice Cast
+              <h2 className="text-base sm:text-lg font-semibold tracking-tight text-zinc-100">
+                Filipino Voice Cast
               </h2>
-              <p className="text-xs text-zinc-400 mt-0.5">
-                13 named commercial-safe Tagalog &amp; Taglish talents — ready for FB Reels, YouTube, news, comedy, and horror.
+              <p className="text-xs text-zinc-500 mt-0.5">
+                13 named synthetic voices tuned for Tagalog and Taglish reels, news, and narration.
               </p>
             </div>
             <button
               onClick={() => onOpenPage("voices")}
-              className="text-xs font-semibold text-amber-300 hover:text-amber-200 flex items-center gap-1 cursor-pointer"
+              className="text-xs font-medium text-zinc-300 hover:text-zinc-100 flex items-center gap-1 cursor-pointer"
             >
-              Browse All {voices.length} Voices
+              {voices.length > 0 ? `View all ${voices.length}` : "View all"}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {featured.map((v) => {
-              const pal = paletteForCategory(v.category);
-              return (
-                <div
-                  key={v.id}
-                  className="rounded-2xl studio-surface border border-white/[0.08] hover:border-white/[0.18] overflow-hidden transition flex flex-col justify-between"
-                >
-                  <div className="px-4 pt-3.5 pb-2 border-b border-white/[0.05]">
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-zinc-100">{v.name}</span>
-                          {v.pinned && (
-                            <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                              Top Pick
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[11px] text-amber-300/80">{v.subtitle}</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+            {featured.map((v) => (
+              <div
+                key={v.id}
+                className="rounded-xl panel hover:border-white/[0.16] p-4 flex flex-col justify-between gap-3 transition"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-semibold text-zinc-100">{v.name}</span>
+                        {v.pinned && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#F97316]" title="Featured pick" />
+                        )}
                       </div>
-                      <button
-                        onClick={() =>
-                          onPlayTrack(
-                            {
-                              id: `ref_${v.id}`,
-                              title: v.name,
-                              subtitle: `${v.subtitle} · 48 kHz`,
-                              audioUrl: v.audioUrl,
-                              filePath: v.audioPath,
-                              badge: "REF",
-                            },
-                            true,
-                          )
-                        }
-                        title={`Listen to ${v.name}`}
-                        className="w-8 h-8 rounded-full bg-white/[0.07] hover:bg-amber-500 text-zinc-200 hover:text-zinc-950 flex items-center justify-center transition cursor-pointer shrink-0"
-                      >
-                        <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
-                      </button>
+                      <div className="text-xs text-zinc-400 truncate mt-0.5">{v.subtitle}</div>
                     </div>
-                    <VoiceSignatureWave seed={v.id} accentFrom={pal.from} accentTo={pal.to} height={24} />
-                  </div>
-                  <div className="px-4 py-3 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-zinc-400 truncate">{v.category}</span>
                     <button
-                      onClick={() => onOpenStudio(v.id)}
-                      className="text-xs font-semibold text-amber-300 hover:text-amber-200 cursor-pointer shrink-0"
+                      onClick={() =>
+                        onPlayTrack(
+                          {
+                            id: `ref_${v.id}`,
+                            title: v.name,
+                            subtitle: v.subtitle,
+                            audioUrl: v.audioUrl,
+                            filePath: v.audioPath,
+                            badge: "REF",
+                          },
+                          true,
+                        )
+                      }
+                      title={`Listen to ${v.name}`}
+                      className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-zinc-100 text-zinc-200 hover:text-zinc-950 flex items-center justify-center transition cursor-pointer shrink-0"
                     >
-                      Use {v.name} →
+                      <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                     </button>
                   </div>
+
+                  <VoiceSignatureWave seed={v.id} active={v.pinned} height={22} />
                 </div>
-              );
-            })}
+
+                <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.06] text-xs">
+                  <span className="text-zinc-500 truncate">{v.category}</span>
+                  <button
+                    onClick={() => onOpenStudio(v.id)}
+                    className="font-medium text-zinc-200 hover:text-[#F97316] transition cursor-pointer shrink-0"
+                  >
+                    Use {v.name} →
+                  </button>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        {/* 3 FEATURE PILLARS */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* 3 CAPABILITY COLUMNS */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           <FeatureCard
             icon={Clapperboard}
-            title="Director Mode — Hindi Robotic"
-            desc="Direct every line with real emotion ([curious], [suspense], [amused], [amazed]), exact pauses ([pause 0.6]), and 2-host dialogues like Arturo × Jomar."
+            title="Director Mode"
+            desc="Direct every beat with real emotion ([curious], [suspense], [amused]), exact pauses ([pause 0.6]), and 2-host dialogues."
           />
           <FeatureCard
-            icon={Sliders}
+            icon={SlidersHorizontal}
             title="Broadcast De-Esser & 0.5s Re-Master"
-            desc="Built-in FFmpeg dynamic de-esser eliminates harsh 48 kHz 'S' sibilance. Tweak warmth, LUFS, and export WAV or 320k MP3 in half a second."
+            desc="Eliminates harsh 48 kHz 'S' sibilance with FFmpeg's dynamic de-esser. Tweak warmth and export WAV or MP3 in half a second."
           />
           <FeatureCard
             icon={Bot}
-            title="Native MCP + npx skills add"
-            desc="Plug Tinig directly into Claude Code, OpenAI Codex, Antigravity, or Cursor so your coding agent writes and renders Tagalog Reels hands-free."
+            title="MCP Server & Agent Skill"
+            desc="Connect Tinig directly to Claude Code, Codex, Antigravity, or Cursor with one copy-paste prompt."
           />
         </section>
 
-        {/* OPEN-SOURCE QUICK INSTALL STRIP */}
-        <section className="rounded-2xl studio-surface border border-white/[0.09] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* OPEN-SOURCE QUICK INSTALL BAR */}
+        <section className="rounded-xl panel p-4 sm:p-5 space-y-3.5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-amber-400" />
-              <h2 className="text-sm font-bold text-zinc-100">
-                Open-Source &amp; Install Anywhere (GitHub · npx · MCP · Agent Skills)
+              <Terminal className="w-4 h-4 text-zinc-400" />
+              <h2 className="text-sm font-semibold text-zinc-100">
+                Open-Source · Install via npx, MCP, or GitHub
               </h2>
             </div>
 
-            <div className="flex items-center bg-black/45 border border-white/[0.08] rounded-xl p-0.5">
+            <div className="flex items-center bg-[#0B0B0D] border border-white/[0.08] rounded-lg p-0.5 overflow-x-auto">
               {(
                 [
-                  { id: "npx", label: "npx tinig" },
-                  { id: "mcp", label: "MCP Server" },
-                  { id: "skills", label: "npx skills add" },
-                  { id: "github", label: "GitHub Clone" },
+                  { id: "npx", label: "npx" },
+                  { id: "mcp", label: "MCP" },
+                  { id: "skills", label: "skills add" },
+                  { id: "github", label: "GitHub" },
                 ] as const
               ).map((t) => (
                 <button
                   key={t.id}
                   onClick={() => setInstallTab(t.id)}
-                  className={`px-2.5 py-1 rounded-lg text-[11px] font-mono transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-mono whitespace-nowrap transition cursor-pointer ${
                     installTab === t.id
-                      ? "bg-amber-500/20 text-amber-200"
-                      : "text-zinc-400 hover:text-zinc-200"
+                      ? "bg-white/[0.11] text-zinc-100"
+                      : "text-zinc-500 hover:text-zinc-300"
                   }`}
                 >
                   {t.label}
@@ -517,20 +483,20 @@ export const HomePage: React.FC<Props> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-black/50 border border-white/[0.08] px-4 py-3">
-            <code className="text-xs font-mono text-amber-100 overflow-x-auto whitespace-nowrap">
+          <div className="flex items-center justify-between gap-3 rounded-lg bg-[#0B0B0D] border border-white/[0.08] px-3.5 py-2.5 min-w-0">
+            <code className="text-xs font-mono text-zinc-200 overflow-x-auto whitespace-nowrap min-w-0">
               {installCommand}
             </code>
             <button
               onClick={() => copyText("footer_cmd", installCommand)}
-              className="px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-amber-500/20 text-xs font-medium text-zinc-200 hover:text-amber-200 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+              className="px-2.5 py-1 rounded-md bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-zinc-200 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
             >
               {copiedCmd === "footer_cmd" ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
-              {copiedCmd === "footer_cmd" ? "Copied" : "Copy"}
+              <span className="hidden sm:inline">{copiedCmd === "footer_cmd" ? "Copied" : "Copy"}</span>
             </button>
           </div>
         </section>
@@ -544,11 +510,9 @@ const FeatureCard: React.FC<{
   title: string;
   desc: string;
 }> = ({ icon: Icon, title, desc }) => (
-  <div className="rounded-2xl studio-surface border border-white/[0.08] p-5 space-y-2.5">
-    <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-400">
-      <Icon className="w-4 h-4" />
-    </div>
-    <h3 className="text-sm font-bold text-zinc-100">{title}</h3>
+  <div className="rounded-xl panel p-4 sm:p-5 space-y-2">
+    <Icon className="w-4 h-4 text-zinc-400" />
+    <h3 className="text-sm font-semibold text-zinc-100">{title}</h3>
     <p className="text-xs text-zinc-400 leading-relaxed">{desc}</p>
   </div>
 );

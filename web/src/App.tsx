@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  AudioWaveform,
+  AudioLines,
   Bot,
   Clapperboard,
   History,
   Home,
+  Menu,
   Mic,
   Settings,
+  X,
 } from "lucide-react";
 import { api } from "./api";
 import { HomePage } from "./components/HomePage";
@@ -50,6 +52,7 @@ const DEFAULT_MASTERING: MasteringSettings = {
 
 export const App: React.FC = () => {
   const [page, setPage] = useState<NavPage>("home");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [health, setHealth] = useState<HardwareHealth | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [voices, setVoices] = useState<VoiceProfile[]>([]);
@@ -120,7 +123,7 @@ export const App: React.FC = () => {
           setPlayerTrack({
             id: r[0].id,
             title: r[0].title,
-            subtitle: `${r[0].voiceName} · ${r[0].durationSec}s · ${r[0].mastering.preset}`,
+            subtitle: `${r[0].voiceName} · ${r[0].durationSec}s`,
             audioUrl: r[0].audioUrl,
             filePath: r[0].filePath,
             fileName: r[0].fileName,
@@ -132,8 +135,8 @@ export const App: React.FC = () => {
           const jomar = v.find((x) => x.id === "jomar") || v[0];
           setPlayerTrack({
             id: `ref_${jomar.id}`,
-            title: `${jomar.name} · Voice Preview`,
-            subtitle: `${jomar.subtitle} · 48 kHz Pure VoxCPM2`,
+            title: `${jomar.name} · Preview`,
+            subtitle: jomar.subtitle,
             audioUrl: jomar.audioUrl,
             filePath: jomar.audioPath,
             badge: "48kHz",
@@ -142,6 +145,11 @@ export const App: React.FC = () => {
       })
       .catch((err) => console.error("Init error:", err));
   }, []);
+
+  const navigate = (next: NavPage) => {
+    setPage(next);
+    setMobileMenuOpen(false);
+  };
 
   const handlePlayTrack = (track: PlayerTrack, shouldAutoPlay = true) => {
     setAutoPlay(shouldAutoPlay);
@@ -166,7 +174,7 @@ export const App: React.FC = () => {
     setBeats(scriptToBeats(record.script, vid));
     setMastering(record.mastering);
     setActiveRender(record);
-    setPage("studio");
+    navigate("studio");
   };
 
   const handleOpenStudioWith = (voiceId?: string, initialScript?: string) => {
@@ -179,87 +187,150 @@ export const App: React.FC = () => {
     if (initialScript && initialScript.trim()) {
       setBeats(scriptToBeats(initialScript, vid));
     }
-    setPage("studio");
+    navigate("studio");
   };
 
+  const navItems: Array<{ id: NavPage; label: string; icon: React.ElementType; badge?: string }> = [
+    { id: "home", label: "Home", icon: Home },
+    { id: "studio", label: "Director Studio", icon: Clapperboard },
+    { id: "voices", label: "Voice Cast", icon: Mic, badge: voices.length ? String(voices.length) : undefined },
+    { id: "history", label: "History", icon: History, badge: renders.length ? String(renders.length) : undefined },
+    { id: "mcp", label: "Connect Agents", icon: Bot, badge: "MCP" },
+    { id: "settings", label: "Hardware & GPU", icon: Settings },
+  ];
+
+  const activeNav = navItems.find((n) => n.id === page) || navItems[0];
+
+  const SidebarContent = (
+    <div className="flex flex-col justify-between h-full p-4">
+      <div className="space-y-6">
+        <div className="flex items-center justify-between px-1.5 pt-0.5">
+          <button
+            onClick={() => navigate("home")}
+            className="flex items-center gap-2.5 text-left cursor-pointer"
+          >
+            <div className="w-8 h-8 rounded-lg bg-[#F97316] flex items-center justify-center shrink-0">
+              <AudioLines className="w-4 h-4 text-zinc-950 stroke-[2.4]" />
+            </div>
+            <div>
+              <div className="text-[15px] font-bold tracking-tight text-zinc-100 leading-none">
+                Tinig
+              </div>
+              <div className="text-[10px] font-mono text-zinc-500 mt-1">
+                Tagalog · 48 kHz
+              </div>
+            </div>
+          </button>
+
+          <button
+            onClick={() => setMobileMenuOpen(false)}
+            className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] cursor-pointer"
+            aria-label="Close navigation"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="space-y-0.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = page === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => navigate(item.id)}
+                className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition cursor-pointer ${
+                  active
+                    ? "bg-white/[0.09] text-zinc-100"
+                    : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Icon className={`w-4 h-4 ${active ? "text-[#F97316]" : "text-zinc-500"}`} />
+                  {item.label}
+                </span>
+                {item.badge && (
+                  <span className="text-[10px] font-mono text-zinc-500">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {health?.performance ? (
+        <HardwareReadinessMini
+          perf={health.performance}
+          ready={health.ready}
+          onClick={() => navigate("settings")}
+        />
+      ) : (
+        <div className="p-3 rounded-xl panel text-[11px] text-zinc-500">
+          Checking hardware...
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div className="h-screen w-screen flex flex-col studio-canvas text-zinc-100 overflow-hidden">
+    <div className="h-[100dvh] w-screen flex flex-col bg-[#0B0B0D] text-zinc-100 overflow-hidden">
+      {/* Mobile / Tablet Top Header (< lg) */}
+      <header className="lg:hidden h-13 shrink-0 border-b border-white/[0.08] bg-[#0F0F12] px-4 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="p-1.5 -ml-1 rounded-lg hover:bg-white/[0.07] text-zinc-300 cursor-pointer"
+            aria-label="Open menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <button
+            onClick={() => navigate("home")}
+            className="flex items-center gap-2 cursor-pointer"
+          >
+            <div className="w-6 h-6 rounded-md bg-[#F97316] flex items-center justify-center shrink-0">
+              <AudioLines className="w-3.5 h-3.5 text-zinc-950 stroke-[2.4]" />
+            </div>
+            <span className="text-sm font-bold tracking-tight text-zinc-100">Tinig</span>
+          </button>
+          <span className="text-zinc-700">/</span>
+          <span className="text-xs font-medium text-zinc-400 truncate">{activeNav.label}</span>
+        </div>
+
+        {health?.performance && (
+          <button
+            onClick={() => navigate("settings")}
+            className="text-[11px] font-mono text-zinc-300 bg-white/[0.05] border border-white/[0.08] rounded-md px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
+          >
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span>{health.performance.score}/100</span>
+          </button>
+        )}
+      </header>
+
+      {/* Mobile Slide-Over Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <nav className="relative w-[264px] max-w-[82vw] bg-[#0F0F12] border-r border-white/[0.1] h-full z-10">
+            {SidebarContent}
+          </nav>
+        </div>
+      )}
+
+      {/* Main Layout */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Left Navigation Rail */}
-        <nav className="w-[238px] shrink-0 border-r border-white/[0.07] bg-[#0B0D13]/90 backdrop-blur-xl flex flex-col justify-between p-4">
-          <div className="space-y-6">
-            {/* Brand Lockup */}
-            <button
-              onClick={() => setPage("home")}
-              className="w-full text-left px-2 pt-1 flex items-center gap-2.5 cursor-pointer group"
-            >
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:scale-105 transition">
-                <AudioWaveform className="w-5 h-5 text-zinc-950" />
-              </div>
-              <div>
-                <div className="text-base font-extrabold tracking-tight text-zinc-100 leading-none">
-                  Tinig
-                </div>
-                <div className="text-[10px] font-mono text-amber-300/85 mt-1">
-                  Tagalog &amp; Taglish · 48kHz
-                </div>
-              </div>
-            </button>
-
-            {/* Nav Links */}
-            <div className="space-y-1">
-              {(
-                [
-                  { id: "home", label: "Home", icon: Home },
-                  { id: "studio", label: "Director Studio", icon: Clapperboard },
-                  { id: "voices", label: "Voice Cast", icon: Mic, badge: String(voices.length || "") },
-                  { id: "history", label: "Render History", icon: History, badge: renders.length ? String(renders.length) : "" },
-                  { id: "mcp", label: "MCP & Agents", icon: Bot, badge: "8" },
-                  { id: "settings", label: "Settings & GPU", icon: Settings },
-                ] as Array<{ id: NavPage; label: string; icon: React.ElementType; badge?: string }>
-              ).map((item) => {
-                const Icon = item.icon;
-                const active = page === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => setPage(item.id)}
-                    className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold flex items-center justify-between transition cursor-pointer ${
-                      active
-                        ? "bg-amber-500/14 text-amber-200 border border-amber-500/30"
-                        : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04] border border-transparent"
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <Icon className={`w-4 h-4 ${active ? "text-amber-400" : "text-zinc-500"}`} />
-                      {item.label}
-                    </span>
-                    {item.badge && (
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-400">
-                        {item.badge}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Bottom Hardware Readiness & GPU/CPU Performance Meter */}
-          {health?.performance ? (
-            <HardwareReadinessMini
-              perf={health.performance}
-              ready={health.ready}
-              onClick={() => setPage("settings")}
-            />
-          ) : (
-            <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] text-[11px] text-zinc-500">
-              Scanning GPU &amp; CPU...
-            </div>
-          )}
+        {/* Desktop Persistent Left Rail */}
+        <nav className="hidden lg:block w-[228px] shrink-0 border-r border-white/[0.07] bg-[#0E0E11]">
+          {SidebarContent}
         </nav>
 
-        {/* Active Page */}
+        {/* Active View */}
         <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
           {page === "home" && (
             <HomePage
@@ -267,7 +338,7 @@ export const App: React.FC = () => {
               health={health}
               integrations={integrations}
               onOpenStudio={handleOpenStudioWith}
-              onOpenPage={(p) => setPage(p)}
+              onOpenPage={(p) => navigate(p)}
               onPlayTrack={handlePlayTrack}
               onRenderComplete={handleRenderComplete}
             />
@@ -325,7 +396,7 @@ export const App: React.FC = () => {
         </main>
       </div>
 
-      {/* Persistent Studio Transport & Canvas Waveform Player */}
+      {/* Persistent Responsive Bottom Transport & Waveform */}
       <WaveformPlayer track={playerTrack} autoPlay={autoPlay} />
     </div>
   );

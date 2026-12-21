@@ -1,10 +1,8 @@
 import React from "react";
 import {
+  AlertTriangle,
   CheckCircle2,
   Cpu,
-  Gauge,
-  AlertTriangle,
-  Sparkles,
   Timer,
   XCircle,
   Zap,
@@ -21,52 +19,28 @@ export function formatEtaDuration(seconds: number): string {
 
 export function tierStyle(tier: PerformanceTier): {
   bar: string;
-  badge: string;
-  text: string;
   dot: string;
+  text: string;
 } {
   switch (tier) {
     case "fast":
-      return {
-        bar: "from-emerald-500 via-teal-400 to-amber-400",
-        badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-        text: "text-emerald-300",
-        dot: "bg-emerald-400 shadow-emerald-400/70",
-      };
+      return { bar: "bg-emerald-500", dot: "bg-emerald-500", text: "text-emerald-400" };
     case "decent":
-      return {
-        bar: "from-amber-500 to-orange-400",
-        badge: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-        text: "text-amber-300",
-        dot: "bg-amber-400 shadow-amber-400/70",
-      };
+      return { bar: "bg-orange-500", dot: "bg-orange-500", text: "text-orange-400" };
     case "slow":
-      return {
-        bar: "from-orange-500 to-amber-400",
-        badge: "bg-orange-500/15 text-orange-300 border-orange-500/30",
-        text: "text-orange-300",
-        dot: "bg-orange-400 shadow-orange-400/70",
-      };
+      return { bar: "bg-amber-500", dot: "bg-amber-500", text: "text-amber-400" };
     default:
-      return {
-        bar: "from-rose-500 to-orange-500",
-        badge: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-        text: "text-rose-300",
-        dot: "bg-rose-400 shadow-rose-400/70",
-      };
+      return { bar: "bg-rose-500", dot: "bg-rose-500", text: "text-rose-400" };
   }
 }
 
-function checkBarColor(status: "great" | "ok" | "warn" | "fail"): string {
-  if (status === "great") return "from-emerald-500 to-teal-400";
-  if (status === "ok") return "from-amber-500 to-yellow-400";
-  if (status === "warn") return "from-orange-500 to-amber-500";
-  return "from-rose-600 to-rose-400";
+function checkBarClass(status: "great" | "ok" | "warn" | "fail"): string {
+  if (status === "great") return "bg-emerald-500";
+  if (status === "ok") return "bg-orange-400";
+  if (status === "warn") return "bg-amber-500";
+  return "bg-rose-500";
 }
 
-/**
- * Compact Hardware Readiness Card (used in Left Sidebar and Right Inspector Hardware tab)
- */
 export const HardwareReadinessMini: React.FC<{
   perf: SystemPerformanceProfile;
   ready: boolean;
@@ -79,46 +53,43 @@ export const HardwareReadinessMini: React.FC<{
   return (
     <div
       onClick={onClick}
-      className={`rounded-xl studio-surface border border-white/[0.08] p-3 space-y-2.5 ${
+      className={`rounded-xl panel p-3 space-y-2.5 ${
         onClick ? "hover:border-white/[0.16] transition cursor-pointer" : ""
       }`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <span className={`w-2 h-2 rounded-full shrink-0 shadow-sm ${ready ? st.dot : "bg-amber-400"}`} />
-          <span className="text-[11px] font-bold text-zinc-100 truncate">
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ready ? st.dot : "bg-amber-400"}`} />
+          <span className="text-[11px] font-semibold text-zinc-200 truncate">
             {ready ? perf.tierLabel : "Setup Required"}
           </span>
         </div>
-        <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md border ${st.badge}`}>
-          {perf.score}/100
-        </span>
+        <span className="text-[11px] font-mono text-zinc-400 shrink-0">{perf.score}/100</span>
       </div>
 
-      {/* Compatibility / Speed Progress Bar */}
-      <div className="space-y-1">
-        <div className="h-1.5 w-full rounded-full bg-black/50 overflow-hidden border border-white/[0.05]">
+      <div className="space-y-1.5">
+        <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
           <div
-            className={`h-full rounded-full bg-gradient-to-r ${st.bar} transition-all duration-500`}
+            className={`h-full rounded-full ${st.bar} transition-all duration-500`}
             style={{ width: `${Math.max(8, perf.score)}%` }}
           />
         </div>
-        <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
+        <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500 gap-2">
           <span className="truncate flex items-center gap-1">
-            <Cpu className="w-3 h-3 shrink-0 text-amber-400/80" />
+            <Cpu className="w-3 h-3 shrink-0" />
             {perf.accelerator === "cpu" ? `CPU (${perf.cpuCores}T)` : perf.acceleratorName}
           </span>
-          <span className="shrink-0 text-zinc-500 ml-1">~{perf.estRtf}×</span>
+          <span className="shrink-0">~{perf.estRtf}×</span>
         </div>
       </div>
 
       {estRenderSec !== null && (
         <div className="pt-2 border-t border-white/[0.06] flex items-center justify-between text-[11px]">
-          <span className="text-zinc-400 flex items-center gap-1">
-            <Timer className="w-3 h-3 text-amber-400" />
-            Current Script ETA
+          <span className="text-zinc-500 flex items-center gap-1">
+            <Timer className="w-3 h-3" />
+            Script ETA
           </span>
-          <span className="font-mono font-semibold text-amber-300">
+          <span className="font-mono font-medium text-zinc-200">
             {formatEtaDuration(estRenderSec)}
           </span>
         </div>
@@ -127,9 +98,6 @@ export const HardwareReadinessMini: React.FC<{
   );
 };
 
-/**
- * Full System Compatibility & Speed Benchmark Deck (used on Settings & GPU page)
- */
 export const HardwareBenchmarkDeck: React.FC<{
   perf: SystemPerformanceProfile;
   ready: boolean;
@@ -137,97 +105,94 @@ export const HardwareBenchmarkDeck: React.FC<{
   const st = tierStyle(perf.tier);
 
   return (
-    <div className="rounded-2xl studio-surface border border-white/[0.09] overflow-hidden">
-      {/* Top Hero Banner with Performance Progress Bar */}
-      <div className="p-5 border-b border-white/[0.07] bg-gradient-to-r from-amber-500/[0.06] via-transparent to-emerald-500/[0.05]">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="rounded-xl panel overflow-hidden">
+      <div className="p-5 border-b border-white/[0.07]">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div className="space-y-1.5 max-w-xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className={`inline-flex items-center gap-1.5 text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${st.badge}`}>
-                <Gauge className="w-3.5 h-3.5" />
+            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              <span className={`inline-flex items-center gap-1.5 font-semibold ${st.text}`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
                 {perf.tierLabel}
               </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.05] text-zinc-300 border border-white/[0.08]">
+              <span className="text-zinc-600">·</span>
+              <span className="text-zinc-400">
                 {perf.accelerator === "gpu"
-                  ? "Discrete GPU Accelerated"
+                  ? "Discrete GPU"
                   : perf.accelerator === "igpu"
-                    ? "Integrated GPU Mode"
-                    : "CPU Fallback Mode"}
+                    ? "Integrated GPU"
+                    : "CPU Fallback"}
               </span>
               {perf.calibrated && (
-                <span className="inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-300 border border-teal-500/25">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Live Calibrated ({perf.estFps} f/s)
-                </span>
+                <>
+                  <span className="text-zinc-600">·</span>
+                  <span className="text-zinc-300">Calibrated {perf.estFps} f/s</span>
+                </>
               )}
             </div>
-            <h2 className="text-base font-bold text-zinc-100">
+            <h2 className="text-base font-semibold text-zinc-100">
               {perf.compatible && ready
-                ? "Your PC is Compatible & Ready for VoxCPM2 48 kHz"
+                ? "Your PC is compatible and ready for 48 kHz synthesis"
                 : perf.compatible
-                  ? "Hardware Compatible — Complete Engine Setup Below"
-                  : "Hardware Below Recommended Spec"}
+                  ? "Hardware compatible — complete runtime setup below"
+                  : "Hardware below recommended specification"}
             </h2>
             <p className="text-xs text-zinc-400 leading-relaxed">{perf.headline}</p>
           </div>
 
-          <div className="text-right shrink-0">
-            <div className={`text-3xl font-extrabold font-mono tracking-tight ${st.text}`}>
+          <div className="sm:text-right shrink-0">
+            <div className="text-3xl font-bold font-mono tracking-tight text-zinc-100">
               {perf.score}
               <span className="text-sm text-zinc-500 font-normal">/100</span>
             </div>
             <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mt-0.5">
-              Performance Score
+              Readiness Score
             </div>
           </div>
         </div>
 
-        {/* Segmented Performance Meter Bar */}
         <div className="mt-4 space-y-1.5">
-          <div className="h-2.5 w-full rounded-full bg-black/55 border border-white/[0.07] overflow-hidden relative">
+          <div className="h-1.5 w-full rounded-full bg-white/[0.08] overflow-hidden">
             <div
-              className={`h-full rounded-full bg-gradient-to-r ${st.bar} transition-all duration-700`}
+              className={`h-full rounded-full ${st.bar} transition-all duration-700`}
               style={{ width: `${Math.max(6, perf.score)}%` }}
             />
           </div>
           <div className="flex items-center justify-between text-[10px] font-mono text-zinc-500">
-            <span>0 · Limited</span>
-            <span>35 · CPU Only (Slow)</span>
-            <span>65 · Decent (iGPU)</span>
-            <span className="text-emerald-400/90">85+ · Fast Studio GPU</span>
+            <span>Limited</span>
+            <span className="hidden sm:inline">CPU Only</span>
+            <span>Decent</span>
+            <span className="text-zinc-300">Fast GPU</span>
           </div>
         </div>
       </div>
 
-      {/* Estimated Render Speeds + 5 Individual Compatibility Checks */}
-      <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: 5 Check Bars */}
+      <div className="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 space-y-3">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-zinc-400">
-            System Compatibility Breakdown
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            Compatibility Breakdown
           </div>
           {perf.checks.map((c) => (
             <div key={c.id} className="space-y-1">
-              <div className="flex items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="flex items-center gap-1.5 font-medium text-zinc-200">
                   {c.status === "great" ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                   ) : c.status === "ok" ? (
-                    <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <Zap className="w-3.5 h-3.5 text-orange-400 shrink-0" />
                   ) : c.status === "warn" ? (
-                    <AlertTriangle className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                   ) : (
                     <XCircle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                   )}
                   {c.label}
                 </span>
-                <span className="text-[11px] font-mono text-zinc-400 truncate max-w-[260px]">
+                <span className="text-[11px] font-mono text-zinc-400 truncate max-w-full sm:max-w-[260px]">
                   {c.detail}
                 </span>
               </div>
-              <div className="h-1.5 w-full rounded-full bg-black/45 overflow-hidden">
+              <div className="h-1 w-full rounded-full bg-white/[0.07] overflow-hidden">
                 <div
-                  className={`h-full rounded-full bg-gradient-to-r ${checkBarColor(c.status)}`}
+                  className={`h-full rounded-full ${checkBarClass(c.status)}`}
                   style={{ width: `${Math.max(8, c.percent)}%` }}
                 />
               </div>
@@ -235,27 +200,25 @@ export const HardwareBenchmarkDeck: React.FC<{
           ))}
         </div>
 
-        {/* Right: Estimated Render Time Table */}
-        <div className="lg:col-span-5 flex flex-col justify-between rounded-xl bg-black/35 border border-white/[0.07] p-4 space-y-3">
+        <div className="lg:col-span-5 flex flex-col justify-between rounded-lg bg-[#0D0D10] border border-white/[0.06] p-4 space-y-3">
           <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
-              <Timer className="w-3.5 h-3.5" />
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Estimated Render Times
             </div>
             <p className="text-[11px] text-zinc-500 mt-1">
-              Expected speed on <span className="text-zinc-300">{perf.acceleratorName}</span> (~{perf.estRtf}× audio duration):
+              On <span className="text-zinc-300">{perf.acceleratorName}</span> (~{perf.estRtf}× audio length)
             </p>
           </div>
 
-          <div className="space-y-2">
-            <EtaRow label="15s Short Hook / FB Reel" time={formatEtaDuration(perf.estimates.reel15sSec)} />
+          <div className="divide-y divide-white/[0.06]">
+            <EtaRow label="15s Short Hook / Reel" time={formatEtaDuration(perf.estimates.reel15sSec)} />
             <EtaRow label="45s Full Story Reel" time={formatEtaDuration(perf.estimates.reel45sSec)} />
-            <EtaRow label="3-min YouTube Explainer" time={formatEtaDuration(perf.estimates.video3mSec)} />
-            <EtaRow label="EQ / De-Esser Re-Master" time="< 0.5s (instant)" highlight />
+            <EtaRow label="3-min YouTube Video" time={formatEtaDuration(perf.estimates.video3mSec)} />
+            <EtaRow label="EQ / De-Esser Re-Master" time="< 0.5s" accent />
           </div>
 
-          <div className="text-[10px] font-mono text-zinc-500 pt-1 border-t border-white/[0.06]">
-            RAM: {perf.ramFreeGb}/{perf.ramTotalGb} GB free · CPU: {perf.cpuCores} threads
+          <div className="text-[10px] font-mono text-zinc-500 pt-1">
+            RAM {perf.ramFreeGb}/{perf.ramTotalGb} GB free · {perf.cpuCores} CPU threads
           </div>
         </div>
       </div>
@@ -263,64 +226,53 @@ export const HardwareBenchmarkDeck: React.FC<{
   );
 };
 
-const EtaRow: React.FC<{ label: string; time: string; highlight?: boolean }> = ({
+const EtaRow: React.FC<{ label: string; time: string; accent?: boolean }> = ({
   label,
   time,
-  highlight,
+  accent,
 }) => (
-  <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03] border border-white/[0.05] text-xs">
-    <span className="text-zinc-300">{label}</span>
-    <span className={`font-mono font-semibold ${highlight ? "text-emerald-300" : "text-amber-300"}`}>
+  <div className="flex items-center justify-between py-2 text-xs">
+    <span className="text-zinc-400">{label}</span>
+    <span className={`font-mono font-medium ${accent ? "text-emerald-400" : "text-zinc-100"}`}>
       {time}
     </span>
   </div>
 );
 
 /**
- * Unique Signature Acoustic Wave Graphic for Voice Cards & Hero Headers
+ * Quiet, refined monochrome acoustic waveform bar signature (no neon rainbow slop)
  */
 export const VoiceSignatureWave: React.FC<{
   seed: string;
-  accentFrom: string;
-  accentTo: string;
+  active?: boolean;
   height?: number;
-}> = ({ seed, accentFrom, accentTo, height = 34 }) => {
+}> = ({ seed, active = false, height = 24 }) => {
   let hash = 0;
   for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
-  const bars = Array.from({ length: 32 }, (_, i) => {
-    const v = Math.abs(Math.sin((i + 1) * 0.45 + (hash % 17))) * Math.abs(Math.cos(i * 0.22 + (hash % 7)));
-    return Math.max(0.16, Math.min(1, 0.22 + v * 0.85));
+  const bars = Array.from({ length: 36 }, (_, i) => {
+    const v =
+      Math.abs(Math.sin((i + 1) * 0.43 + (hash % 17))) *
+      Math.abs(Math.cos(i * 0.21 + (hash % 7)));
+    return Math.max(0.14, Math.min(1, 0.2 + v * 0.85));
   });
-  const gradId = `vw_${Math.abs(hash)}`;
 
   return (
     <svg
-      viewBox={`0 0 160 ${height}`}
+      viewBox={`0 0 180 ${height}`}
       preserveAspectRatio="none"
       className="w-full block"
       style={{ height }}
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={gradId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor={accentFrom} stopOpacity="0.85" />
-          <stop offset="100%" stopColor={accentTo} stopOpacity="0.7" />
-        </linearGradient>
-      </defs>
       {bars.map((amp, i) => {
-        const bh = Math.max(3, amp * (height - 6));
+        const bh = Math.max(2.5, amp * (height - 4));
         const y = (height - bh) / 2;
-        return (
-          <rect
-            key={i}
-            x={i * 5}
-            y={y}
-            width={2.6}
-            height={bh}
-            rx={1.3}
-            fill={`url(#${gradId})`}
-          />
-        );
+        const fill = active
+          ? i < 14
+            ? "#F97316"
+            : "rgba(255,255,255,0.28)"
+          : "rgba(255,255,255,0.20)";
+        return <rect key={i} x={i * 5} y={y} width={2.2} height={bh} rx={1.1} fill={fill} />;
       })}
     </svg>
   );
