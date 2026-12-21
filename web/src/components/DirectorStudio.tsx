@@ -3,11 +3,14 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  ChevronDown,
+  ChevronRight,
   Code2,
   Copy,
   Cpu,
   Dices,
   Gauge,
+  HelpCircle,
   Layers,
   Mic,
   PanelRightClose,
@@ -28,6 +31,11 @@ import {
   tierStyle,
   VoiceSignatureWave,
 } from "./HardwareMeter";
+import {
+  StudioHelpDrawer,
+  StudioOnboardingModal,
+  StudioQuickGuideBanner,
+} from "./StudioGuide";
 import { VoicePlate } from "./StudioVisualizer";
 import type {
   BeatCardData,
@@ -172,6 +180,22 @@ export const DirectorStudio: React.FC<Props> = ({
   const [editorMode, setEditorMode] = useState<"visual" | "code">("visual");
   const [inspectorTab, setInspectorTab] = useState<"voice" | "mastering" | "hardware">("voice");
   const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [helpDrawerOpen, setHelpDrawerOpen] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("tiniglabs.studioOnboardingDone") !== "1";
+    } catch {
+      return true;
+    }
+  });
+  const [guideExpanded, setGuideExpanded] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("tiniglabs.studioQuickGuide") !== "collapsed";
+    } catch {
+      return true;
+    }
+  });
   const [desktopInspectorOpen, setDesktopInspectorOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem("tinig.rightInspector") !== "hidden";
@@ -196,6 +220,27 @@ export const DirectorStudio: React.FC<Props> = ({
       const next = !prev;
       try {
         localStorage.setItem("tinig.rightInspector", next ? "open" : "hidden");
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const completeOnboarding = () => {
+    setShowOnboarding(false);
+    try {
+      localStorage.setItem("tiniglabs.studioOnboardingDone", "1");
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleQuickGuide = () => {
+    setGuideExpanded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("tiniglabs.studioQuickGuide", next ? "open" : "collapsed");
       } catch {
         // ignore
       }
@@ -518,53 +563,68 @@ export const DirectorStudio: React.FC<Props> = ({
 
             <section className="space-y-3">
               <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-stone-500">
-                Synthesis &amp; Export
+                Export Format
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label className="text-[11px] text-stone-600 block mb-1">Base Seed</label>
-                  <div className="flex items-center gap-1">
-                    <input
-                      type="number"
-                      value={seed}
-                      onChange={(e) => setSeed(Number(e.target.value) || 0)}
-                      className="w-full bg-white border border-[#DCD5C8] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#171614] outline-none"
-                    />
-                    <button
-                      onClick={() => setSeed(Math.floor(Math.random() * 9999) + 1)}
-                      title="Randomize seed"
-                      className="p-1.5 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-stone-600 cursor-pointer"
-                    >
-                      <Dices className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-                <div>
-                  <label className="text-[11px] text-stone-600 block mb-1">Format</label>
-                  <div className="flex bg-[#EAE4D8] rounded-lg p-0.5">
-                    {(["wav", "mp3"] as OutputFormat[]).map((f) => (
+              <div className="flex bg-[#EAE4D8] rounded-lg p-0.5">
+                {(["wav", "mp3"] as OutputFormat[]).map((f) => (
+                  <button
+                    key={f}
+                    onClick={() => setFormat(f)}
+                    className={`flex-1 py-1.5 rounded-md text-[11px] font-mono uppercase cursor-pointer transition ${
+                      format === f ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600"
+                    }`}
+                  >
+                    {f === "wav" ? "WAV (48 kHz)" : "MP3 (320k)"}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setAdvancedOpen((o) => !o)}
+                className="w-full pt-1 flex items-center justify-between text-[11px] font-medium text-stone-600 hover:text-[#171614] transition cursor-pointer"
+              >
+                <span>Advanced synthesis settings</span>
+                {advancedOpen ? (
+                  <ChevronDown className="w-3.5 h-3.5" />
+                ) : (
+                  <ChevronRight className="w-3.5 h-3.5" />
+                )}
+              </button>
+
+              {advancedOpen && (
+                <div className="p-3 rounded-xl bg-white border border-[#E3DDD2] space-y-3">
+                  <p className="text-[11px] text-stone-500 leading-relaxed">
+                    Keep Seed the same to reproduce an exact take. Raise Expressiveness slightly for livelier delivery.
+                  </p>
+                  <div>
+                    <label className="text-[11px] text-stone-600 block mb-1">Base Seed</label>
+                    <div className="flex items-center gap-1">
+                      <input
+                        type="number"
+                        value={seed}
+                        onChange={(e) => setSeed(Number(e.target.value) || 0)}
+                        className="w-full bg-[#FAF8F4] border border-[#DCD5C8] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#171614] outline-none"
+                      />
                       <button
-                        key={f}
-                        onClick={() => setFormat(f)}
-                        className={`flex-1 py-1.5 rounded-md text-[11px] font-mono uppercase cursor-pointer transition ${
-                          format === f ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600"
-                        }`}
+                        onClick={() => setSeed(Math.floor(Math.random() * 9999) + 1)}
+                        title="Randomize seed"
+                        className="p-1.5 rounded-lg bg-[#FAF8F4] hover:bg-[#F3EFE7] border border-[#DCD5C8] text-stone-600 cursor-pointer"
                       >
-                        {f}
+                        <Dices className="w-3.5 h-3.5" />
                       </button>
-                    ))}
+                    </div>
                   </div>
+                  <SliderRow
+                    label="Expressiveness (Temp)"
+                    valueDisplay={temp.toFixed(2)}
+                    min={0.5}
+                    max={1.35}
+                    step={0.05}
+                    value={temp}
+                    onChange={setTemp}
+                  />
                 </div>
-              </div>
-              <SliderRow
-                label="Expressiveness (Temp)"
-                valueDisplay={temp.toFixed(2)}
-                min={0.5}
-                max={1.35}
-                step={0.05}
-                value={temp}
-                onChange={setTemp}
-              />
+              )}
             </section>
           </>
         )}
@@ -727,19 +787,36 @@ export const DirectorStudio: React.FC<Props> = ({
   return (
     <div className="flex-1 flex min-h-0 overflow-hidden relative bg-[#FAF8F4]">
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Tinig Studio Console Toolbar */}
+        {/* TinigLabs Studio Console Toolbar */}
         <div className="px-4 sm:px-6 py-3 border-b border-[#E3DDD2] bg-white flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
+            {primaryVoice && (
+              <button
+                onClick={() => {
+                  setInspectorTab("voice");
+                  if (window.innerWidth < 1280) setInspectorOpen(true);
+                  else if (!desktopInspectorOpen) toggleDesktopInspector();
+                }}
+                title="Change main Filipino voice"
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-[#FAF8F4] hover:bg-[#F3EFE7] border border-[#E3DDD2] transition cursor-pointer shrink-0"
+              >
+                <VoicePlate id={primaryVoice.id} size="xs" />
+                <span className="text-xs font-semibold text-[#171614] max-w-[125px] truncate">
+                  {primaryVoice.name}
+                </span>
+              </button>
+            )}
+
             <select
               value=""
               onChange={(e) => {
                 const tpl = templates.find((t) => t.id === e.target.value);
                 if (tpl) applyTemplate(tpl);
               }}
-              className="bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] rounded-lg px-3 py-1.5 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-[190px]"
+              className="bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-[165px]"
             >
               <option value="" disabled>
-                Load Template...
+                Starter Scripts...
               </option>
               {templates.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -748,7 +825,7 @@ export const DirectorStudio: React.FC<Props> = ({
               ))}
             </select>
 
-            <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-stone-500 px-2 py-1">
+            <div className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-stone-500 px-1.5 py-1">
               <span>{stats.beatCount} beats</span>
               <span className="text-stone-300">·</span>
               <span>~{stats.estSec}s</span>
@@ -761,6 +838,15 @@ export const DirectorStudio: React.FC<Props> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => setHelpDrawerOpen(true)}
+              className="px-2.5 py-1.5 rounded-lg border border-[#DCD5C8] bg-[#FAF8F4] hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+              title="Open step-by-step Studio guide & tips"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-[#C84B31]" />
+              <span>How to use</span>
+            </button>
+
             <div className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5">
               <button
                 onClick={() => switchMode("visual")}
@@ -884,11 +970,19 @@ export const DirectorStudio: React.FC<Props> = ({
         {/* Scrollable Beats / Script Editor */}
         <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
           <div className="max-w-3xl mx-auto">
+            {/* Persistent Step-by-Step Quick Guide (Always available on every visit) */}
+            <StudioQuickGuideBanner
+              expanded={guideExpanded}
+              onToggle={toggleQuickGuide}
+              onOpenFullGuide={() => setHelpDrawerOpen(true)}
+              onReplayTour={() => setShowOnboarding(true)}
+            />
+
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Untitled scene (e.g. Reel #12: 1521)"
+              placeholder="Scene title (optional, e.g. Reel #12: 1521)"
               className="w-full bg-transparent border-b border-[#E3DDD2] focus:border-[#171614] pb-2 mb-5 font-editorial text-2xl sm:text-[26px] text-[#171614] placeholder:text-stone-400 outline-none transition"
             />
 
@@ -908,31 +1002,41 @@ export const DirectorStudio: React.FC<Props> = ({
                               {String(idx + 1).padStart(2, "0")}
                             </span>
 
-                            <select
-                              value={beat.emotionId}
-                              onChange={(e) => updateBeat(idx, { emotionId: e.target.value })}
-                              className="bg-white border border-[#DCD5C8] rounded-md px-2 py-1 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-full sm:max-w-[230px] min-w-0"
-                            >
-                              {emotions.map((em) => (
-                                <option key={em.id} value={em.id}>
-                                  {em.label}: {em.shortDesc}
-                                </option>
-                              ))}
-                              <option value="custom">Custom acting cue...</option>
-                            </select>
+                            <label className="flex items-center gap-1.5 min-w-0 max-w-full">
+                              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400 shrink-0">
+                                Mood
+                              </span>
+                              <select
+                                value={beat.emotionId}
+                                onChange={(e) => updateBeat(idx, { emotionId: e.target.value })}
+                                className="bg-white border border-[#DCD5C8] rounded-md px-2 py-1 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-full sm:max-w-[220px] min-w-0"
+                              >
+                                {emotions.map((em) => (
+                                  <option key={em.id} value={em.id}>
+                                    {em.label}: {em.shortDesc}
+                                  </option>
+                                ))}
+                                <option value="custom">Custom acting cue...</option>
+                              </select>
+                            </label>
 
-                            <select
-                              value={beat.voiceId}
-                              onChange={(e) => updateBeat(idx, { voiceId: e.target.value })}
-                              className="bg-white border border-[#DCD5C8] rounded-md px-2 py-1 text-[11px] text-stone-700 outline-none cursor-pointer max-w-full sm:max-w-[175px] min-w-0"
-                            >
-                              <option value="">{primaryVoice?.name || primaryVoiceId} (default)</option>
-                              {voices.map((v) => (
-                                <option key={v.id} value={v.id}>
-                                  {v.name}
-                                </option>
-                              ))}
-                            </select>
+                            <label className="flex items-center gap-1.5 min-w-0 max-w-full">
+                              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400 shrink-0">
+                                Voice
+                              </span>
+                              <select
+                                value={beat.voiceId}
+                                onChange={(e) => updateBeat(idx, { voiceId: e.target.value })}
+                                className="bg-white border border-[#DCD5C8] rounded-md px-2 py-1 text-[11px] text-stone-700 outline-none cursor-pointer max-w-full sm:max-w-[175px] min-w-0"
+                              >
+                                <option value="">{primaryVoice?.name || primaryVoiceId} (default)</option>
+                                {voices.map((v) => (
+                                  <option key={v.id} value={v.id}>
+                                    {v.name}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
                           </div>
 
                           <div className="flex items-center gap-0.5 shrink-0">
@@ -995,7 +1099,7 @@ export const DirectorStudio: React.FC<Props> = ({
                             rows={2}
                             value={beat.text}
                             onChange={(e) => updateBeat(idx, { text: e.target.value })}
-                            placeholder="Write your Tagalog or Taglish beat..."
+                            placeholder="Type 1 to 2 short Tagalog or Taglish sentences here (short lines sound most natural)..."
                             className="w-full bg-transparent text-sm leading-relaxed text-[#171614] placeholder:text-stone-400 outline-none resize-y min-h-[44px]"
                           />
                           <div className="flex items-center justify-between mt-1">
@@ -1024,6 +1128,9 @@ export const DirectorStudio: React.FC<Props> = ({
                         <div className="flex items-center justify-center py-1.5">
                           <div className="flex flex-wrap items-center justify-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-500 shadow-2xs">
                             <Timer className="w-3 h-3 text-[#C84B31]" />
+                            <span className="text-[10px] uppercase tracking-wider text-stone-400 mr-0.5">
+                              Pause:
+                            </span>
                             {[0.3, 0.5, 0.7, 1.0].map((sec) => (
                               <button
                                 key={sec}
@@ -1053,28 +1160,40 @@ export const DirectorStudio: React.FC<Props> = ({
                   );
                 })}
 
-                <div className="pt-4 flex flex-wrap items-center gap-2">
-                  <button
-                    onClick={() => addBeat("kwela")}
-                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-dashed border-[#C7BEB0] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5 text-[#C84B31]" />
-                    Add Beat
-                  </button>
-                  {[
-                    { id: "suspense", label: "+ Suspense" },
-                    { id: "amused", label: "+ Amused" },
-                    { id: "amazed", label: "+ Reveal" },
-                    { id: "warm", label: "+ Warm Close" },
-                  ].map((q) => (
+                <div className="pt-5 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
-                      key={q.id}
-                      onClick={() => addBeat(q.id)}
-                      className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDD2] hover:border-[#171614] text-[11px] text-stone-600 hover:text-[#171614] transition cursor-pointer"
+                      onClick={() => addBeat("kwela")}
+                      className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-dashed border-[#C7BEB0] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
                     >
-                      {q.label}
+                      <Plus className="w-3.5 h-3.5 text-[#C84B31]" />
+                      Add Next Beat
                     </button>
-                  ))}
+                    {[
+                      { id: "suspense", label: "+ Suspense" },
+                      { id: "amused", label: "+ Amused" },
+                      { id: "amazed", label: "+ Reveal" },
+                      { id: "warm", label: "+ Warm Close" },
+                    ].map((q) => (
+                      <button
+                        key={q.id}
+                        onClick={() => addBeat(q.id)}
+                        className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDD2] hover:border-[#171614] text-[11px] text-stone-600 hover:text-[#171614] transition cursor-pointer"
+                      >
+                        {q.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {!rendering && (
+                    <button
+                      onClick={() => runRender()}
+                      className="h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                      <span>Render Full Scene ({format.toUpperCase()})</span>
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (
@@ -1120,6 +1239,27 @@ export const DirectorStudio: React.FC<Props> = ({
           </aside>
         </div>
       )}
+
+      {/* First-Visit Skippable Studio Onboarding Walkthrough */}
+      <StudioOnboardingModal
+        open={showOnboarding}
+        voices={voices}
+        templates={templates}
+        primaryVoiceId={primaryVoiceId}
+        onSelectVoice={handleVoicePick}
+        onPlayTrack={onPlayTrack}
+        onLoadStarterTemplate={applyTemplate}
+        onComplete={completeOnboarding}
+      />
+
+      {/* Full Always-Available "How to Use" Help & Recipes Drawer */}
+      <StudioHelpDrawer
+        open={helpDrawerOpen}
+        templates={templates}
+        onClose={() => setHelpDrawerOpen(false)}
+        onReplayTour={() => setShowOnboarding(true)}
+        onLoadTemplate={applyTemplate}
+      />
     </div>
   );
 };
