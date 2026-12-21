@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from "react";
 
 /**
  * Tinig Studio Vinyl / Condenser Capsule Medallion Pigments.
- * Editorial mineral & studio console colors — warm terracotta, Manila indigo,
+ * Editorial mineral & studio console colors: warm terracotta, Manila indigo,
  * antique brass, smoked espresso, sage pine, and velvet plum.
  */
 interface PlateStyle {
@@ -46,7 +46,7 @@ export function plateMetaFor(idOrName: string): PlateStyle {
 }
 
 /**
- * Tinig Original VoicePlate — Precision Rounded-Square Studio Master Reel / Acoustic Badge.
+ * Tinig Original VoicePlate: Precision Rounded-Square Studio Master Reel / Acoustic Badge.
  * Features concentric pressed-vinyl micro-grooves, engraved mono talent initials,
  * and a studio ON-AIR terracotta tally dot when active/selected.
  */

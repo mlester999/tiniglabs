@@ -172,7 +172,7 @@ export const HomePage: React.FC<Props> = ({
     setProgress(null);
     try {
       const { jobId } = await api.startRender({
-        title: `Quick Take — ${selectedVoice.name}`,
+        title: `Quick Take: ${selectedVoice.name}`,
         voiceId: selectedVoice.id,
         script: text.trim(),
         masteringPreset: selectedVoice.defaultMastering,
@@ -233,8 +233,8 @@ export const HomePage: React.FC<Props> = ({
           <span className="text-[#C7BEB0]">|</span>
           <span className="text-stone-600 truncate">
             {perf
-              ? `${perf.acceleratorName} · ${perf.tierLabel} (${perf.score}/100) · 48 kHz Apache-2.0`
-              : "100% Local · 48 kHz Apache-2.0 Filipino & Taglish Voice Engine"}
+              ? `100% Free · Runs on your local machine · ${perf.acceleratorName} (${perf.score}/100)`
+              : "100% Free · No payments · Runs locally on your machine"}
           </span>
         </div>
 
@@ -266,11 +266,12 @@ export const HomePage: React.FC<Props> = ({
               </h1>
 
               <p className="text-[15px] sm:text-base text-stone-600 leading-relaxed max-w-xl">
-                An open-source 48 kHz local voice studio crafted for Filipino Reels storytellers,
-                commentary anchors, and AI coding agents — with beat-by-beat{" "}
+                An open-source 48 kHz voice studio crafted for Filipino Reels storytellers,
+                commentary anchors, and AI coding agents. Includes beat-by-beat{" "}
                 <strong className="font-semibold text-[#171614]">Director Mode</strong>, broadcast
                 de-essing, and native{" "}
-                <strong className="font-semibold text-[#171614]">MCP</strong>.
+                <strong className="font-semibold text-[#171614]">MCP</strong>. 100% free with no
+                subscriptions, running right on your local machine.
               </p>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
@@ -361,8 +362,8 @@ export const HomePage: React.FC<Props> = ({
                     <div className="text-stone-400">Filipino Cast</div>
                   </div>
                   <div>
-                    <div className="font-semibold text-[#C84B31]">₱0 / mo</div>
-                    <div className="text-stone-400">Runs Locally</div>
+                    <div className="font-semibold text-[#C84B31]">100% Free</div>
+                    <div className="text-stone-400">Your Machine</div>
                   </div>
                 </div>
               </div>
@@ -667,7 +668,7 @@ export const HomePage: React.FC<Props> = ({
                     Production-ready Director Mode scripts
                   </h3>
                   <p className="text-sm text-stone-600 mt-0.5">
-                    Real beat-by-beat acting, exact silence pauses, and two-host switching — load
+                    Real beat-by-beat acting, exact silence pauses, and two-host switching. Load
                     any script straight into Director Studio.
                   </p>
                 </div>
@@ -811,7 +812,7 @@ export const HomePage: React.FC<Props> = ({
                     color: "text-[#F2C57C]",
                   },
                   {
-                    idx: "——",
+                    idx: "||",
                     cue: "PAUSE 0.6s",
                     line: "Exact digital silence beat for comedic or dramatic tension",
                     pause: true,
@@ -934,8 +935,9 @@ export const HomePage: React.FC<Props> = ({
               Install via npx, MCP, or GitHub
             </h3>
             <p className="text-xs sm:text-sm text-stone-600">
-              100% synthetic pure-VoxCPM2 voices. Commercial-safe for monetized Facebook Reels,
-              YouTube, TikTok, and client deliverables.
+              100% free, no cloud fees or subscriptions. Pure synthetic VoxCPM2 voices running
+              directly on your local machine, safe for monetized Facebook Reels, YouTube, TikTok,
+              and client work.
             </p>
           </div>
 

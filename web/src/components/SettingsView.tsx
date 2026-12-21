@@ -94,7 +94,7 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
             <StatusCard
               title="llama-tts Binary"
               ok={health.llamaTts.found}
-              detail={health.llamaTts.found ? "ggml-org/llama.cpp" : "Missing — run setup"}
+              detail={health.llamaTts.found ? "ggml-org/llama.cpp" : "Missing (run setup)"}
             />
             <StatusCard
               title="VoxCPM2 Backbone"

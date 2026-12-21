@@ -508,7 +508,7 @@ export const DirectorStudio: React.FC<Props> = ({
               >
                 {voices.map((v) => (
                   <option key={v.id} value={v.id}>
-                    {v.name} — {v.subtitle}
+                    {v.name} ({v.subtitle})
                   </option>
                 ))}
               </select>
@@ -888,7 +888,7 @@ export const DirectorStudio: React.FC<Props> = ({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Untitled scene (e.g. Reel #12 — 1521)"
+              placeholder="Untitled scene (e.g. Reel #12: 1521)"
               className="w-full bg-transparent border-b border-[#E3DDD2] focus:border-[#171614] pb-2 mb-5 font-editorial text-2xl sm:text-[26px] text-[#171614] placeholder:text-stone-400 outline-none transition"
             />
 
@@ -915,7 +915,7 @@ export const DirectorStudio: React.FC<Props> = ({
                             >
                               {emotions.map((em) => (
                                 <option key={em.id} value={em.id}>
-                                  {em.label} — {em.shortDesc}
+                                  {em.label}: {em.shortDesc}
                                 </option>
                               ))}
                               <option value="custom">Custom acting cue...</option>
@@ -1007,10 +1007,10 @@ export const DirectorStudio: React.FC<Props> = ({
                                 + breath (...)
                               </button>
                               <button
-                                onClick={() => updateBeat(idx, { text: `${beat.text.trimEnd()} — ` })}
+                                onClick={() => updateBeat(idx, { text: `${beat.text.trimEnd()}, ` })}
                                 className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F3EFE7] hover:bg-[#EAE4D8] text-stone-600 cursor-pointer"
                               >
-                                + dash (—)
+                                + comma (,)
                               </button>
                             </div>
                             <span className={`text-[10px] font-mono ${beat.text.length > 300 ? "text-[#C84B31]" : "text-stone-400"}`}>

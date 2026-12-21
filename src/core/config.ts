@@ -364,11 +364,11 @@ export function computePerformanceProfile(params: {
   } else if (accelerator === "gpu" && score >= 78) {
     tier = "fast";
     tierLabel = "Fast · Studio GPU";
-    headline = `Great match — ${activeGpu?.name} handles 48 kHz Director Mode reels smoothly.`;
+    headline = `Great match. ${activeGpu?.name} handles 48 kHz Director Mode reels smoothly.`;
   } else if (accelerator === "gpu" || accelerator === "igpu") {
     tier = "decent";
     tierLabel = "Decent · GPU / iGPU";
-    headline = `Compatible — ${activeGpu?.name} renders cleanly; switch to a discrete GPU if available for 2–3× speed.`;
+    headline = `Compatible. ${activeGpu?.name} renders cleanly; switch to a discrete GPU if available for 2–3× speed.`;
   } else {
     tier = "slow";
     tierLabel = "Decent / Slow · CPU Only";
@@ -425,7 +425,7 @@ export function computePerformanceProfile(params: {
       status: runtimeReady ? "great" : "fail",
       detail: runtimeReady
         ? "48 kHz Q8_0 GGUF + BF16 mmproj + De-Esser ready"
-        : "Missing binary or GGUF weights — run `npx tinig setup`",
+        : "Missing binary or GGUF weights (run `npx tinig setup`)",
       percent: runtimeReady ? 100 : 20,
     },
   ];

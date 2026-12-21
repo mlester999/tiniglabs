@@ -326,7 +326,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                 <div className="flex-1 space-y-3 min-w-0">
                   <div>
                     <h2 className="text-base font-semibold text-[#171614]">
-                      Instant local access — zero API keys
+                      100% free local access, no API keys or subscriptions
                     </h2>
                     <p className="text-xs text-stone-600 mt-0.5">
                       Unlocks all 8 local Tinig tools directly on your GPU or CPU:

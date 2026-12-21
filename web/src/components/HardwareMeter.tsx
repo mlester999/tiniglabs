@@ -133,7 +133,7 @@ export const HardwareBenchmarkDeck: React.FC<{
               {perf.compatible && ready
                 ? "Your system is studio-ready for 48 kHz synthesis"
                 : perf.compatible
-                  ? "Hardware compatible — complete runtime setup below"
+                  ? "Hardware compatible. Complete runtime setup below."
                   : "Hardware below recommended specification"}
             </h2>
             <p className="text-xs text-stone-600 leading-relaxed">{perf.headline}</p>
