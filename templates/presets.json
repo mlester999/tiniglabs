@@ -1,33 +1,33 @@
 [
   {
-    "id": "historyahe_1521_gold",
-    "name": "Historyahe · 1521 Gold Reveal",
+    "id": "jomar_1521_gold",
+    "name": "Jomar · 1521 Ginto ng mga Datu (Historyahe)",
     "channel": "Historyahe",
-    "defaultVoice": "historyahe_story",
+    "defaultVoice": "jomar",
     "defaultMastering": "story_warm",
     "script": "[curious] Isipin mo ito...\n[pause 0.6]\n[suspense] Hatinggabi na noong 1521. Tahimik ang dalampasigan... habang unti-unting lumalapit ang mga barko ng mga Kastila.\n[pause 0.7]\n[amused] Akala nila, simpleng isla lang ang madadatnan nila. Yung tipong tahimik at walang-wala.\n[pause 0.6]\n[amazed] Pero nang humarap ang mga datu... literal na kumikinang sa ginto, mula ulo hanggang paa!\n[pause 0.5]\n[warm] Grabe, di ba? Parang eksena sa pelikula, pero totoong nangyari yan sa kasaysayan natin."
   },
   {
-    "id": "politika_1987_explainer",
-    "name": "Politika Check · 1987 Constitution",
+    "id": "arturo_1987_explainer",
+    "name": "Arturo · 1987 Constitution (Politika Check)",
     "channel": "Politika Check",
-    "defaultVoice": "reporter",
+    "defaultVoice": "arturo",
     "defaultMastering": "broadcast_warm",
     "script": "[serious] Sa ilalim ng 1987 Constitution ng Pilipinas, malinaw ang proseso kung paano gumagana ang checks and balances ng gobyerno.\n[pause 0.6]\n[curious] Pero ano nga ba talaga ang kapangyarihan ng Senado, ng Kongreso, at ng Korte Suprema?\n[pause 0.5]\n[serious] Isa-isahin natin ang mga batas at totoong detalye... walang kulay, at walang kinikilingan."
   },
   {
-    "id": "dual_host_reel",
-    "name": "2-Host Debate · Anchor + Storyteller",
+    "id": "arturo_jomar_debate",
+    "name": "Arturo × Jomar · 2-Host Taglish Reel",
     "channel": "Multi-Voice Reel",
-    "defaultVoice": "reporter",
+    "defaultVoice": "arturo",
     "defaultMastering": "broadcast_warm",
-    "script": "[voice: reporter] [serious] Maraming nagsasabi na mahirap intindihin ang kasaysayan ng ating batas.\n[pause 0.5]\n[voice: historyahe_story] [amused] Eh kasi naman, puro petsa lang yung pinapakabisado sa atin noon... hindi yung totoong drama sa likod nito!\n[pause 0.5]\n[voice: reporter] [warm] Tama ka diyan. Kaya ngayong araw, pagsasamahin natin ang malinaw na facts at ang totoong kwento."
+    "script": "[voice: arturo] [serious] Maraming nagsasabi na mahirap intindihin ang kasaysayan ng ating batas.\n[pause 0.5]\n[voice: jomar] [amused] Eh kasi naman, puro petsa lang yung pinapakabisado sa atin noon... hindi yung totoong drama sa likod nito.\n[pause 0.5]\n[voice: arturo] [warm] Tama ka diyan, Jomar. Kaya ngayong araw, pagsasamahin natin ang malinaw na facts at ang totoong kwento."
   },
   {
-    "id": "mystery_late_night",
-    "name": "Late-Night Philippine Mystery",
-    "channel": "True Crime / Horror",
-    "defaultVoice": "mystery",
+    "id": "lito_late_night_mystery",
+    "name": "Lito · Alas-Tres ng Madaling Araw (Misteryo)",
+    "channel": "Dokyu & Misteryo",
+    "defaultVoice": "lito",
     "defaultMastering": "deep_bass",
     "script": "[whisper] Alas-tres ng madaling araw... nang biglang tumahimik ang buong barangay.\n[pause 0.8]\n[suspense] Walang hangin. Walang tumatahol na aso. Tanging yabag lang sa lumang kahoy na hagdanan.\n[pause 0.7]\n[serious] Hanggang ngayon, walang makapagsabi kung ano talaga ang nangyari noong gabing iyon."
   }

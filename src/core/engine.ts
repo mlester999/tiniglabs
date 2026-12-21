@@ -181,13 +181,13 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
     const t0 = Date.now();
     const cfg = loadConfig();
     if (!cfg.llamaTtsPath || !fs.existsSync(cfg.llamaTtsPath)) {
-      throw new Error("llama-tts binary not found. Run `voxdirector setup` or configure paths in Settings.");
+      throw new Error("llama-tts binary not found. Run `npx tinig setup` or configure paths in Settings.");
     }
     if (!cfg.modelPath || !fs.existsSync(cfg.modelPath) || !cfg.mmprojPath || !fs.existsSync(cfg.mmprojPath)) {
-      throw new Error("VoxCPM2 GGUF model files not found. Run `voxdirector setup` or configure paths in Settings.");
+      throw new Error("VoxCPM2 GGUF model files not found. Run `npx tinig setup` or configure paths in Settings.");
     }
 
-    const defaultVoiceId = request.voiceId || cfg.defaultVoice || "historyahe_story";
+    const defaultVoiceId = request.voiceId || cfg.defaultVoice || "jomar";
     const defaultVoice = getVoice(defaultVoiceId);
     const parsed = parseDirectorScript(request.script, {
       defaultVoiceId,
@@ -210,13 +210,13 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
     const outDir = getOutputsDir(cfg);
     const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
     const slugVoice = request.voiceDesign ? "voicedesign" : defaultVoiceId;
-    const defaultFileName = `vd_${stamp}_${slugVoice}_${jobId.slice(0, 6)}.${format}`;
+    const defaultFileName = `tinig_${stamp}_${slugVoice}_${jobId.slice(0, 6)}.${format}`;
     const finalPath = request.outputPath ? path.resolve(request.outputPath) : path.join(outDir, defaultFileName);
     const rawStorageDir = path.join(outDir, ".raw");
     fs.mkdirSync(rawStorageDir, { recursive: true });
     const rawBackupPath = path.join(rawStorageDir, `${jobId}_raw.wav`);
 
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "voxdirector-"));
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tinig-"));
     try {
       const concatFiles: string[] = [];
       let beatIdx = 0;

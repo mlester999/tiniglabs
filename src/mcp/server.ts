@@ -24,35 +24,30 @@ const MASTERING_ENUM = z.enum([
 
 export function createMcpServer(): McpServer {
   const server = new McpServer({
-    name: "voxdirector",
+    name: "tinig",
     version: "1.0.0",
   });
 
-  // 1. Hardware & runtime health check
+  // 1. Hardware & GPU/CPU compatibility health check
   server.tool(
-    "voxdirector_health",
-    "Check VoxDirector local engine status: llama-tts binary, VoxCPM2 GGUF weights, FFmpeg de-esser, and detected Vulkan/CUDA/Metal GPUs.",
+    "tinig_health",
+    "Check Tinig local engine status, GPU/CPU compatibility score (0-100), estimated render speed, Vulkan GPU devices, VoxCPM2 GGUF weights, and FFmpeg de-esser.",
     {},
     async () => {
       const health = getHardwareHealth();
       const config = loadConfig();
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify({ health, config }, null, 2),
-          },
-        ],
+        content: [{ type: "text", text: JSON.stringify({ health, config }, null, 2) }],
       };
     },
   );
 
-  // 2. List all available commercial-safe voices
+  // 2. List all named Filipino voices
   server.tool(
-    "voxdirector_list_voices",
-    "List all available VoxDirector voices (built-in 48 kHz commercial-safe Apache-2.0 synthetic voices and custom saved voices), including IDs like 'reporter' (Politika Check Senior News Anchor) and 'historyahe_story' (Historyahe Barkada Witty Storyteller).",
+    "tinig_list_voices",
+    "List all available Tinig Filipino & Taglish voices (named personas like 'arturo' for Politika Check senior news anchor, 'jomar' for Historyahe #1 storyteller, 'marco', 'clarisse', 'lito', 'trixie', plus custom voices). All 100% Apache-2.0 commercial-safe.",
     {
-      category: z.string().optional().describe("Optional category filter (e.g. 'News & Commentary', 'Storytelling & Comedy')"),
+      category: z.string().optional().describe("Optional category filter (e.g. 'Balita', 'Kuwento', 'Dokyu', 'Babaeng Host')"),
     },
     async ({ category }) => {
       let voices = listVoices();
@@ -82,7 +77,7 @@ export function createMcpServer(): McpServer {
 
   // 3. List emotions & Director Mode syntax
   server.tool(
-    "voxdirector_list_emotions",
+    "tinig_list_emotions",
     "List all Director Mode acting/emotion cues ([curious], [suspense], [whisper], [amused], [kwela], [amazed], [serious], [sad], [excited], [warm]) and pause/multi-voice syntax rules.",
     {},
     async () => {
@@ -98,7 +93,7 @@ export function createMcpServer(): McpServer {
                   emotionTag: "[suspense] Hatinggabi na noong 1521...",
                   customActingCue: "[act: chuckling softly while speaking] Akala nila tahimik na!",
                   pauseTag: "[pause 0.7]  (standalone line or inline mid-sentence)",
-                  voiceSwitchTag: "[voice: reporter] or @reporter  (for multi-host dialogue reels)",
+                  voiceSwitchTag: "[voice: arturo] or @arturo  (for 2-host Tagalog/Taglish reels)",
                 },
               },
               null,
@@ -112,11 +107,11 @@ export function createMcpServer(): McpServer {
 
   // 4. Dry-run preview of a Director script
   server.tool(
-    "voxdirector_preview_script",
-    "Dry-run parse a Director Mode script into structured beats, acting cues, pauses, and estimated duration without running GPU synthesis.",
+    "tinig_preview_script",
+    "Dry-run parse a Tagalog/Taglish Director Mode script into structured beats, acting cues, pauses, and estimated duration without running GPU synthesis.",
     {
-      script: z.string().min(1).describe("Plain text or Director Mode script with [emotion], [pause X], [voice: id], or [act: ...] tags"),
-      voice_id: z.string().optional().describe("Default voice ID (e.g. 'historyahe_story' or 'reporter')"),
+      script: z.string().min(1).describe("Plain text or Director Mode script with [emotion], [pause X], [voice: name], or [act: ...] tags"),
+      voice_id: z.string().optional().describe("Default voice ID (e.g. 'jomar' or 'arturo')"),
       emotion: z.string().optional().describe("Default emotion tag for lines without explicit tags"),
       pause_sec: z.number().min(0.05).max(5).optional().describe("Default pause between beats/paragraphs in seconds (default 0.45)"),
     },
@@ -132,35 +127,30 @@ export function createMcpServer(): McpServer {
     },
   );
 
-  // 5. Generate speech (core tool!)
+  // 5. Generate speech
   server.tool(
-    "voxdirector_generate_speech",
-    "Generate studio-mastered 48 kHz Tagalog/English/multilingual voiceover locally on GPU using VoxCPM2 + Director Mode (Controllable Cloning, per-beat emotions, exact pauses, and broadcast de-essing). Returns the saved WAV/MP3 path and metadata.",
+    "tinig_generate_speech",
+    "Generate studio-mastered 48 kHz Tagalog/Taglish/English voiceover locally on GPU or CPU using Tinig (VoxCPM2 + Director Mode Controllable Cloning, per-beat emotions, pauses, and broadcast de-essing). Returns the saved WAV/MP3 path and metadata.",
     {
       script: z
         .string()
         .min(1)
-        .describe("Text or Director Mode script supporting [curious], [suspense], [whisper], [amused], [kwela], [amazed], [serious], [sad], [excited], [warm], [act: ...], [pause 0.6], and [voice: id]."),
+        .describe("Text or Director Mode script supporting [curious], [suspense], [whisper], [amused], [kwela], [amazed], [serious], [sad], [excited], [warm], [act: ...], [pause 0.6], and [voice: arturo|jomar|...]."),
       voice_id: z
         .string()
         .optional()
-        .describe("Voice ID from voxdirector_list_voices (e.g. 'reporter' for Politika Check news anchor, 'historyahe_story' for Historyahe storyteller)."),
+        .describe("Named Filipino voice ID from tinig_list_voices (e.g. 'arturo' for Politika Check senior news anchor, 'jomar' for Historyahe #1 storyteller, 'clarisse', 'lito', 'trixie')."),
       voice_design: z
         .string()
         .optional()
-        .describe("Optional free-text English voice description to synthesize a brand-new voice instead of using voice_id."),
+        .describe("Optional free-text English voice description to synthesize a brand-new synthetic voice instead of voice_id."),
       emotion: z
         .string()
         .optional()
         .describe("Default acting emotion cue for lines without inline tags (e.g. 'suspense', 'kwela', 'serious')."),
       mastering_preset: MASTERING_ENUM.optional().describe("Broadcast mastering & de-esser preset (default: voice's preset)."),
-      deess_intensity: z
-        .number()
-        .min(0)
-        .max(1)
-        .optional()
-        .describe("Optional de-esser intensity override (0.0 to 1.0, default ~0.55)."),
-      format: z.enum(["wav", "mp3"]).optional().describe("Output audio format: 'wav' (48 kHz lossless, default) or 'mp3' (320 kbps)."),
+      deess_intensity: z.number().min(0).max(1).optional().describe("Optional de-esser intensity override (0.0 to 1.0)."),
+      format: z.enum(["wav", "mp3"]).optional().describe("Output format: 'wav' (48 kHz lossless, default) or 'mp3' (320 kbps)."),
       pause_sec: z.number().min(0.05).max(5).optional().describe("Default pause between beats in seconds (default 0.45)."),
       seed: z.number().int().optional().describe("Base random seed (default 42; auto-increments per beat)."),
       temp: z.number().min(0.1).max(2.0).optional().describe("Flow-matching temperature (default 1.0)."),
@@ -218,20 +208,18 @@ export function createMcpServer(): McpServer {
     },
   );
 
-  // 6. Voice Design + optional save
+  // 6. Voice Design + optional save with Filipino name
   server.tool(
-    "voxdirector_design_voice",
-    "Synthesize a brand-new 100% commercial-safe (Apache-2.0) voice from a natural-language description, and optionally save it to the VoxDirector voice library for future reuse.",
+    "tinig_design_voice",
+    "Synthesize a brand-new 100% commercial-safe (Apache-2.0) Filipino voice from a natural-language description, and optionally save it into the Tinig voice library. Always give saved voices a natural Filipino person name (e.g. 'Carlo', 'Bea', 'Kuya Jun') rather than generic role labels.",
     {
-      voice_description: z
-        .string()
-        .min(5)
-        .describe("English description of the desired voice (age, gender, tone, pace, mic vibe, never shouting)."),
-      sample_text: z.string().min(5).describe("Sample script in Tagalog/English to audition the voice."),
+      voice_description: z.string().min(5).describe("English description of the speaker (age, gender, tone, pace, mic feel, never shouting)."),
+      sample_text: z.string().min(5).describe("Sample Tagalog/Taglish script to audition the voice."),
       mastering_preset: MASTERING_ENUM.optional(),
       seed: z.number().int().optional(),
-      save_as_id: z.string().optional().describe("If provided along with save_name, saves this voice permanently into the voice library."),
-      save_name: z.string().optional().describe("Display name when saving this voice into the library."),
+      save_as_id: z.string().optional().describe("Lowercase Filipino name slug (e.g. 'carlo', 'bea')."),
+      save_name: z.string().optional().describe("Filipino person display name (e.g. 'Carlo', 'Bea')."),
+      subtitle: z.string().optional().describe("Role/style subtitle (e.g. 'Taglish Tech Reviewer')."),
       category: z.string().optional(),
     },
     async (args) => {
@@ -244,6 +232,7 @@ export function createMcpServer(): McpServer {
           ? {
               id: args.save_as_id,
               name: args.save_name,
+              subtitle: args.subtitle,
               category: args.category,
             }
           : undefined,
@@ -271,12 +260,12 @@ export function createMcpServer(): McpServer {
     },
   );
 
-  // 7. Instant FFmpeg Re-Master (zero GPU wait!)
+  // 7. Instant FFmpeg Re-Master
   server.tool(
-    "voxdirector_remaster_audio",
-    "Instantly (<0.5s) re-master a previous render (from its clean unmastered raw backup) or any WAV/MP3 with new EQ, warmth, de-esser, loudness, or WAV/MP3 format — no GPU re-synthesis needed.",
+    "tinig_remaster_audio",
+    "Instantly (<0.5s) re-master a previous render (from its clean unmastered raw backup) or any WAV/MP3 with new EQ, warmth, de-esser, loudness, or WAV/MP3 format — zero GPU wait.",
     {
-      render_id: z.string().optional().describe("Render ID from voxdirector_generate_speech or voxdirector_list_renders."),
+      render_id: z.string().optional().describe("Render ID from tinig_generate_speech or tinig_list_renders."),
       input_path: z.string().optional().describe("Or an external WAV/MP3 file path."),
       output_path: z.string().optional(),
       mastering_preset: MASTERING_ENUM.optional(),
@@ -308,8 +297,8 @@ export function createMcpServer(): McpServer {
 
   // 8. List recent renders
   server.tool(
-    "voxdirector_list_renders",
-    "List recently generated VoxDirector voiceovers with their file paths, voices, durations, and scripts.",
+    "tinig_list_renders",
+    "List recently generated Tinig voiceovers with their file paths, voices, durations, and scripts.",
     {
       limit: z.number().int().min(1).max(50).optional().describe("Max records to return (default 15)"),
     },
@@ -334,7 +323,7 @@ export function createMcpServer(): McpServer {
   );
 
   // Resources
-  server.resource("voices", "voxdirector://voices", async (uri) => ({
+  server.resource("voices", "tinig://voices", async (uri) => ({
     contents: [
       {
         uri: uri.href,
@@ -344,26 +333,27 @@ export function createMcpServer(): McpServer {
     ],
   }));
 
-  server.resource("director-guide", "voxdirector://director-guide", async (uri) => ({
+  server.resource("director-guide", "tinig://director-guide", async (uri) => ({
     contents: [
       {
         uri: uri.href,
         mimeType: "text/markdown",
         text: [
-          "# VoxDirector Director Mode Reference",
+          "# Tinig — Filipino & Taglish Director Mode Reference",
           "",
           "Use beat-by-beat tags to direct genuine human emotion, pacing, and pauses:",
           "- `[curious]`, `[suspense]`, `[whisper]`, `[amused]`, `[kwela]`, `[amazed]`, `[serious]`, `[sad]`, `[excited]`, `[warm]`",
           "- `[act: custom English acting direction]`",
           "- `[pause 0.6]` (exact silence beat in seconds)",
-          "- `[voice: reporter]` or `@reporter` (switch voices mid-script)",
+          "- `[voice: arturo]` or `@arturo` (switch voices mid-script)",
           "",
-          "Recommended commercial-safe voices:",
-          "- `reporter` — Senior News Anchor (Politika Check style)",
-          "- `historyahe_story` — Barkada Witty Storyteller (Historyahe #1 style)",
-          "- `historyahe_prof` — Cool Funny History Prof",
-          "- `mystery` — Late-Night Suspense & True Crime",
-          "- `pinay_warm` / `pinay_vlogger` — Filipina Hosts",
+          "Featured Filipino Voice Cast (100% Commercial-Safe Apache-2.0):",
+          "- `arturo` — Arturo (Senior News Anchor · Politika Check style)",
+          "- `jomar` — Jomar (Witty Storyteller · Historyahe #1 style)",
+          "- `marco` — Marco (Cool History Prof · Dry Humor)",
+          "- `clarisse` — Clarisse (Warm Filipina Podcast Host)",
+          "- `lito` — Lito (Late-Night Mystery & True Crime)",
+          "- `trixie` — Trixie (Upbeat Filipina Reels Vlogger)",
         ].join("\n"),
       },
     ],
@@ -376,5 +366,5 @@ export async function startMcpServer(): Promise<void> {
   const server = createMcpServer();
   const transport = new StdioServerTransport();
   await server.connect(transport);
-  console.error("[voxdirector] MCP stdio server ready");
+  console.error("[tinig] MCP stdio server ready");
 }

@@ -14,26 +14,26 @@ import type { MasteringPresetId, OutputFormat } from "./core/types.js";
 const program = new Command();
 
 program
-  .name("voxdirector")
+  .name("tinig")
   .description(
-    "VoxDirector — Open-source local AI Voiceover & Director Studio (VoxCPM2 Vulkan + Web UI + CLI + MCP)",
+    "Tinig — Open-source Filipino & Taglish AI Voice Studio (VoxCPM2 Vulkan + Web Studio + CLI + MCP)",
   )
   .version("1.0.0");
 
 program
   .command("serve", { isDefault: true })
-  .description("Launch the VoxDirector Premium Web Studio & local API server")
+  .description("Launch the Tinig Web Studio & local API server")
   .option("-p, --port <number>", "Port to listen on", "4800")
   .option("--host <host>", "Host interface", "127.0.0.1")
-  .option("--open", "Automatically open the Web Studio in your default browser", false)
+  .option("--open", "Automatically open Tinig Studio in your default browser", false)
   .action(async (opts) => {
     const port = Number(opts.port) || loadConfig().port || 4800;
     const srv = await startServer({ port, host: opts.host });
     const health = getHardwareHealth();
-    console.log(`\n  VoxDirector Web Studio running at ${srv.url}`);
-    console.log(`  GPU Device : Vulkan ${health.activeVkDevice} (${health.devices.find((d) => d.index === health.activeVkDevice)?.name || "auto"})`);
-    console.log(`  Engine     : ${health.ready ? "READY (VoxCPM2 48 kHz + FFmpeg De-Esser)" : "SETUP NEEDED — open Settings or run `voxdirector setup`"}`);
-    console.log(`  MCP Server : npx voxdirector mcp\n`);
+    console.log(`\n  Tinig — Filipino & Taglish AI Voice Studio running at ${srv.url}`);
+    console.log(`  Hardware   : ${health.performance.tierLabel} (${health.performance.score}/100) · ${health.performance.acceleratorName}`);
+    console.log(`  Engine     : ${health.ready ? "READY (VoxCPM2 48 kHz + FFmpeg De-Esser)" : "SETUP NEEDED — open Settings or run `npx tinig setup`"}`);
+    console.log(`  MCP Server : npx tinig mcp\n`);
     if (opts.open) {
       await open(srv.url);
     }
@@ -48,9 +48,9 @@ program
 
 program
   .command("render [text]")
-  .description("Render a plain or Director Mode script directly from the CLI")
-  .option("--text-file <path>", "UTF-8 .txt script file (supports [emotion], [pause X], [voice: id])")
-  .option("--style <voiceId>", "Voice ID (e.g. reporter, historyahe_story, historyahe_prof)", "historyahe_story")
+  .description("Render a Tagalog/Taglish plain or Director Mode script directly from the CLI")
+  .option("--text-file <path>", "UTF-8 .txt script file (supports [emotion], [pause X], [voice: name])")
+  .option("--style <voiceId>", "Filipino voice ID (e.g. arturo, jomar, marco, clarisse, lito, trixie)", "jomar")
   .option("--voice-design <desc>", "Free-text English voice description instead of reference voice")
   .option("--emotion <tag>", "Default acting cue (curious, suspense, whisper, amused, kwela, amazed, serious, sad, excited, warm)")
   .option("--mastering <preset>", "broadcast_warm | story_warm | kwela_crisp | deep_bass | female_smooth | raw")
@@ -115,22 +115,23 @@ program
 
 program
   .command("voices")
-  .description("List all commercial-safe built-in and custom voices")
+  .description("List all commercial-safe Filipino voices (Arturo, Jomar, Clarisse, etc.)")
   .action(() => {
     const voices = listVoices();
     for (const v of voices) {
       const badge = v.pinned ? " ★" : "";
-      console.log(`${v.id.padEnd(20)} | ${v.name}${badge} (${v.category}) — ${v.subtitle}`);
+      console.log(`${v.id.padEnd(14)} | ${v.name}${badge} — ${v.subtitle} (${v.category})`);
     }
   });
 
 program
   .command("design")
-  .description("Create a brand-new Apache-2.0 synthetic voice from a text description")
+  .description("Create a brand-new Apache-2.0 synthetic Filipino voice from a text description")
   .requiredOption("--desc <text>", "Voice description in English")
-  .requiredOption("--text <text>", "Sample Tagalog/English text to audition")
-  .option("--save-id <id>", "Save into voice library with this ID")
-  .option("--save-name <name>", "Save into voice library with this display name")
+  .requiredOption("--text <text>", "Sample Tagalog/Taglish text to audition")
+  .option("--save-id <id>", "Save into voice library with this Filipino name slug (e.g. carlo)")
+  .option("--save-name <name>", "Save into voice library with this Filipino name (e.g. Carlo)")
+  .option("--subtitle <text>", "Role/style subtitle (e.g. Taglish Tech Host)")
   .option("--mastering <preset>", "Mastering preset", "story_warm")
   .option("--seed <n>", "Random seed", "101")
   .action(async (opts) => {
@@ -139,11 +140,13 @@ program
       sampleText: opts.text,
       masteringPreset: opts.mastering as MasteringPresetId,
       seed: Number(opts.seed),
-      save: opts.saveName ? { id: opts.saveId, name: opts.saveName } : undefined,
+      save: opts.saveName
+        ? { id: opts.saveId, name: opts.saveName, subtitle: opts.subtitle }
+        : undefined,
     });
     console.log(`Audition WAV (${res.render.durationSec}s): ${res.render.filePath}`);
     if (res.savedVoice) {
-      console.log(`Saved voice '${res.savedVoice.id}' (${res.savedVoice.name}) to library.`);
+      console.log(`Saved voice '${res.savedVoice.id}' (${res.savedVoice.name}) to Tinig library.`);
     }
   });
 
@@ -156,12 +159,12 @@ program
       force: opts.force,
       onLog: (m) => console.log(m),
     });
-    console.log("\nVoxDirector setup complete:", JSON.stringify(res, null, 2));
+    console.log("\nTinig setup complete:", JSON.stringify(res, null, 2));
   });
 
 program
   .command("doctor")
-  .description("Inspect GPU devices, llama-tts, VoxCPM2 GGUF weights, and FFmpeg de-esser")
+  .description("Inspect GPU/CPU compatibility score, Vulkan devices, VoxCPM2 weights, and FFmpeg de-esser")
   .action(() => {
     console.log(JSON.stringify(getHardwareHealth(), null, 2));
   });

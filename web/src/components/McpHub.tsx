@@ -69,7 +69,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
           Connect Claude Code, Codex, Antigravity & Cursor
         </h1>
         <p className="text-xs text-zinc-400 mt-1 max-w-2xl leading-relaxed">
-          Attach VoxDirector via MCP or <code className="text-amber-300">npx skills add</code> so any AI coding agent can write Director Mode scripts, generate 48 kHz voiceovers on your local GPU, design new Apache-2.0 voices, and remaster audio directly from your chat session.
+          Attach <strong className="text-zinc-200">Tinig</strong> via MCP or <code className="text-amber-300">npx skills add</code> so any AI coding agent can write Tagalog/Taglish Director Mode scripts, generate 48 kHz voiceovers on your local GPU/CPU, design named Filipino voices, and remaster audio directly from your chat session.
         </p>
       </div>
 
@@ -121,7 +121,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
           <>
             <CopyBlock
               title="1-Line Codex CLI"
-              subtitle="Registers VoxDirector MCP server"
+              subtitle="Registers Tinig MCP server"
               code={integrations.codexCli}
             />
             <CopyBlock
@@ -151,7 +151,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
           <>
             <CopyBlock
               title="Install Agent Skill Locally (Claude Code, Codex, Antigravity, Cursor)"
-              subtitle="skills/voxdirector/SKILL.md"
+              subtitle="skills/tinig/SKILL.md"
               code={integrations.skillsAddLocal}
             />
             <CopyBlock
@@ -162,7 +162,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
             <div className="rounded-xl bg-white/[0.03] border border-white/[0.07] p-3.5 text-xs text-zinc-400 leading-relaxed">
               <strong className="text-zinc-200">Zero-config workspace files included:</strong>{" "}
               <code className="text-amber-300">CLAUDE.md</code> and{" "}
-              <code className="text-amber-300">AGENTS.md</code> are placed at the root of this repository, so opening this folder in Claude Code or Codex immediately teaches the agent your locked-in voices (<code className="text-zinc-200">reporter</code> &amp; <code className="text-zinc-200">historyahe_story</code>) and Director Mode syntax.
+              <code className="text-amber-300">AGENTS.md</code> are placed at the root of this repository, so opening this folder in Claude Code or Codex immediately teaches the agent your Filipino cast (<code className="text-zinc-200">arturo</code>, <code className="text-zinc-200">jomar</code>, <code className="text-zinc-200">clarisse</code>...) and Director Mode syntax.
             </div>
           </>
         )}
@@ -204,7 +204,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
           Example Prompt inside Claude Code / Codex / Antigravity
         </div>
         <p className="text-xs font-mono text-zinc-200 leading-relaxed">
-          &ldquo;Write a 45-second Historyahe FB Reel about the 1521 Battle of Mactan with [curious], [suspense], [amused], and [pause 0.6] beats, then render it in 48 kHz WAV using voxdirector_generate_speech with voice_id=historyahe_story.&rdquo;
+          &ldquo;Write a 45-second Taglish FB Reel about the 1521 Battle of Mactan with [curious], [suspense], [amused], and [pause 0.6] beats, then render it in 48 kHz WAV using tinig_generate_speech with voice_id=jomar.&rdquo;
         </p>
         <div className="flex items-center gap-2 text-[11px] text-zinc-400 pt-1">
           <Cpu className="w-3.5 h-3.5 text-emerald-400" />

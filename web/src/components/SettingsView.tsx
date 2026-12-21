@@ -229,7 +229,7 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
           100% Commercial-Safe Open-Source Stack
         </div>
         <p className="text-xs text-zinc-300 leading-relaxed">
-          VoxDirector ships exclusively with <strong>Apache-2.0</strong> pure VoxCPM2 Voice Design synthetic voices, running on official <strong>ggml-org/VoxCPM2-GGUF (Apache-2.0)</strong> + <strong>llama.cpp (MIT)</strong>. No non-commercial CC-BY-NC weights and no unofficial cloud TTS wrappers are bundled — safe for monetized Facebook Reels, YouTube, TikTok, and commercial client work. Always obtain consent before cloning any real human speaker.
+          <strong>Tinig</strong> ships exclusively with <strong>Apache-2.0</strong> pure VoxCPM2 Voice Design synthetic Filipino voices, running on official <strong>ggml-org/VoxCPM2-GGUF (Apache-2.0)</strong> + <strong>llama.cpp (MIT)</strong>. No non-commercial CC-BY-NC weights and no unofficial cloud TTS wrappers are bundled — safe for monetized Facebook Reels, YouTube, TikTok, and commercial client work. Always obtain consent before cloning any real human speaker.
         </p>
       </div>
     </div>

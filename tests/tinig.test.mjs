@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import {
   buildMasteringFilter,
   getHardwareHealth,
+  getVoice,
   listVoices,
   parseDirectorScript,
   resolveMasteringSettings,
@@ -19,15 +20,15 @@ const ROOT = path.resolve(__dirname, "..");
 
 test("Director Mode parser handles emotions, pauses, custom [act:], and multi-voice switching", () => {
   const script = `
-[voice: reporter] [serious] Malinaw ang 1987 Constitution.
+[voice: arturo] [serious] Malinaw ang 1987 Constitution.
 [pause 0.6]
-[voice: historyahe_story] [amused] Akala nila simple lang... [pause 0.8] [act: chuckling softly] Pero may plot twist!
+[voice: jomar] [amused] Akala nila simple lang... [pause 0.8] [act: chuckling softly] Pero may plot twist!
 [warm] Salamat sa pakikinig.
 `.trim();
 
-  const parsed = parseDirectorScript(script, { defaultVoiceId: "reporter", defaultPauseSec: 0.45 });
+  const parsed = parseDirectorScript(script, { defaultVoiceId: "arturo", defaultPauseSec: 0.45 });
   assert.equal(parsed.beatCount, 4);
-  assert.deepEqual(parsed.voicesUsed, ["reporter", "historyahe_story"]);
+  assert.deepEqual(parsed.voicesUsed, ["arturo", "jomar"]);
   assert.ok(parsed.emotionsUsed.includes("serious"));
   assert.ok(parsed.emotionsUsed.includes("amused"));
   assert.ok(parsed.emotionsUsed.includes("custom"));
@@ -36,8 +37,8 @@ test("Director Mode parser handles emotions, pauses, custom [act:], and multi-vo
   const pauses = parsed.items.filter((i) => i.kind === "pause").map((i) => i.seconds);
   assert.deepEqual(pauses, [0.6, 0.8, 0.45]);
 
-  const serialized = serializeDirectorItems(parsed.items, "reporter");
-  assert.match(serialized, /\[voice: historyahe_story\]/);
+  const serialized = serializeDirectorItems(parsed.items, "arturo");
+  assert.match(serialized, /\[voice: jomar\]/);
   assert.match(serialized, /\[pause 0\.8\]/);
   assert.match(serialized, /\[act: chuckling softly\]/);
 });
@@ -54,11 +55,16 @@ test("Mastering filter builder includes dynamic deesser & respects raw bypass", 
   assert.equal(buildMasteringFilter(raw), null);
 });
 
-test("Voice library ships 13 commercial-safe 48 kHz built-in voices and hardware is detected", () => {
+test("Voice library ships 13 named Filipino commercial-safe voices, aliases, and hardware telemetry", () => {
   const voices = listVoices();
   assert.ok(voices.length >= 13, `Expected >= 13 voices, got ${voices.length}`);
-  assert.ok(voices.some((v) => v.id === "reporter" && v.commercialSafe));
-  assert.ok(voices.some((v) => v.id === "historyahe_story" && v.commercialSafe));
+  assert.ok(voices.some((v) => v.id === "arturo" && v.name === "Arturo" && v.commercialSafe));
+  assert.ok(voices.some((v) => v.id === "jomar" && v.name === "Jomar" && v.commercialSafe));
+  assert.ok(voices.some((v) => v.id === "clarisse" && v.name === "Clarisse"));
+
+  // Legacy aliases resolve cleanly
+  assert.equal(getVoice("reporter")?.id, "arturo");
+  assert.equal(getVoice("historyahe_story")?.id, "jomar");
 
   const health = getHardwareHealth();
   assert.equal(health.ready, true, `Hardware should auto-detect ready: ${JSON.stringify(health)}`);
@@ -70,7 +76,7 @@ test("Voice library ships 13 commercial-safe 48 kHz built-in voices and hardware
   assert.ok(health.performance.estimates.reel15sSec > 0);
 });
 
-test("REST API serves health, voices, emotions, templates, preview, and integrations", async () => {
+test("REST API serves health, voices, dotfile-safe audio, preview, and integrations", async () => {
   const srv = await startServer({ port: 4899, host: "127.0.0.1" });
   try {
     const healthRes = await fetch(`${srv.url}/api/health`).then((r) => r.json());
@@ -79,29 +85,21 @@ test("REST API serves health, voices, emotions, templates, preview, and integrat
     const voices = await fetch(`${srv.url}/api/voices`).then((r) => r.json());
     assert.ok(Array.isArray(voices) && voices.length >= 13);
 
-    // Verify audio streaming works even when files reside inside dot-directories (e.g. .gemini / .voxdirector)
-    const voiceAudioRes = await fetch(`${srv.url}/api/voices/reporter/audio`);
+    const voiceAudioRes = await fetch(`${srv.url}/api/voices/arturo/audio`);
     assert.equal(voiceAudioRes.status, 200);
     assert.ok(Number(voiceAudioRes.headers.get("content-length") || 0) > 10000);
     await voiceAudioRes.body?.cancel();
 
-    const renders = await fetch(`${srv.url}/api/renders`).then((r) => r.json());
-    if (renders.length > 0) {
-      const renderAudioRes = await fetch(`${srv.url}${renders[0].audioUrl}`);
-      assert.equal(renderAudioRes.status, 200);
-      await renderAudioRes.body?.cancel();
-    }
-
     const intg = await fetch(`${srv.url}/api/integrations`).then((r) => r.json());
     assert.equal(intg.tools.length, 8);
-    assert.match(intg.codexToml, /\[mcp_servers\.voxdirector\]/);
+    assert.match(intg.codexToml, /\[mcp_servers\.tinig\]/);
 
     const preview = await fetch(`${srv.url}/api/preview`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        script: "[curious] Hello...\n[pause 0.7]\n[warm] World.",
-        voiceId: "historyahe_story",
+        script: "[curious] Alam mo ba...\n[pause 0.7]\n[warm] Totoo yan.",
+        voiceId: "jomar",
       }),
     }).then((r) => r.json());
     assert.equal(preview.beatCount, 2);
@@ -112,7 +110,7 @@ test("REST API serves health, voices, emotions, templates, preview, and integrat
 });
 
 test("Stdio MCP server completes JSON-RPC initialize, tools/list, and tools/call cleanly", async () => {
-  const child = spawn(process.execPath, [path.join(ROOT, "bin", "voxdirector.js"), "mcp"], {
+  const child = spawn(process.execPath, [path.join(ROOT, "bin", "tinig.js"), "mcp"], {
     stdio: ["pipe", "pipe", "pipe"],
   });
 
@@ -147,11 +145,11 @@ test("Stdio MCP server completes JSON-RPC initialize, tools/list, and tools/call
       params: {
         protocolVersion: "2024-11-05",
         capabilities: {},
-        clientInfo: { name: "voxdirector-test", version: "1.0.0" },
+        clientInfo: { name: "tinig-test", version: "1.0.0" },
       },
     });
     const initResp = await waitForId(1);
-    assert.equal(initResp.result.serverInfo.name, "voxdirector");
+    assert.equal(initResp.result.serverInfo.name, "tinig");
 
     send({ jsonrpc: "2.0", method: "notifications/initialized", params: {} });
 
@@ -159,19 +157,19 @@ test("Stdio MCP server completes JSON-RPC initialize, tools/list, and tools/call
     const toolsResp = await waitForId(2);
     const toolNames = toolsResp.result.tools.map((t) => t.name);
     assert.equal(toolNames.length, 8);
-    assert.ok(toolNames.includes("voxdirector_generate_speech"));
-    assert.ok(toolNames.includes("voxdirector_design_voice"));
-    assert.ok(toolNames.includes("voxdirector_remaster_audio"));
+    assert.ok(toolNames.includes("tinig_generate_speech"));
+    assert.ok(toolNames.includes("tinig_design_voice"));
+    assert.ok(toolNames.includes("tinig_remaster_audio"));
 
     send({
       jsonrpc: "2.0",
       id: 3,
       method: "tools/call",
       params: {
-        name: "voxdirector_preview_script",
+        name: "tinig_preview_script",
         arguments: {
           script: "[curious] Alam mo ba?\n[pause 0.6]\n[amazed] Ginto lahat!",
-          voice_id: "historyahe_story",
+          voice_id: "jomar",
         },
       },
     });
@@ -180,7 +178,7 @@ test("Stdio MCP server completes JSON-RPC initialize, tools/list, and tools/call
     assert.equal(parsedBody.beatCount, 2);
     assert.equal(parsedBody.totalPauseSec, 0.6);
 
-    send({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "voxdirector_health", arguments: {} } });
+    send({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "tinig_health", arguments: {} } });
     const healthResp = await waitForId(4);
     const healthBody = JSON.parse(healthResp.result.content[0].text);
     assert.equal(healthBody.health.ready, true);

@@ -1,4 +1,4 @@
-# VoxDirector Director Mode Syntax Reference
+# Tinig Director Mode Syntax Reference
 
 ## Acting / Emotion Tags
 Place at the beginning of a line (or immediately after an inline `[pause X]`):
@@ -7,14 +7,14 @@ Place at the beginning of a line (or immediately after an inline `[pause X]`):
 | --- | --- | --- |
 | `[curious]` | Warm, leaning in, inviting | Opening hooks (`Isipin mo ito...`) |
 | `[suspense]` | Soft, hushed, slower atmosphere | Setting the scene, tension building |
-| `[whisper]` | Very quiet, intimate mystery | Horror, secrets, true crime |
-| `[amused]` | Playful, wry smile in voice | Plot twists, funny realizations |
-| `[kwela]` | Lighthearted witty Pinoy humor (never OA) | Historyahe edutainment & banter |
+| `[whisper]` | Very quiet, intimate mystery | Horror, secrets, true crime (`Lito`) |
+| `[amused]` | Playful, wry smile, indoor volume | Plot twists, funny realizations (`Jomar`, `Marco`) |
+| `[kwela]` | Lighthearted witty Pinoy humor (never OA) | Taglish edutainment & storytelling |
 | `[amazed]` | Genuine enthusiastic reveal (no shouting) | Big reveals & surprising facts |
-| `[serious]` | Grounded broadcast authority | Politika Check news & legal facts |
-| `[sad]` | Gentle empathetic somber tone | Emotional/tragic historical moments |
-| `[excited]` | Lively high-retention energy | Shorts hooks & energetic transitions |
-| `[warm]` | Friendly heartfelt closing | Outros & takeaways |
+| `[serious]` | Grounded broadcast authority | News commentary & legal facts (`Arturo`, `Ramon`) |
+| `[sad]` | Gentle empathetic somber tone | Heartfelt historical/emotional beats |
+| `[excited]` | Lively high-retention energy | Shorts hooks (`Paolo`, `Trixie`) |
+| `[warm]` | Friendly heartfelt closing | Outros & takeaways (`Clarisse`, `Benjie`) |
 | `[neutral]` | Pure voice timbre, no style override | Straight neutral narration |
 | `[act: ...]` | Any custom English acting cue | e.g. `[act: chuckling softly while speaking]` |
 
@@ -24,14 +24,14 @@ Place at the beginning of a line (or immediately after an inline `[pause X]`):
 - Inside a beat: use `...` for soft natural breath pauses without splitting the beat.
 
 ## Multi-Voice Dialogues
-Switch speakers mid-script using `[voice: <id>]` or `@<id>`:
+Switch speakers mid-script using `[voice: <name>]` or `@<name>`:
 ```text
-[voice: reporter] [serious] Malinaw sa 1987 Constitution ang checks and balances.
+[voice: arturo] [serious] Malinaw sa 1987 Constitution ang checks and balances.
 [pause 0.5]
-[voice: historyahe_story] [amused] Pero sa totoong buhay, bakit parang laging may plot twist?
+[voice: jomar] [amused] Pero sa totoong buhay, bakit parang laging may plot twist?
 ```
 
-## Filipino / Tagalog Reel Best Practices
+## Filipino / Taglish Reel Best Practices
 1. **Avoid shouting triggers (`?!` or `!!!` on every line)** unless you explicitly want max-hype DJ energy. Use commas, periods, and `...` for human storyteller pacing.
 2. **4-digit years (`1521`, `1896`, `1987`, `2026`)**: VoxCPM2 naturally pronounces years in clean English inside Tagalog/Taglish scripts.
 3. **Keep each beat under ~200 characters** so each emotional beat lands cleanly and transitions smoothly.

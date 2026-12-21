@@ -32,21 +32,21 @@ import {
 import type { MasteringPresetId, OutputFormat, RenderProgressEvent } from "../core/types.js";
 
 const upload = multer({
-  dest: path.join(os.tmpdir(), "voxdirector-uploads"),
+  dest: path.join(os.tmpdir(), "tinig-uploads"),
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
 export function buildIntegrationSnippets() {
-  const cliBin = path.join(PACKAGE_ROOT, "bin", "voxdirector.js");
+  const cliBin = path.join(PACKAGE_ROOT, "bin", "tinig.js");
   const cliBinPosix = cliBin.replace(/\\/g, "/");
   return {
     localBinPath: cliBin,
-    claudeCodeCli: `claude mcp add voxdirector -- node "${cliBin}" mcp`,
-    claudeCodeNpx: `claude mcp add voxdirector -- npx -y voxdirector mcp`,
+    claudeCodeCli: `claude mcp add tinig -- node "${cliBin}" mcp`,
+    claudeCodeNpx: `claude mcp add tinig -- npx -y tinig mcp`,
     claudeJson: JSON.stringify(
       {
         mcpServers: {
-          voxdirector: {
+          tinig: {
             command: "node",
             args: [cliBin, "mcp"],
           },
@@ -55,12 +55,12 @@ export function buildIntegrationSnippets() {
       null,
       2,
     ),
-    codexCli: `codex mcp add voxdirector -- node "${cliBin}" mcp`,
-    codexToml: `[mcp_servers.voxdirector]\ncommand = "node"\nargs = ["${cliBinPosix}", "mcp"]`,
+    codexCli: `codex mcp add tinig -- node "${cliBin}" mcp`,
+    codexToml: `[mcp_servers.tinig]\ncommand = "node"\nargs = ["${cliBinPosix}", "mcp"]`,
     antigravityJson: JSON.stringify(
       {
         mcpServers: {
-          voxdirector: {
+          tinig: {
             command: "node",
             args: [cliBin, "mcp"],
           },
@@ -72,26 +72,26 @@ export function buildIntegrationSnippets() {
     cursorJson: JSON.stringify(
       {
         mcpServers: {
-          voxdirector: {
+          tinig: {
             command: "npx",
-            args: ["-y", "voxdirector", "mcp"],
+            args: ["-y", "tinig", "mcp"],
           },
         },
       },
       null,
       2,
     ),
-    skillsAddGithub: `npx skills add <your-github-username>/voxdirector --skill voxdirector`,
-    skillsAddLocal: `npx skills add "${PACKAGE_ROOT}" --skill voxdirector`,
+    skillsAddGithub: `npx skills add <your-github-username>/tinig --skill tinig`,
+    skillsAddLocal: `npx skills add "${PACKAGE_ROOT}" --skill tinig`,
     tools: [
-      { name: "voxdirector_generate_speech", desc: "Render 48 kHz WAV/MP3 with Director Mode beats, emotions & pauses" },
-      { name: "voxdirector_list_voices", desc: "List all commercial-safe built-in & custom voices" },
-      { name: "voxdirector_list_emotions", desc: "List all acting/emotion cues & Director Mode syntax" },
-      { name: "voxdirector_preview_script", desc: "Dry-run parse a Director script into beats & duration" },
-      { name: "voxdirector_design_voice", desc: "Create & save a new synthetic Apache-2.0 voice from text" },
-      { name: "voxdirector_remaster_audio", desc: "Instant (<0.5s) EQ, de-esser & LUFS remaster without GPU" },
-      { name: "voxdirector_list_renders", desc: "Browse past rendered audio files and paths" },
-      { name: "voxdirector_health", desc: "Check Vulkan GPU, llama-tts, VoxCPM2 weights & FFmpeg" },
+      { name: "tinig_generate_speech", desc: "Render 48 kHz Tagalog/Taglish WAV/MP3 with Director Mode beats, emotions & pauses" },
+      { name: "tinig_list_voices", desc: "List all 13 named Filipino commercial-safe & custom voices (Arturo, Jomar, Clarisse...)" },
+      { name: "tinig_list_emotions", desc: "List all acting/emotion cues & Director Mode syntax" },
+      { name: "tinig_preview_script", desc: "Dry-run parse a Director script into beats & duration" },
+      { name: "tinig_design_voice", desc: "Create & save a new named Filipino Apache-2.0 voice from text" },
+      { name: "tinig_remaster_audio", desc: "Instant (<0.5s) EQ, de-esser & LUFS remaster without GPU" },
+      { name: "tinig_list_renders", desc: "Browse past rendered audio files and paths" },
+      { name: "tinig_health", desc: "Check GPU/CPU compatibility score, Vulkan GPU, VoxCPM2 weights & FFmpeg" },
     ],
   };
 }

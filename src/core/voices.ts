@@ -23,8 +23,25 @@ interface BuiltinManifestEntry {
   file: string;
   commercialSafe: boolean;
   pinned?: boolean;
+  sampleText?: string;
   designPrompt?: string;
 }
+
+const LEGACY_VOICE_ALIASES: Record<string, string> = {
+  reporter: "arturo",
+  historyahe_story: "jomar",
+  historyahe_prof: "marco",
+  reporter_veteran: "ramon",
+  reporter_bass: "ernesto",
+  historyahe_kwela: "miggy",
+  historyahe_bida: "paolo",
+  historyahe_dj: "bong",
+  docu: "dante",
+  storyteller: "benjie",
+  mystery: "lito",
+  pinay_warm: "clarisse",
+  pinay_vlogger: "trixie",
+};
 
 function getCustomRegistryPath(): string {
   const dir = path.join(getDataDir(), "voices");
@@ -53,6 +70,7 @@ function loadBuiltinVoices(): VoiceProfile[] {
       builtin: true,
       commercialSafe: e.commercialSafe,
       pinned: e.pinned,
+      sampleText: e.sampleText,
       designPrompt: e.designPrompt,
     }))
     .filter((v) => fs.existsSync(v.audioPath));
@@ -78,7 +96,8 @@ export function listVoices(): VoiceProfile[] {
 }
 
 export function getVoice(id: string): VoiceProfile | undefined {
-  return listVoices().find((v) => v.id === id);
+  const canonical = LEGACY_VOICE_ALIASES[id.toLowerCase()] || id;
+  return listVoices().find((v) => v.id === canonical || v.id === id);
 }
 
 export function slugifyVoiceId(name: string): string {
@@ -121,7 +140,7 @@ export async function addCustomVoice(params: {
     language: params.language?.trim() || "Tagalog / English",
     gender: params.gender || "neutral",
     ageGroup: params.ageGroup?.trim() || "Adult",
-    description: params.description?.trim() || params.designPrompt || "Custom voice saved to VoxDirector.",
+    description: params.description?.trim() || params.designPrompt || "Custom voice saved to Tinig.",
     defaultMastering: params.defaultMastering || "story_warm",
     defaultEmotion: params.defaultEmotion || "neutral",
     audioPath: dstPath,

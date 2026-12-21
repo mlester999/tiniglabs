@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "voxdirector": {
+    "tinig": {
       "command": "node",
-      "args": ["./bin/voxdirector.js", "mcp"]
+      "args": ["./bin/tinig.js", "mcp"]
     }
   }
 }

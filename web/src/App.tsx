@@ -4,10 +4,12 @@ import {
   Bot,
   Clapperboard,
   History,
+  Home,
   Mic,
   Settings,
 } from "lucide-react";
 import { api } from "./api";
+import { HomePage } from "./components/HomePage";
 import { DirectorStudio, scriptToBeats } from "./components/DirectorStudio";
 import { HardwareReadinessMini } from "./components/HardwareMeter";
 import { VoiceLibrary } from "./components/VoiceLibrary";
@@ -28,7 +30,7 @@ import type {
   VoiceProfile,
 } from "./types";
 
-type NavPage = "studio" | "voices" | "history" | "mcp" | "settings";
+type NavPage = "home" | "studio" | "voices" | "history" | "mcp" | "settings";
 
 const DEFAULT_MASTERING: MasteringSettings = {
   preset: "story_warm",
@@ -47,7 +49,7 @@ const DEFAULT_MASTERING: MasteringSettings = {
 };
 
 export const App: React.FC = () => {
-  const [page, setPage] = useState<NavPage>("studio");
+  const [page, setPage] = useState<NavPage>("home");
   const [health, setHealth] = useState<HardwareHealth | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [voices, setVoices] = useState<VoiceProfile[]>([]);
@@ -59,7 +61,7 @@ export const App: React.FC = () => {
   const [renders, setRenders] = useState<RenderRecord[]>([]);
   const [integrations, setIntegrations] = useState<IntegrationSnippets | null>(null);
 
-  const [primaryVoiceId, setPrimaryVoiceId] = useState<string>("historyahe_story");
+  const [primaryVoiceId, setPrimaryVoiceId] = useState<string>("jomar");
   const [beats, setBeats] = useState<BeatCardData[]>([]);
   const [mastering, setMastering] = useState<MasteringSettings>(DEFAULT_MASTERING);
   const [activeRender, setActiveRender] = useState<RenderRecord | null>(null);
@@ -97,7 +99,7 @@ export const App: React.FC = () => {
         setIntegrations(intg);
 
         const defaultVoice =
-          v.find((x) => x.id === hc.config.defaultVoice)?.id || v[0]?.id || "historyahe_story";
+          v.find((x) => x.id === hc.config.defaultVoice)?.id || v[0]?.id || "jomar";
         setPrimaryVoiceId(defaultVoice);
 
         if (tpl.length > 0) {
@@ -126,6 +128,16 @@ export const App: React.FC = () => {
             peaks: r[0].peaks,
             badge: r[0].format.toUpperCase(),
           });
+        } else if (v.length > 0) {
+          const jomar = v.find((x) => x.id === "jomar") || v[0];
+          setPlayerTrack({
+            id: `ref_${jomar.id}`,
+            title: `${jomar.name} · Voice Preview`,
+            subtitle: `${jomar.subtitle} · 48 kHz Pure VoxCPM2`,
+            audioUrl: jomar.audioUrl,
+            filePath: jomar.audioPath,
+            badge: "48kHz",
+          });
         }
       })
       .catch((err) => console.error("Init error:", err));
@@ -139,6 +151,13 @@ export const App: React.FC = () => {
   const handleRenderComplete = (record: RenderRecord) => {
     setActiveRender(record);
     loadRenders();
+    api
+      .getHealth()
+      .then((hc) => {
+        setHealth(hc.health);
+        setConfig(hc.config);
+      })
+      .catch(() => {});
   };
 
   const handleReloadToStudio = (record: RenderRecord) => {
@@ -150,6 +169,19 @@ export const App: React.FC = () => {
     setPage("studio");
   };
 
+  const handleOpenStudioWith = (voiceId?: string, initialScript?: string) => {
+    const vid = voiceId || primaryVoiceId;
+    setPrimaryVoiceId(vid);
+    const v = voices.find((x) => x.id === vid);
+    if (v && masteringPresets[v.defaultMastering]) {
+      setMastering({ ...masteringPresets[v.defaultMastering] });
+    }
+    if (initialScript && initialScript.trim()) {
+      setBeats(scriptToBeats(initialScript, vid));
+    }
+    setPage("studio");
+  };
+
   return (
     <div className="h-screen w-screen flex flex-col studio-canvas text-zinc-100 overflow-hidden">
       <div className="flex-1 flex min-h-0 overflow-hidden">
@@ -157,26 +189,30 @@ export const App: React.FC = () => {
         <nav className="w-[238px] shrink-0 border-r border-white/[0.07] bg-[#0B0D13]/90 backdrop-blur-xl flex flex-col justify-between p-4">
           <div className="space-y-6">
             {/* Brand Lockup */}
-            <div className="px-2 pt-1 flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25">
+            <button
+              onClick={() => setPage("home")}
+              className="w-full text-left px-2 pt-1 flex items-center gap-2.5 cursor-pointer group"
+            >
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/25 group-hover:scale-105 transition">
                 <AudioWaveform className="w-5 h-5 text-zinc-950" />
               </div>
               <div>
-                <div className="text-sm font-extrabold tracking-tight text-zinc-100 leading-none">
-                  VoxDirector
+                <div className="text-base font-extrabold tracking-tight text-zinc-100 leading-none">
+                  Tinig
                 </div>
-                <div className="text-[10px] font-mono text-amber-300/80 mt-1">
-                  VoxCPM2 · 48 kHz
+                <div className="text-[10px] font-mono text-amber-300/85 mt-1">
+                  Tagalog &amp; Taglish · 48kHz
                 </div>
               </div>
-            </div>
+            </button>
 
             {/* Nav Links */}
             <div className="space-y-1">
               {(
                 [
+                  { id: "home", label: "Home", icon: Home },
                   { id: "studio", label: "Director Studio", icon: Clapperboard },
-                  { id: "voices", label: "Voice Library", icon: Mic, badge: String(voices.length || "") },
+                  { id: "voices", label: "Voice Cast", icon: Mic, badge: String(voices.length || "") },
                   { id: "history", label: "Render History", icon: History, badge: renders.length ? String(renders.length) : "" },
                   { id: "mcp", label: "MCP & Agents", icon: Bot, badge: "8" },
                   { id: "settings", label: "Settings & GPU", icon: Settings },
@@ -218,13 +254,25 @@ export const App: React.FC = () => {
             />
           ) : (
             <div className="p-3 rounded-xl bg-white/[0.03] border border-white/[0.07] text-[11px] text-zinc-500">
-              Scanning GPU & CPU...
+              Scanning GPU &amp; CPU...
             </div>
           )}
         </nav>
 
         {/* Active Page */}
         <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
+          {page === "home" && (
+            <HomePage
+              voices={voices}
+              health={health}
+              integrations={integrations}
+              onOpenStudio={handleOpenStudioWith}
+              onOpenPage={(p) => setPage(p)}
+              onPlayTrack={handlePlayTrack}
+              onRenderComplete={handleRenderComplete}
+            />
+          )}
+
           {page === "studio" && (
             <DirectorStudio
               voices={voices}
@@ -239,13 +287,7 @@ export const App: React.FC = () => {
               mastering={mastering}
               onChangeMastering={setMastering}
               activeRender={activeRender}
-              onRenderComplete={(record) => {
-                handleRenderComplete(record);
-                api.getHealth().then((hc) => {
-                  setHealth(hc.health);
-                  setConfig(hc.config);
-                }).catch(() => {});
-              }}
+              onRenderComplete={handleRenderComplete}
               onPlayTrack={handlePlayTrack}
             />
           )}
@@ -254,14 +296,7 @@ export const App: React.FC = () => {
             <VoiceLibrary
               voices={voices}
               onVoicesChanged={loadVoices}
-              onUseVoice={(id) => {
-                setPrimaryVoiceId(id);
-                const v = voices.find((x) => x.id === id);
-                if (v && masteringPresets[v.defaultMastering]) {
-                  setMastering({ ...masteringPresets[v.defaultMastering] });
-                }
-                setPage("studio");
-              }}
+              onUseVoice={(id) => handleOpenStudioWith(id)}
               onPlayTrack={handlePlayTrack}
             />
           )}

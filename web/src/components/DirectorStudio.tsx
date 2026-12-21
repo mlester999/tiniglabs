@@ -779,7 +779,7 @@ export const DirectorStudio: React.FC<Props> = ({
             <div className="max-w-4xl space-y-3">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] text-zinc-500 mr-1">Insert tag:</span>
-                {["[curious] ", "[suspense] ", "[whisper] ", "[amused] ", "[kwela] ", "[amazed] ", "[serious] ", "[warm] ", "[pause 0.6]", "[voice: reporter] "].map(
+                {["[curious] ", "[suspense] ", "[whisper] ", "[amused] ", "[kwela] ", "[amazed] ", "[serious] ", "[warm] ", "[pause 0.6]", "[voice: arturo] ", "[voice: jomar] "].map(
                   (tag) => (
                     <button
                       key={tag}
@@ -921,7 +921,7 @@ export const DirectorStudio: React.FC<Props> = ({
               {/* Full Voice Picker */}
               <section className="space-y-2">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-zinc-500 block">
-                  All Voices ({voices.length})
+                  Filipino Voice Cast ({voices.length})
                 </label>
                 <select
                   value={primaryVoiceId}
@@ -930,7 +930,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 >
                   {voices.map((v) => (
                     <option key={v.id} value={v.id} className="bg-[#12141B]">
-                      {v.name} — {v.category}
+                      {v.name} — {v.subtitle}
                     </option>
                   ))}
                 </select>

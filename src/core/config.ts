@@ -17,9 +17,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const PACKAGE_ROOT = path.resolve(__dirname, "..", "..");
 
 export function getDataDir(): string {
-  const dir = process.env.VOXDIRECTOR_HOME
-    ? path.resolve(process.env.VOXDIRECTOR_HOME)
-    : path.join(os.homedir(), ".voxdirector");
+  const dir = process.env.TINIG_HOME || process.env.VOXDIRECTOR_HOME
+    ? path.resolve(process.env.TINIG_HOME || process.env.VOXDIRECTOR_HOME || "")
+    : path.join(os.homedir(), ".tinig");
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -65,9 +65,11 @@ function fileExists(p: string | undefined): boolean {
 
 function candidateRuntimeRoots(): string[] {
   const roots: string[] = [];
+  if (process.env.TINIG_RUNTIME) roots.push(path.resolve(process.env.TINIG_RUNTIME));
   if (process.env.VOXDIRECTOR_RUNTIME) roots.push(path.resolve(process.env.VOXDIRECTOR_RUNTIME));
   roots.push(path.join(getDataDir(), "runtime"));
   roots.push(getDataDir());
+  roots.push(path.join(os.homedir(), ".voxdirector", "runtime"));
   // Sibling voxcpm2-vulkan folder (auto-detect existing setup with zero re-download)
   roots.push(path.resolve(PACKAGE_ROOT, "..", "voxcpm2-vulkan"));
   roots.push(path.join(os.homedir(), ".gemini", "antigravity", "scratch", "voxcpm2-vulkan"));
@@ -78,9 +80,9 @@ export function autoDetectPaths(): { llamaTtsPath: string; modelPath: string; mm
   const exeName = process.platform === "win32" ? "llama-tts.exe" : "llama-tts";
   const roots = candidateRuntimeRoots();
 
-  let llamaTtsPath = process.env.VOXDIRECTOR_LLAMA_TTS || "";
-  let modelPath = process.env.VOXDIRECTOR_MODEL || "";
-  let mmprojPath = process.env.VOXDIRECTOR_MMPROJ || "";
+  let llamaTtsPath = process.env.TINIG_LLAMA_TTS || process.env.VOXDIRECTOR_LLAMA_TTS || "";
+  let modelPath = process.env.TINIG_MODEL || process.env.VOXDIRECTOR_MODEL || "";
+  let mmprojPath = process.env.TINIG_MMPROJ || process.env.VOXDIRECTOR_MMPROJ || "";
 
   if (!fileExists(llamaTtsPath)) {
     for (const r of roots) {
@@ -225,7 +227,7 @@ export function loadConfig(): AppConfig {
   const modelPath = fileExists(saved.modelPath) ? saved.modelPath! : detected.modelPath;
   const mmprojPath = fileExists(saved.mmprojPath) ? saved.mmprojPath! : detected.mmprojPath;
 
-  let vkDevice = process.env.VOXDIRECTOR_VK_DEVICE || saved.vkDevice || "";
+  let vkDevice = process.env.TINIG_VK_DEVICE || process.env.VOXDIRECTOR_VK_DEVICE || saved.vkDevice || "";
   if (!vkDevice) {
     const devs = detectGpuDevices(llamaTtsPath);
     vkDevice = pickBestVkDevice(devs);
@@ -237,7 +239,7 @@ export function loadConfig(): AppConfig {
     mmprojPath,
     vkDevice,
     outputDir: saved.outputDir || path.join(getDataDir(), "outputs"),
-    defaultVoice: saved.defaultVoice || "historyahe_story",
+    defaultVoice: saved.defaultVoice || "jomar",
     defaultMastering: saved.defaultMastering || "story_warm",
     defaultPauseSec: typeof saved.defaultPauseSec === "number" ? saved.defaultPauseSec : 0.45,
     defaultSeed: typeof saved.defaultSeed === "number" ? saved.defaultSeed : 42,
@@ -423,7 +425,7 @@ export function computePerformanceProfile(params: {
       status: runtimeReady ? "great" : "fail",
       detail: runtimeReady
         ? "48 kHz Q8_0 GGUF + BF16 mmproj + De-Esser ready"
-        : "Missing binary or GGUF weights — run `voxdirector setup`",
+        : "Missing binary or GGUF weights — run `npx tinig setup`",
       percent: runtimeReady ? 100 : 20,
     },
   ];

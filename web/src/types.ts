@@ -40,6 +40,7 @@ export interface VoiceProfile {
   builtin: boolean;
   commercialSafe: boolean;
   pinned?: boolean;
+  sampleText?: string;
   designPrompt?: string;
 }
 

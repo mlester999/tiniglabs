@@ -166,9 +166,9 @@ export const VoiceLibrary: React.FC<Props> = ({
       {/* Header + Subtabs */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight text-zinc-100">Voice Library & Designer</h1>
+          <h1 className="text-xl font-bold tracking-tight text-zinc-100">Filipino Voice Cast &amp; Designer</h1>
           <p className="text-xs text-zinc-400 mt-1">
-            100% pure VoxCPM2 48 kHz Apache-2.0 voices — commercial-safe for FB Reels, YouTube & client work.
+            100% pure VoxCPM2 48 kHz Apache-2.0 named Filipino talents — commercial-safe for FB Reels, YouTube &amp; client work.
           </p>
         </div>
 
@@ -232,11 +232,11 @@ export const VoiceLibrary: React.FC<Props> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {filtered.map((v) => {
               const palette =
-                v.category.includes("News")
+                v.category.includes("Balita")
                   ? { from: "#F59E0B", to: "#EA580C", glow: "from-amber-500/[0.09]" }
-                  : v.category.includes("Storytelling")
+                  : v.category.includes("Kuwento")
                     ? { from: "#FB923C", to: "#FACC15", glow: "from-orange-500/[0.09]" }
-                    : v.category.includes("Documentary")
+                    : v.category.includes("Dokyu")
                       ? { from: "#818CF8", to: "#A855F7", glow: "from-indigo-500/[0.10]" }
                       : { from: "#14B8A6", to: "#38BDF8", glow: "from-teal-500/[0.10]" };
               return (
@@ -407,7 +407,7 @@ export const VoiceLibrary: React.FC<Props> = ({
                   type="text"
                   value={saveName}
                   onChange={(e) => setSaveName(e.target.value)}
-                  placeholder="Voice Name (e.g. Chika Host)"
+                  placeholder="Filipino Name (e.g. Carlo, Bea, Kuya Jun)"
                   className="sm:col-span-2 rounded-xl bg-black/40 border border-white/[0.1] px-3 py-2 text-xs text-zinc-100 outline-none"
                 />
                 <input
@@ -454,7 +454,7 @@ export const VoiceLibrary: React.FC<Props> = ({
                 required
                 value={uploadName}
                 onChange={(e) => setUploadName(e.target.value)}
-                placeholder="e.g. My Narrator Voice"
+                placeholder="Filipino Name (e.g. Carlo, Bea)"
                 className="w-full rounded-xl bg-black/40 border border-white/[0.1] px-3 py-2 text-xs text-zinc-100 outline-none"
               />
             </div>
