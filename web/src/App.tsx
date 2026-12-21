@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
 import {
-  AudioLines,
   Bot,
   Clapperboard,
   History,
@@ -51,6 +50,14 @@ const DEFAULT_MASTERING: MasteringSettings = {
   compRatio: 2.3,
   lufs: -16,
 };
+
+const TinigMark: React.FC = () => (
+  <span className="inline-flex items-end gap-[2.5px] h-4" aria-hidden="true">
+    <span className="w-[3px] h-2.5 rounded-full bg-[#111113]" />
+    <span className="w-[3px] h-4 rounded-full bg-[#111113]" />
+    <span className="w-[3px] h-3 rounded-full bg-[#F97316]" />
+  </span>
+);
 
 export const App: React.FC = () => {
   const [page, setPage] = useState<NavPage>("home");
@@ -144,7 +151,7 @@ export const App: React.FC = () => {
           const jomar = v.find((x) => x.id === "jomar") || v[0];
           setPlayerTrack({
             id: `ref_${jomar.id}`,
-            title: `${jomar.name} · Preview`,
+            title: jomar.name,
             subtitle: jomar.subtitle,
             audioUrl: jomar.audioUrl,
             filePath: jomar.audioPath,
@@ -241,22 +248,15 @@ export const App: React.FC = () => {
             onClick={() => navigate("home")}
             className="flex items-center gap-2.5 text-left cursor-pointer"
           >
-            <div className="w-8 h-8 rounded-lg bg-[#F97316] flex items-center justify-center shrink-0">
-              <AudioLines className="w-4 h-4 text-zinc-950 stroke-[2.4]" />
-            </div>
-            <div>
-              <div className="text-[15px] font-bold tracking-tight text-zinc-100 leading-none">
-                Tinig
-              </div>
-              <div className="text-[10px] font-mono text-zinc-500 mt-1">
-                Tagalog · 48 kHz
-              </div>
-            </div>
+            <TinigMark />
+            <span className="text-[17px] font-bold tracking-[-0.03em] text-[#111113]">
+              Tinig
+            </span>
           </button>
 
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] cursor-pointer"
+            className="lg:hidden p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] cursor-pointer"
             aria-label="Close navigation"
           >
             <X className="w-4 h-4" />
@@ -264,7 +264,7 @@ export const App: React.FC = () => {
 
           <button
             onClick={toggleDesktopSidebar}
-            className="hidden lg:flex p-1.5 rounded-lg text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.06] transition cursor-pointer"
+            className="hidden lg:flex p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] transition cursor-pointer"
             title="Hide left sidebar (Ctrl+B)"
             aria-label="Hide left sidebar"
           >
@@ -272,7 +272,7 @@ export const App: React.FC = () => {
           </button>
         </div>
 
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = page === item.id;
@@ -280,18 +280,18 @@ export const App: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => navigate(item.id)}
-                className={`w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition cursor-pointer ${
+                className={`w-full px-3 py-2 rounded-xl text-[13px] font-medium flex items-center justify-between transition cursor-pointer ${
                   active
-                    ? "bg-white/[0.09] text-zinc-100"
-                    : "text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.04]"
+                    ? "bg-white text-[#111113] shadow-xs ring-1 ring-black/[0.06]"
+                    : "text-zinc-600 hover:text-[#111113] hover:bg-black/[0.035]"
                 }`}
               >
                 <span className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 ${active ? "text-[#F97316]" : "text-zinc-500"}`} />
+                  <Icon className={`w-4 h-4 ${active ? "text-[#111113]" : "text-zinc-400"}`} />
                   {item.label}
                 </span>
                 {item.badge && (
-                  <span className="text-[10px] font-mono text-zinc-500">
+                  <span className="text-[10px] font-mono text-zinc-400">
                     {item.badge}
                   </span>
                 )}
@@ -308,7 +308,7 @@ export const App: React.FC = () => {
           onClick={() => navigate("settings")}
         />
       ) : (
-        <div className="p-3 rounded-xl panel text-[11px] text-zinc-500">
+        <div className="p-3 rounded-2xl surface-card text-[11px] text-zinc-500">
           Checking hardware...
         </div>
       )}
@@ -316,13 +316,13 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="h-[100dvh] w-screen flex flex-col bg-[#0B0B0D] text-zinc-100 overflow-hidden">
+    <div className="h-[100dvh] w-screen flex flex-col bg-white text-[#111113] overflow-hidden">
       {/* Mobile / Tablet Top Header (< lg) */}
-      <header className="lg:hidden h-13 shrink-0 border-b border-white/[0.08] bg-[#0F0F12] px-4 flex items-center justify-between gap-3">
+      <header className="lg:hidden h-13 shrink-0 border-b border-[#E5E3DC] bg-white px-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 -ml-1 rounded-lg hover:bg-white/[0.07] text-zinc-300 cursor-pointer"
+            className="p-1.5 -ml-1 rounded-full hover:bg-[#F5F4F0] text-zinc-700 cursor-pointer"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -331,19 +331,17 @@ export const App: React.FC = () => {
             onClick={() => navigate("home")}
             className="flex items-center gap-2 cursor-pointer"
           >
-            <div className="w-6 h-6 rounded-md bg-[#F97316] flex items-center justify-center shrink-0">
-              <AudioLines className="w-3.5 h-3.5 text-zinc-950 stroke-[2.4]" />
-            </div>
-            <span className="text-sm font-bold tracking-tight text-zinc-100">Tinig</span>
+            <TinigMark />
+            <span className="text-[15px] font-bold tracking-tight text-[#111113]">Tinig</span>
           </button>
-          <span className="text-zinc-700">/</span>
-          <span className="text-xs font-medium text-zinc-400 truncate">{activeNav.label}</span>
+          <span className="text-zinc-300">/</span>
+          <span className="text-xs font-medium text-zinc-500 truncate">{activeNav.label}</span>
         </div>
 
         {health?.performance && (
           <button
             onClick={() => navigate("settings")}
-            className="text-[11px] font-mono text-zinc-300 bg-white/[0.05] border border-white/[0.08] rounded-md px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="text-[11px] font-mono text-zinc-700 bg-[#F5F4F0] border border-[#E5E3DC] rounded-full px-2.5 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
             <span>{health.performance.score}/100</span>
@@ -355,10 +353,10 @@ export const App: React.FC = () => {
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/30 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <nav className="relative w-[264px] max-w-[82vw] bg-[#0F0F12] border-r border-white/[0.1] h-full z-10">
+          <nav className="relative w-[264px] max-w-[82vw] bg-[#F5F4F0] border-r border-[#E5E3DC] h-full z-10 shadow-xl">
             {SidebarContent}
           </nav>
         </div>
@@ -366,38 +364,40 @@ export const App: React.FC = () => {
 
       {/* Main Layout */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Desktop Collapsible Left Rail */}
+        {/* Desktop Collapsible Warm-Stone Left Rail */}
         {desktopSidebarOpen && (
-          <nav className="hidden lg:block w-[228px] shrink-0 border-r border-white/[0.07] bg-[#0E0E11]">
+          <nav className="hidden lg:block w-[232px] shrink-0 border-r border-[#E5E3DC] bg-[#F5F4F0]">
             {SidebarContent}
           </nav>
         )}
 
-        {/* Active View Column */}
-        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
-          {/* Desktop Slim Restore Bar (only shown when left sidebar is hidden) */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-white">
+          {/* Desktop Slim Top Navbar (when Left Sidebar is hidden) */}
           {!desktopSidebarOpen && (
-            <div className="hidden lg:flex h-11 shrink-0 border-b border-white/[0.07] bg-[#0E0E11] px-4 items-center justify-between gap-4">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="hidden lg:flex h-12 shrink-0 border-b border-[#E5E3DC] bg-white px-5 items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={toggleDesktopSidebar}
-                  className="px-2 py-1 rounded-md border border-white/[0.09] hover:bg-white/[0.06] text-xs font-medium text-zinc-300 hover:text-zinc-100 flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-full border border-[#E5E3DC] hover:bg-[#F5F4F0] text-xs font-medium text-zinc-700 flex items-center gap-1.5 transition cursor-pointer"
                   title="Show left sidebar (Ctrl+B)"
                   aria-label="Show left sidebar"
                 >
                   <PanelLeftOpen className="w-3.5 h-3.5" />
                   <span>Sidebar</span>
                 </button>
-                <span className="text-zinc-700">|</span>
+                <div className="flex items-center gap-2 pr-2">
+                  <TinigMark />
+                  <span className="text-sm font-bold tracking-tight text-[#111113]">Tinig</span>
+                </div>
                 <div className="flex items-center gap-1">
                   {navItems.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => navigate(item.id)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
                         page === item.id
-                          ? "bg-white/[0.1] text-zinc-100"
-                          : "text-zinc-500 hover:text-zinc-200"
+                          ? "bg-[#F5F4F0] text-[#111113]"
+                          : "text-zinc-500 hover:text-[#111113]"
                       }`}
                     >
                       {item.label}
@@ -405,94 +405,92 @@ export const App: React.FC = () => {
                   ))}
                 </div>
               </div>
-              {health?.performance && (
-                <button
-                  onClick={() => navigate("settings")}
-                  className="text-[11px] font-mono text-zinc-400 hover:text-zinc-200 flex items-center gap-1.5 cursor-pointer shrink-0"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>{health.performance.acceleratorName}</span>
-                </button>
-              )}
+
+              <button
+                onClick={() => navigate("studio")}
+                className="px-3.5 py-1.5 rounded-full bg-[#111113] hover:bg-zinc-800 text-xs font-medium text-white transition cursor-pointer shrink-0"
+              >
+                Open Studio
+              </button>
             </div>
           )}
 
           <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
-          {page === "home" && (
-            <HomePage
-              voices={voices}
-              templates={templates}
-              health={health}
-              integrations={integrations}
-              onOpenStudio={handleOpenStudioWith}
-              onLoadTemplate={(tpl) => {
-                setPrimaryVoiceId(tpl.defaultVoice);
-                setBeats(scriptToBeats(tpl.script, tpl.defaultVoice));
-                if (masteringPresets[tpl.defaultMastering]) {
-                  setMastering({ ...masteringPresets[tpl.defaultMastering] });
-                }
-                navigate("studio");
-              }}
-              onOpenPage={(p) => navigate(p)}
-              onPlayTrack={handlePlayTrack}
-              onRenderComplete={handleRenderComplete}
-            />
-          )}
+            {page === "home" && (
+              <HomePage
+                voices={voices}
+                templates={templates}
+                health={health}
+                integrations={integrations}
+                onOpenStudio={handleOpenStudioWith}
+                onLoadTemplate={(tpl) => {
+                  setPrimaryVoiceId(tpl.defaultVoice);
+                  setBeats(scriptToBeats(tpl.script, tpl.defaultVoice));
+                  if (masteringPresets[tpl.defaultMastering]) {
+                    setMastering({ ...masteringPresets[tpl.defaultMastering] });
+                  }
+                  navigate("studio");
+                }}
+                onOpenPage={(p) => navigate(p)}
+                onPlayTrack={handlePlayTrack}
+                onRenderComplete={handleRenderComplete}
+              />
+            )}
 
-          {page === "studio" && (
-            <DirectorStudio
-              voices={voices}
-              emotions={emotions}
-              masteringPresets={masteringPresets}
-              templates={templates}
-              health={health}
-              primaryVoiceId={primaryVoiceId}
-              onChangePrimaryVoice={setPrimaryVoiceId}
-              beats={beats}
-              onChangeBeats={setBeats}
-              mastering={mastering}
-              onChangeMastering={setMastering}
-              activeRender={activeRender}
-              onRenderComplete={handleRenderComplete}
-              onPlayTrack={handlePlayTrack}
-            />
-          )}
+            {page === "studio" && (
+              <DirectorStudio
+                voices={voices}
+                emotions={emotions}
+                masteringPresets={masteringPresets}
+                templates={templates}
+                health={health}
+                primaryVoiceId={primaryVoiceId}
+                onChangePrimaryVoice={setPrimaryVoiceId}
+                beats={beats}
+                onChangeBeats={setBeats}
+                mastering={mastering}
+                onChangeMastering={setMastering}
+                activeRender={activeRender}
+                onRenderComplete={handleRenderComplete}
+                onPlayTrack={handlePlayTrack}
+              />
+            )}
 
-          {page === "voices" && (
-            <VoiceLibrary
-              voices={voices}
-              onVoicesChanged={loadVoices}
-              onUseVoice={(id) => handleOpenStudioWith(id)}
-              onPlayTrack={handlePlayTrack}
-            />
-          )}
+            {page === "voices" && (
+              <VoiceLibrary
+                voices={voices}
+                onVoicesChanged={loadVoices}
+                onUseVoice={(id) => handleOpenStudioWith(id)}
+                onPlayTrack={handlePlayTrack}
+              />
+            )}
 
-          {page === "history" && (
-            <RenderHistory
-              renders={renders}
-              onRefresh={loadRenders}
-              onReloadToStudio={handleReloadToStudio}
-              onPlayTrack={handlePlayTrack}
-            />
-          )}
+            {page === "history" && (
+              <RenderHistory
+                renders={renders}
+                onRefresh={loadRenders}
+                onReloadToStudio={handleReloadToStudio}
+                onPlayTrack={handlePlayTrack}
+              />
+            )}
 
-          {page === "mcp" && <McpHub integrations={integrations} />}
+            {page === "mcp" && <McpHub integrations={integrations} />}
 
-          {page === "settings" && (
-            <SettingsView
-              health={health}
-              config={config}
-              onUpdated={({ health: h, config: c }) => {
-                setHealth(h);
-                setConfig(c);
-              }}
-            />
-          )}
+            {page === "settings" && (
+              <SettingsView
+                health={health}
+                config={config}
+                onUpdated={({ health: h, config: c }) => {
+                  setHealth(h);
+                  setConfig(c);
+                }}
+              />
+            )}
           </main>
         </div>
       </div>
 
-      {/* Persistent Responsive Bottom Transport & Waveform */}
+      {/* Persistent Responsive Gallery Waveform Player */}
       <WaveformPlayer track={playerTrack} autoPlay={autoPlay} />
     </div>
   );

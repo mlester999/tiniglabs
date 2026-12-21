@@ -28,7 +28,7 @@ import {
   tierStyle,
   VoiceSignatureWave,
 } from "./HardwareMeter";
-import { TalentAvatar } from "./StudioVisualizer";
+import { VoiceOrb } from "./StudioVisualizer";
 import type {
   BeatCardData,
   EmotionPreset,
@@ -117,25 +117,11 @@ export function scriptToBeats(script: string, defaultVoiceId: string): BeatCardD
     }
 
     if (!rest) continue;
-    out.push({
-      uid: uid(),
-      voiceId: beatVoice,
-      emotionId,
-      customCue,
-      text: rest,
-      pauseAfter: 0.5,
-    });
+    out.push({ uid: uid(), voiceId: beatVoice, emotionId, customCue, text: rest, pauseAfter: 0.5 });
   }
 
   if (out.length === 0) {
-    out.push({
-      uid: uid(),
-      voiceId: "",
-      emotionId: "curious",
-      customCue: "",
-      text: "",
-      pauseAfter: 0.5,
-    });
+    out.push({ uid: uid(), voiceId: "", emotionId: "curious", customCue: "", text: "", pauseAfter: 0.5 });
   } else {
     out[out.length - 1].pauseAfter = 0;
   }
@@ -185,7 +171,7 @@ export const DirectorStudio: React.FC<Props> = ({
 }) => {
   const [editorMode, setEditorMode] = useState<"visual" | "code">("visual");
   const [inspectorTab, setInspectorTab] = useState<"voice" | "mastering" | "hardware">("voice");
-  const [inspectorOpen, setInspectorOpen] = useState(false); // mobile/tablet drawer
+  const [inspectorOpen, setInspectorOpen] = useState(false);
   const [desktopInspectorOpen, setDesktopInspectorOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem("tinig.rightInspector") !== "hidden";
@@ -193,6 +179,17 @@ export const DirectorStudio: React.FC<Props> = ({
       return true;
     }
   });
+  const [rawCode, setRawCode] = useState<string>(() => beatsToScript(beats, primaryVoiceId));
+  const [format, setFormat] = useState<OutputFormat>("wav");
+  const [seed, setSeed] = useState(42);
+  const [temp, setTemp] = useState(1.0);
+  const [title, setTitle] = useState("");
+  const [jobProgress, setJobProgress] = useState<RenderProgressEvent | null>(null);
+  const [rendering, setRendering] = useState(false);
+  const [remastering, setRemastering] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const unsubRef = useRef<(() => void) | null>(null);
+  const activeJobIdRef = useRef<string | null>(null);
 
   const toggleDesktopInspector = () => {
     setDesktopInspectorOpen((prev) => {
@@ -205,17 +202,6 @@ export const DirectorStudio: React.FC<Props> = ({
       return next;
     });
   };
-  const [rawCode, setRawCode] = useState<string>(() => beatsToScript(beats, primaryVoiceId));
-  const [format, setFormat] = useState<OutputFormat>("wav");
-  const [seed, setSeed] = useState(42);
-  const [temp, setTemp] = useState(1.0);
-  const [title, setTitle] = useState("");
-  const [jobProgress, setJobProgress] = useState<RenderProgressEvent | null>(null);
-  const [rendering, setRendering] = useState(false);
-  const [remastering, setRemastering] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const unsubRef = useRef<(() => void) | null>(null);
-  const activeJobIdRef = useRef<string | null>(null);
 
   const primaryVoice = useMemo(
     () => voices.find((v) => v.id === primaryVoiceId) || voices[0],
@@ -237,18 +223,14 @@ export const DirectorStudio: React.FC<Props> = ({
 
   const switchMode = (next: "visual" | "code") => {
     if (next === editorMode) return;
-    if (next === "code") {
-      setRawCode(beatsToScript(beats, primaryVoiceId));
-    } else {
-      onChangeBeats(scriptToBeats(rawCode, primaryVoiceId));
-    }
+    if (next === "code") setRawCode(beatsToScript(beats, primaryVoiceId));
+    else onChangeBeats(scriptToBeats(rawCode, primaryVoiceId));
     setEditorMode(next);
   };
 
   const applyTemplate = (tpl: ScriptTemplate) => {
     onChangePrimaryVoice(tpl.defaultVoice);
-    const nextBeats = scriptToBeats(tpl.script, tpl.defaultVoice);
-    onChangeBeats(nextBeats);
+    onChangeBeats(scriptToBeats(tpl.script, tpl.defaultVoice));
     setRawCode(tpl.script);
     setTitle(tpl.name);
     if (masteringPresets[tpl.defaultMastering]) {
@@ -397,9 +379,9 @@ export const DirectorStudio: React.FC<Props> = ({
   };
 
   const InspectorBody = (
-    <div className="flex flex-col h-full min-h-0">
-      <div className="p-3 border-b border-white/[0.07] flex items-center gap-2">
-        <div className="flex-1 grid grid-cols-3 bg-[#0B0B0D] border border-white/[0.08] rounded-lg p-0.5 gap-0.5">
+    <div className="flex flex-col h-full min-h-0 bg-[#FAF9F6]">
+      <div className="p-3 border-b border-[#E6E4DD] flex items-center gap-2 bg-white">
+        <div className="flex-1 grid grid-cols-3 bg-[#F5F4F0] border border-[#E5E3DC] rounded-full p-0.5 gap-0.5">
           {[
             { id: "voice", label: "Voice", icon: Mic },
             { id: "mastering", label: "De-Esser", icon: SlidersHorizontal },
@@ -411,8 +393,8 @@ export const DirectorStudio: React.FC<Props> = ({
               <button
                 key={t.id}
                 onClick={() => setInspectorTab(t.id as typeof inspectorTab)}
-                className={`py-1.5 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer ${
-                  active ? "bg-white/[0.11] text-zinc-100" : "text-zinc-500 hover:text-zinc-300"
+                className={`py-1.5 rounded-full text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                  active ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500 hover:text-[#111113]"
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />
@@ -423,14 +405,14 @@ export const DirectorStudio: React.FC<Props> = ({
         </div>
         <button
           onClick={() => setInspectorOpen(false)}
-          className="xl:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-white/[0.06] cursor-pointer"
+          className="xl:hidden p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-[#F5F4F0] cursor-pointer"
           aria-label="Close inspector"
         >
           <X className="w-4 h-4" />
         </button>
         <button
           onClick={toggleDesktopInspector}
-          className="hidden xl:flex p-1.5 rounded-lg text-zinc-500 hover:text-zinc-100 hover:bg-white/[0.06] transition cursor-pointer"
+          className="hidden xl:flex p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-[#F5F4F0] transition cursor-pointer"
           title="Hide right inspector"
           aria-label="Hide right inspector"
         >
@@ -442,20 +424,15 @@ export const DirectorStudio: React.FC<Props> = ({
         {inspectorTab === "voice" && (
           <>
             {primaryVoice && (
-              <div className="rounded-xl panel p-4 space-y-3">
+              <div className="rounded-2xl surface-card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <TalentAvatar
-                      name={primaryVoice.name}
-                      category={primaryVoice.category}
-                      size="md"
-                      active
-                    />
+                    <VoiceOrb id={primaryVoice.id} size="md" selected ringBg="#FFFFFF" />
                     <div className="min-w-0">
-                      <div className="text-sm font-semibold text-zinc-100 truncate">
+                      <div className="text-sm font-semibold text-[#111113] truncate">
                         {primaryVoice.name}
                       </div>
-                      <div className="text-xs text-zinc-400 truncate mt-0.5">
+                      <div className="text-xs text-zinc-500 truncate">
                         {primaryVoice.subtitle}
                       </div>
                     </div>
@@ -465,7 +442,7 @@ export const DirectorStudio: React.FC<Props> = ({
                       onPlayTrack(
                         {
                           id: `ref_${primaryVoice.id}`,
-                          title: `${primaryVoice.name} · Reference`,
+                          title: primaryVoice.name,
                           subtitle: primaryVoice.subtitle,
                           audioUrl: primaryVoice.audioUrl,
                           filePath: primaryVoice.audioPath,
@@ -474,14 +451,14 @@ export const DirectorStudio: React.FC<Props> = ({
                         true,
                       )
                     }
-                    className="px-2.5 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] text-xs font-medium text-zinc-100 flex items-center gap-1.5 shrink-0 transition cursor-pointer"
+                    className="w-8 h-8 rounded-full bg-[#F5F4F0] hover:bg-[#111113] text-[#111113] hover:text-white flex items-center justify-center shrink-0 transition cursor-pointer"
+                    title="Preview voice"
                   >
-                    <Play className="w-3 h-3 fill-current" />
-                    Preview
+                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
                   </button>
                 </div>
-                <VoiceSignatureWave seed={primaryVoice.id} active height={26} />
-                <div className="text-[11px] font-mono text-zinc-500">
+                <VoiceSignatureWave seed={primaryVoice.id} active height={24} />
+                <div className="text-[11px] font-mono text-zinc-400">
                   48 kHz · {primaryVoice.ageGroup} · {primaryVoice.gender} · Apache-2.0
                 </div>
               </div>
@@ -489,24 +466,27 @@ export const DirectorStudio: React.FC<Props> = ({
 
             {pinnedVoices.length > 0 && (
               <section className="space-y-2">
-                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
-                  Featured Picks
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Featured Cast
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="space-y-1.5">
                   {pinnedVoices.map((v) => {
                     const active = v.id === primaryVoiceId;
                     return (
                       <button
                         key={v.id}
                         onClick={() => handleVoicePick(v.id)}
-                        className={`text-left p-2.5 rounded-lg border transition cursor-pointer ${
+                        className={`w-full text-left px-3 py-2.5 rounded-xl border flex items-center gap-2.5 transition cursor-pointer ${
                           active
-                            ? "bg-white/[0.08] border-[#F97316]/60"
-                            : "panel hover:border-white/[0.16]"
+                            ? "bg-white border-[#111113] shadow-2xs"
+                            : "bg-white/70 border-[#E5E3DC] hover:bg-white"
                         }`}
                       >
-                        <div className="text-xs font-semibold text-zinc-100 truncate">{v.name}</div>
-                        <div className="text-[10px] text-zinc-400 truncate mt-0.5">{v.subtitle}</div>
+                        <VoiceOrb id={v.id} size="sm" selected={active} ringBg="#FFFFFF" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-xs font-semibold text-[#111113] truncate">{v.name}</div>
+                          <div className="text-[11px] text-zinc-500 truncate">{v.subtitle}</div>
+                        </div>
                       </button>
                     );
                   })}
@@ -515,26 +495,26 @@ export const DirectorStudio: React.FC<Props> = ({
             )}
 
             <section className="space-y-2">
-              <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 block">
-                Filipino Voice Cast ({voices.length})
+              <label className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 block">
+                All Filipino Voices ({voices.length})
               </label>
               <select
                 value={primaryVoiceId}
                 onChange={(e) => handleVoicePick(e.target.value)}
-                className="w-full bg-[#17171B] border border-white/[0.1] rounded-lg px-3 py-2 text-xs text-zinc-100 outline-none cursor-pointer"
+                className="w-full bg-white border border-[#E2E0D9] rounded-xl px-3 py-2 text-xs text-[#111113] outline-none cursor-pointer"
               >
                 {voices.map((v) => (
-                  <option key={v.id} value={v.id} className="bg-[#121215]">
+                  <option key={v.id} value={v.id}>
                     {v.name} — {v.subtitle}
                   </option>
                 ))}
               </select>
             </section>
 
-            <div className="h-px bg-white/[0.07]" />
+            <div className="h-px bg-[#E6E4DD]" />
 
             <section className="space-y-3">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 Synthesis &amp; Export
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -545,12 +525,12 @@ export const DirectorStudio: React.FC<Props> = ({
                       type="number"
                       value={seed}
                       onChange={(e) => setSeed(Number(e.target.value) || 0)}
-                      className="w-full bg-[#17171B] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 outline-none"
+                      className="w-full bg-white border border-[#E2E0D9] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#111113] outline-none"
                     />
                     <button
                       onClick={() => setSeed(Math.floor(Math.random() * 9999) + 1)}
                       title="Randomize seed"
-                      className="p-1.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] text-zinc-300 cursor-pointer"
+                      className="p-1.5 rounded-lg bg-white hover:bg-[#F5F4F0] border border-[#E2E0D9] text-zinc-600 cursor-pointer"
                     >
                       <Dices className="w-3.5 h-3.5" />
                     </button>
@@ -558,13 +538,13 @@ export const DirectorStudio: React.FC<Props> = ({
                 </div>
                 <div>
                   <label className="text-[11px] text-zinc-500 block mb-1">Format</label>
-                  <div className="flex bg-[#0B0B0D] border border-white/[0.08] rounded-lg p-0.5">
+                  <div className="flex bg-[#ECEAE4] rounded-lg p-0.5">
                     {(["wav", "mp3"] as OutputFormat[]).map((f) => (
                       <button
                         key={f}
                         onClick={() => setFormat(f)}
                         className={`flex-1 py-1.5 rounded-md text-[11px] font-mono uppercase cursor-pointer transition ${
-                          format === f ? "bg-white/[0.11] text-zinc-100" : "text-zinc-500 hover:text-zinc-300"
+                          format === f ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500"
                         }`}
                       >
                         {f}
@@ -592,12 +572,12 @@ export const DirectorStudio: React.FC<Props> = ({
               <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                 Broadcast De-Esser &amp; EQ
               </span>
-              <label className="inline-flex items-center gap-1.5 text-xs text-zinc-400 cursor-pointer">
+              <label className="inline-flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={mastering.enabled}
                   onChange={(e) => onChangeMastering({ ...mastering, enabled: e.target.checked })}
-                  className="accent-[#F97316]"
+                  className="accent-[#111113]"
                 />
                 Active
               </label>
@@ -619,8 +599,8 @@ export const DirectorStudio: React.FC<Props> = ({
                   onClick={() => masteringPresets[p.id] && onChangeMastering({ ...masteringPresets[p.id] })}
                   className={`px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
                     mastering.preset === p.id
-                      ? "bg-white/[0.1] border-white/[0.25] text-zinc-100"
-                      : "panel text-zinc-400 hover:text-zinc-200"
+                      ? "bg-[#111113] border-[#111113] text-white"
+                      : "bg-white border-[#E5E3DC] text-zinc-600 hover:text-[#111113]"
                   }`}
                 >
                   {p.label}
@@ -677,13 +657,13 @@ export const DirectorStudio: React.FC<Props> = ({
 
               <div>
                 <div className="text-[11px] text-zinc-500 mb-1">Target Loudness</div>
-                <div className="flex bg-[#0B0B0D] border border-white/[0.08] rounded-lg p-0.5">
+                <div className="flex bg-[#ECEAE4] rounded-lg p-0.5">
                   {[-14, -16, -18].map((l) => (
                     <button
                       key={l}
                       onClick={() => onChangeMastering({ ...mastering, lufs: l })}
                       className={`flex-1 py-1.5 rounded-md text-[11px] font-mono cursor-pointer transition ${
-                        mastering.lufs === l ? "bg-white/[0.11] text-zinc-100" : "text-zinc-500 hover:text-zinc-300"
+                        mastering.lufs === l ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500"
                       }`}
                     >
                       {l} LUFS
@@ -696,7 +676,7 @@ export const DirectorStudio: React.FC<Props> = ({
             <button
               onClick={handleInstantRemaster}
               disabled={!activeRender || remastering}
-              className="w-full py-2 px-3 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] disabled:opacity-35 text-xs font-medium text-zinc-100 flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed"
+              className="w-full py-2.5 px-3 rounded-full bg-white hover:bg-[#F5F4F0] disabled:opacity-40 border border-[#E2E0D9] text-xs font-medium text-[#111113] flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed"
             >
               <Zap className="w-3.5 h-3.5 text-[#F97316]" />
               {remastering ? "Re-Mastering..." : "Instant Re-Master Last Take (0.5s)"}
@@ -713,7 +693,7 @@ export const DirectorStudio: React.FC<Props> = ({
             />
 
             <div className="space-y-2.5">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500 flex items-center gap-1.5">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
                 <Cpu className="w-3.5 h-3.5" />
                 System Checks
               </div>
@@ -724,10 +704,10 @@ export const DirectorStudio: React.FC<Props> = ({
                 return (
                   <div key={c.id} className="space-y-1">
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-zinc-300">{c.label}</span>
+                      <span className="text-[#111113] font-medium">{c.label}</span>
                       <span className="font-mono text-zinc-500">{c.percent}%</span>
                     </div>
-                    <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[#E8E6DF] overflow-hidden">
                       <div className={`h-full rounded-full ${st.bar}`} style={{ width: `${Math.max(8, c.percent)}%` }} />
                     </div>
                     <div className="text-[10px] font-mono text-zinc-500 truncate">{c.detail}</div>
@@ -742,11 +722,10 @@ export const DirectorStudio: React.FC<Props> = ({
   );
 
   return (
-    <div className="flex-1 flex min-h-0 overflow-hidden relative">
-      {/* Main Script / Beat Timeline Area */}
+    <div className="flex-1 flex min-h-0 overflow-hidden relative bg-[#FAF9F6]">
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Clean Responsive Studio Toolbar */}
-        <div className="px-4 sm:px-6 py-3 border-b border-white/[0.07] bg-[#0F0F12] flex flex-wrap items-center justify-between gap-2.5">
+        {/* Clean Light Studio Toolbar */}
+        <div className="px-4 sm:px-6 py-3 border-b border-[#E5E3DC] bg-white flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <select
               value=""
@@ -754,37 +733,36 @@ export const DirectorStudio: React.FC<Props> = ({
                 const tpl = templates.find((t) => t.id === e.target.value);
                 if (tpl) applyTemplate(tpl);
               }}
-              className="bg-[#17171B] hover:border-white/[0.16] border border-white/[0.09] rounded-lg px-2.5 py-1.5 text-xs text-zinc-200 outline-none cursor-pointer max-w-[180px]"
+              className="bg-[#F5F4F0] hover:bg-[#ECEAE4] border border-[#E5E3DC] rounded-full px-3 py-1.5 text-xs font-medium text-[#111113] outline-none cursor-pointer max-w-[190px]"
             >
-              <option value="" disabled className="bg-[#121215]">
+              <option value="" disabled>
                 Load Template...
               </option>
               {templates.map((t) => (
-                <option key={t.id} value={t.id} className="bg-[#121215]">
+                <option key={t.id} value={t.id}>
                   {t.name}
                 </option>
               ))}
             </select>
 
-            <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-zinc-400 px-2 py-1">
+            <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-zinc-500 px-2 py-1">
               <span>{stats.beatCount} beats</span>
-              <span className="text-zinc-700">·</span>
+              <span className="text-zinc-300">·</span>
               <span>~{stats.estSec}s</span>
-              <span className="text-zinc-700">·</span>
-              <span className="text-zinc-200 inline-flex items-center gap-1">
-                <Timer className="w-3 h-3 text-zinc-500" />
+              <span className="text-zinc-300">·</span>
+              <span className="text-[#111113] font-medium inline-flex items-center gap-1">
+                <Timer className="w-3 h-3 text-zinc-400" />
                 ETA {formatEtaDuration(stats.estRenderSec)}
               </span>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {/* Visual | VDScript Switch */}
-            <div className="flex items-center bg-[#0B0B0D] border border-white/[0.08] rounded-lg p-0.5">
+            <div className="flex items-center bg-[#F5F4F0] border border-[#E5E3DC] rounded-full p-0.5">
               <button
                 onClick={() => switchMode("visual")}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
-                  editorMode === "visual" ? "bg-white/[0.1] text-zinc-100" : "text-zinc-500 hover:text-zinc-300"
+                className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                  editorMode === "visual" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500 hover:text-[#111113]"
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -792,8 +770,8 @@ export const DirectorStudio: React.FC<Props> = ({
               </button>
               <button
                 onClick={() => switchMode("code")}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
-                  editorMode === "code" ? "bg-white/[0.1] text-zinc-100" : "text-zinc-500 hover:text-zinc-300"
+                className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                  editorMode === "code" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500 hover:text-[#111113]"
                 }`}
               >
                 <Code2 className="w-3.5 h-3.5" />
@@ -801,19 +779,17 @@ export const DirectorStudio: React.FC<Props> = ({
               </button>
             </div>
 
-            {/* Mobile / Tablet Inspector Drawer Trigger (< xl) */}
             <button
               onClick={() => setInspectorOpen(true)}
-              className="xl:hidden px-2.5 py-1.5 rounded-lg border border-white/[0.1] hover:bg-white/[0.06] text-xs font-medium text-zinc-200 flex items-center gap-1.5 cursor-pointer"
+              className="xl:hidden px-3 py-1.5 rounded-full border border-[#E2E0D9] bg-white hover:bg-[#F5F4F0] text-xs font-medium text-[#111113] flex items-center gap-1.5 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>{primaryVoice?.name || "Voice"} &amp; EQ</span>
+              <span>{primaryVoice?.name.split(" ")[0] || "Voice"} &amp; EQ</span>
             </button>
 
-            {/* Desktop Right Inspector Toggle (xl+) */}
             <button
               onClick={toggleDesktopInspector}
-              className="hidden xl:flex px-2.5 py-1.5 rounded-lg border border-white/[0.1] hover:bg-white/[0.06] text-xs font-medium text-zinc-300 hover:text-zinc-100 items-center gap-1.5 transition cursor-pointer"
+              className="hidden xl:flex px-3 py-1.5 rounded-full border border-[#E2E0D9] bg-white hover:bg-[#F5F4F0] text-xs font-medium text-zinc-700 hover:text-[#111113] items-center gap-1.5 transition cursor-pointer"
               title={desktopInspectorOpen ? "Hide right inspector" : "Show right inspector"}
               aria-label={desktopInspectorOpen ? "Hide right inspector" : "Show right inspector"}
             >
@@ -822,21 +798,21 @@ export const DirectorStudio: React.FC<Props> = ({
               ) : (
                 <PanelRightOpen className="w-3.5 h-3.5" />
               )}
-              <span>{desktopInspectorOpen ? "Hide Panel" : `${primaryVoice?.name || "Voice"} & EQ`}</span>
+              <span>{desktopInspectorOpen ? "Hide Panel" : `${primaryVoice?.name.split(" ")[0] || "Voice"} & EQ`}</span>
             </button>
 
             {rendering ? (
               <button
                 onClick={handleCancel}
-                className="px-3.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                className="px-4 py-1.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
               >
                 <Square className="w-3 h-3 fill-current" />
-                Cancel
+                Stop
               </button>
             ) : (
               <button
                 onClick={() => runRender()}
-                className="px-3.5 py-1.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-zinc-950 text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+                className="px-4 py-1.5 rounded-full bg-[#111113] hover:bg-zinc-800 text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
               >
                 <Play className="w-3 h-3 fill-current" />
                 Render ({format.toUpperCase()})
@@ -850,24 +826,22 @@ export const DirectorStudio: React.FC<Props> = ({
           <div
             className={`px-4 sm:px-6 py-3 border-b space-y-2 ${
               jobProgress.status === "failed"
-                ? "bg-rose-500/10 border-rose-500/25 text-rose-200"
-                : "bg-[#141418] border-white/[0.08] text-zinc-100"
+                ? "bg-rose-50 border-rose-200 text-rose-800"
+                : "bg-white border-[#E5E3DC] text-[#111113]"
             }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-medium truncate">{jobProgress.message}</span>
               <div className="flex items-center gap-3 font-mono text-[11px] shrink-0">
                 {jobProgress.etaRemainingSec !== undefined && rendering && (
-                  <span className="text-zinc-300">
-                    {formatEtaDuration(jobProgress.etaRemainingSec)} left
-                  </span>
+                  <span className="text-zinc-500">{formatEtaDuration(jobProgress.etaRemainingSec)} left</span>
                 )}
-                <span className="text-[#F97316] font-semibold">{jobProgress.percent}%</span>
+                <span className="font-semibold">{jobProgress.percent}%</span>
               </div>
             </div>
-            <div className="h-1 w-full rounded-full bg-white/[0.08] overflow-hidden">
+            <div className="h-1.5 w-full rounded-full bg-[#ECEAE4] overflow-hidden">
               <div
-                className="h-full bg-[#F97316] transition-all duration-300"
+                className="h-full bg-[#111113] transition-all duration-300"
                 style={{ width: `${Math.max(4, jobProgress.percent)}%` }}
               />
             </div>
@@ -880,16 +854,16 @@ export const DirectorStudio: React.FC<Props> = ({
                   return (
                     <span
                       key={num}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded border inline-flex items-center gap-1 ${
+                      className={`text-[10px] font-mono px-2 py-0.5 rounded-full border inline-flex items-center gap-1 ${
                         done
-                          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
                           : active
-                            ? "bg-[#F97316]/15 border-[#F97316]/40 text-orange-200"
-                            : "bg-white/[0.03] border-white/[0.07] text-zinc-500"
+                            ? "bg-[#111113] border-[#111113] text-white"
+                            : "bg-[#F5F4F0] border-[#E5E3DC] text-zinc-500"
                       }`}
                     >
                       {done && <Check className="w-2.5 h-2.5" />}
-                      {num}
+                      Beat {num}
                     </span>
                   );
                 })}
@@ -899,7 +873,7 @@ export const DirectorStudio: React.FC<Props> = ({
         )}
 
         {error && (
-          <div className="mx-4 sm:mx-6 mt-3 px-4 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs text-rose-200">
+          <div className="mx-4 sm:mx-6 mt-3 px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
             {error}
           </div>
         )}
@@ -911,54 +885,48 @@ export const DirectorStudio: React.FC<Props> = ({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Scene title (optional, e.g. FB Reel #12 — 1521 Ginto ng mga Datu)"
-              className="w-full bg-transparent border-b border-white/[0.08] focus:border-white/[0.25] pb-2 mb-5 text-sm font-semibold text-zinc-100 placeholder:text-zinc-600 outline-none transition"
+              placeholder="Untitled scene (e.g. FB Reel #12 — 1521 Gold Datu)"
+              className="w-full bg-transparent border-b border-[#E5E3DC] focus:border-[#111113] pb-2 mb-5 text-base font-semibold text-[#111113] placeholder:text-zinc-400 outline-none transition"
             />
 
             {editorMode === "visual" ? (
               <div className="space-y-1">
                 {beats.map((beat, idx) => {
                   const emo = emotionMap.get(beat.emotionId);
-                  const accent = emo?.color || "#F97316";
+                  const accent = emo?.color || "#111113";
                   return (
                     <React.Fragment key={beat.uid}>
-                      <div className="group relative rounded-xl panel hover:border-white/[0.15] transition overflow-hidden">
-                        <div className="absolute left-0 top-0 bottom-0 w-0.5" style={{ backgroundColor: accent }} />
+                      <div className="group relative rounded-2xl surface-card hover:border-zinc-300 transition overflow-hidden">
+                        <div className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: accent }} />
 
-                        {/* Beat Card Header (Responsive wrapping, zero overflow) */}
-                        <div className="pl-3.5 pr-3 py-2 border-b border-white/[0.06] flex flex-wrap items-center justify-between gap-2 bg-[#0F0F12]/70">
+                        <div className="pl-4 pr-3 py-2 border-b border-[#F0EFEA] flex flex-wrap items-center justify-between gap-2 bg-[#FAF9F6]">
                           <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
-                            <span className="text-[11px] font-mono text-zinc-500 w-5 shrink-0">
+                            <span className="text-[11px] font-mono text-zinc-400 w-5 shrink-0">
                               {String(idx + 1).padStart(2, "0")}
                             </span>
 
                             <select
                               value={beat.emotionId}
                               onChange={(e) => updateBeat(idx, { emotionId: e.target.value })}
-                              className="bg-[#17171B] border border-white/[0.1] rounded-md px-2 py-1 text-xs text-zinc-100 outline-none cursor-pointer max-w-full sm:max-w-[230px] min-w-0"
+                              className="bg-white border border-[#E2E0D9] rounded-lg px-2 py-1 text-xs font-medium text-[#111113] outline-none cursor-pointer max-w-full sm:max-w-[230px] min-w-0"
                             >
                               {emotions.map((em) => (
-                                <option key={em.id} value={em.id} className="bg-[#121215]">
+                                <option key={em.id} value={em.id}>
                                   {em.label} — {em.shortDesc}
                                 </option>
                               ))}
-                              <option value="custom" className="bg-[#121215]">
-                                Custom acting cue...
-                              </option>
+                              <option value="custom">Custom acting cue...</option>
                             </select>
 
                             <select
                               value={beat.voiceId}
                               onChange={(e) => updateBeat(idx, { voiceId: e.target.value })}
-                              className="bg-[#17171B] border border-white/[0.08] rounded-md px-2 py-1 text-[11px] text-zinc-300 outline-none cursor-pointer max-w-full sm:max-w-[165px] min-w-0"
-                              title="Voice for this beat"
+                              className="bg-white border border-[#E2E0D9] rounded-lg px-2 py-1 text-[11px] text-zinc-600 outline-none cursor-pointer max-w-full sm:max-w-[175px] min-w-0"
                             >
-                              <option value="" className="bg-[#121215]">
-                                {primaryVoice?.name || primaryVoiceId} (default)
-                              </option>
+                              <option value="">{primaryVoice?.name || primaryVoiceId} (default)</option>
                               {voices.map((v) => (
-                                <option key={v.id} value={v.id} className="bg-[#121215]">
-                                  {v.name} ({v.id})
+                                <option key={v.id} value={v.id}>
+                                  {v.name}
                                 </option>
                               ))}
                             </select>
@@ -969,7 +937,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               onClick={() => runRender(beatsToScript([beat], primaryVoiceId), `Beat ${idx + 1}`)}
                               disabled={rendering || !beat.text.trim()}
                               title="Audition beat"
-                              className="p-1.5 rounded-md hover:bg-white/[0.08] text-zinc-400 hover:text-zinc-100 disabled:opacity-30 cursor-pointer"
+                              className="p-1.5 rounded-full hover:bg-[#ECEAE4] text-zinc-500 hover:text-[#111113] disabled:opacity-30 cursor-pointer"
                             >
                               <Play className="w-3.5 h-3.5" />
                             </button>
@@ -977,7 +945,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               onClick={() => moveBeat(idx, -1)}
                               disabled={idx === 0}
                               title="Move up"
-                              className="p-1.5 rounded-md hover:bg-white/[0.08] text-zinc-400 hover:text-zinc-100 disabled:opacity-25 cursor-pointer"
+                              className="p-1.5 rounded-full hover:bg-[#ECEAE4] text-zinc-500 hover:text-[#111113] disabled:opacity-25 cursor-pointer"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
                             </button>
@@ -985,14 +953,14 @@ export const DirectorStudio: React.FC<Props> = ({
                               onClick={() => moveBeat(idx, 1)}
                               disabled={idx === beats.length - 1}
                               title="Move down"
-                              className="p-1.5 rounded-md hover:bg-white/[0.08] text-zinc-400 hover:text-zinc-100 disabled:opacity-25 cursor-pointer"
+                              className="p-1.5 rounded-full hover:bg-[#ECEAE4] text-zinc-500 hover:text-[#111113] disabled:opacity-25 cursor-pointer"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => duplicateBeat(idx)}
                               title="Duplicate"
-                              className="p-1.5 rounded-md hover:bg-white/[0.08] text-zinc-400 hover:text-zinc-100 cursor-pointer"
+                              className="p-1.5 rounded-full hover:bg-[#ECEAE4] text-zinc-500 hover:text-[#111113] cursor-pointer"
                             >
                               <Copy className="w-3.5 h-3.5" />
                             </button>
@@ -1000,7 +968,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               onClick={() => deleteBeat(idx)}
                               disabled={beats.length <= 1}
                               title="Delete"
-                              className="p-1.5 rounded-md hover:bg-rose-500/15 text-zinc-400 hover:text-rose-300 disabled:opacity-25 cursor-pointer"
+                              className="p-1.5 rounded-full hover:bg-rose-50 text-zinc-400 hover:text-rose-600 disabled:opacity-25 cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -1008,41 +976,41 @@ export const DirectorStudio: React.FC<Props> = ({
                         </div>
 
                         {beat.emotionId === "custom" && (
-                          <div className="px-3.5 pt-2.5">
+                          <div className="px-4 pt-2.5">
                             <input
                               type="text"
                               value={beat.customCue}
                               onChange={(e) => updateBeat(idx, { customCue: e.target.value })}
                               placeholder="Custom English acting cue (e.g. chuckling softly while speaking)"
-                              className="w-full bg-[#0B0B0D] border border-white/[0.12] rounded-md px-2.5 py-1.5 text-xs font-mono text-zinc-200 placeholder:text-zinc-600 outline-none"
+                              className="w-full bg-[#F5F4F0] border border-[#E2E0D9] rounded-lg px-2.5 py-1.5 text-xs font-mono text-[#111113] placeholder:text-zinc-400 outline-none"
                             />
                           </div>
                         )}
 
-                        <div className="px-3.5 py-2.5">
+                        <div className="px-4 py-3">
                           <textarea
                             rows={2}
                             value={beat.text}
                             onChange={(e) => updateBeat(idx, { text: e.target.value })}
-                            placeholder="Write your Tagalog / Taglish beat here..."
-                            className="w-full bg-transparent text-sm leading-relaxed text-zinc-100 placeholder:text-zinc-600 outline-none resize-y min-h-[44px]"
+                            placeholder="Write your Tagalog or Taglish beat..."
+                            className="w-full bg-transparent text-sm leading-relaxed text-[#111113] placeholder:text-zinc-400 outline-none resize-y min-h-[44px]"
                           />
                           <div className="flex items-center justify-between mt-1">
                             <div className="flex items-center gap-1.5">
                               <button
                                 onClick={() => updateBeat(idx, { text: `${beat.text.trimEnd()}... ` })}
-                                className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] hover:bg-white/[0.09] text-zinc-400 cursor-pointer"
+                                className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#F5F4F0] hover:bg-[#ECEAE4] text-zinc-600 cursor-pointer"
                               >
                                 + breath (...)
                               </button>
                               <button
                                 onClick={() => updateBeat(idx, { text: `${beat.text.trimEnd()} — ` })}
-                                className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/[0.04] hover:bg-white/[0.09] text-zinc-400 cursor-pointer"
+                                className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#F5F4F0] hover:bg-[#ECEAE4] text-zinc-600 cursor-pointer"
                               >
                                 + dash (—)
                               </button>
                             </div>
-                            <span className={`text-[10px] font-mono ${beat.text.length > 300 ? "text-orange-400" : "text-zinc-600"}`}>
+                            <span className={`text-[10px] font-mono ${beat.text.length > 300 ? "text-amber-600" : "text-zinc-400"}`}>
                               {beat.text.length}
                             </span>
                           </div>
@@ -1051,16 +1019,16 @@ export const DirectorStudio: React.FC<Props> = ({
 
                       {idx < beats.length - 1 && (
                         <div className="flex items-center justify-center py-1.5">
-                          <div className="flex flex-wrap items-center justify-center gap-1 px-2.5 py-1 rounded-full bg-[#121215] border border-white/[0.08] text-[11px] font-mono text-zinc-500">
+                          <div className="flex flex-wrap items-center justify-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E5E3DC] text-[11px] font-mono text-zinc-500 shadow-2xs">
                             <Timer className="w-3 h-3" />
                             {[0.3, 0.5, 0.7, 1.0].map((sec) => (
                               <button
                                 key={sec}
                                 onClick={() => updateBeat(idx, { pauseAfter: sec })}
-                                className={`px-1.5 py-0.5 rounded transition cursor-pointer ${
+                                className={`px-1.5 py-0.5 rounded-full transition cursor-pointer ${
                                   Math.abs(beat.pauseAfter - sec) < 0.05
-                                    ? "bg-white/[0.12] text-zinc-100"
-                                    : "hover:text-zinc-200"
+                                    ? "bg-[#111113] text-white"
+                                    : "hover:text-[#111113]"
                                 }`}
                               >
                                 {sec}s
@@ -1073,7 +1041,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               step={0.1}
                               value={beat.pauseAfter}
                               onChange={(e) => updateBeat(idx, { pauseAfter: Math.max(0, Number(e.target.value) || 0) })}
-                              className="w-11 bg-[#0B0B0D] border border-white/[0.08] rounded px-1 py-0.5 text-center text-zinc-200 outline-none"
+                              className="w-11 bg-[#F5F4F0] border border-[#E5E3DC] rounded-full px-1 py-0.5 text-center text-[#111113] outline-none"
                             />
                           </div>
                         </div>
@@ -1085,7 +1053,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 <div className="pt-4 flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => addBeat("kwela")}
-                    className="px-3 py-2 rounded-lg bg-white/[0.06] hover:bg-white/[0.11] border border-dashed border-white/[0.16] text-xs font-medium text-zinc-200 flex items-center gap-1.5 transition cursor-pointer"
+                    className="px-3.5 py-2 rounded-full bg-white hover:bg-[#F5F4F0] border border-dashed border-zinc-300 text-xs font-medium text-[#111113] flex items-center gap-1.5 transition cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     Add Beat
@@ -1099,7 +1067,7 @@ export const DirectorStudio: React.FC<Props> = ({
                     <button
                       key={q.id}
                       onClick={() => addBeat(q.id)}
-                      className="px-2.5 py-1.5 rounded-lg panel hover:border-white/[0.16] text-[11px] text-zinc-400 hover:text-zinc-200 transition cursor-pointer"
+                      className="px-3 py-1.5 rounded-full bg-white border border-[#E5E3DC] hover:border-zinc-300 text-[11px] text-zinc-600 hover:text-[#111113] transition cursor-pointer"
                     >
                       {q.label}
                     </button>
@@ -1116,7 +1084,7 @@ export const DirectorStudio: React.FC<Props> = ({
                     <button
                       key={tag}
                       onClick={() => insertSnippetAtCode(tag)}
-                      className="px-2 py-1 rounded-md panel hover:border-white/[0.18] text-[11px] font-mono text-zinc-300 transition cursor-pointer"
+                      className="px-2.5 py-1 rounded-full bg-white border border-[#E5E3DC] hover:border-zinc-400 text-[11px] font-mono text-zinc-700 transition cursor-pointer"
                     >
                       {tag.trim()}
                     </button>
@@ -1127,7 +1095,7 @@ export const DirectorStudio: React.FC<Props> = ({
                   value={rawCode}
                   onChange={(e) => setRawCode(e.target.value)}
                   spellCheck={false}
-                  className="w-full rounded-xl panel p-4 text-sm font-mono leading-7 text-zinc-100 outline-none resize-y focus:border-white/[0.2]"
+                  className="w-full rounded-2xl surface-card p-4 text-sm font-mono leading-7 text-[#111113] outline-none resize-y focus:border-[#111113]"
                 />
               </div>
             )}
@@ -1135,18 +1103,16 @@ export const DirectorStudio: React.FC<Props> = ({
         </div>
       </div>
 
-      {/* Desktop Collapsible Right Inspector (xl+) */}
       {desktopInspectorOpen && (
-        <aside className="hidden xl:flex w-[340px] shrink-0 border-l border-white/[0.07] bg-[#0E0E11] flex-col min-h-0 overflow-hidden">
+        <aside className="hidden xl:flex w-[340px] shrink-0 border-l border-[#E5E3DC] flex-col min-h-0 overflow-hidden">
           {InspectorBody}
         </aside>
       )}
 
-      {/* Mobile / Tablet Slide-Over Inspector Drawer (< xl) */}
       {inspectorOpen && (
         <div className="xl:hidden fixed inset-0 z-50 flex justify-end">
-          <div className="fixed inset-0 bg-black/70 backdrop-blur-xs" onClick={() => setInspectorOpen(false)} />
-          <aside className="relative w-[340px] max-w-[90vw] bg-[#0F0F12] border-l border-white/[0.1] h-full z-10 flex flex-col">
+          <div className="fixed inset-0 bg-black/30 backdrop-blur-xs" onClick={() => setInspectorOpen(false)} />
+          <aside className="relative w-[340px] max-w-[90vw] bg-[#FAF9F6] border-l border-[#E5E3DC] h-full z-10 flex flex-col shadow-xl">
             {InspectorBody}
           </aside>
         </div>
@@ -1166,8 +1132,8 @@ const SliderRow: React.FC<{
 }> = ({ label, valueDisplay, min, max, step, value, onChange }) => (
   <div>
     <div className="flex items-center justify-between text-xs mb-1">
-      <span className="text-zinc-400">{label}</span>
-      <span className="font-mono text-zinc-200">{valueDisplay}</span>
+      <span className="text-zinc-600">{label}</span>
+      <span className="font-mono text-[#111113] font-medium">{valueDisplay}</span>
     </div>
     <input
       type="range"

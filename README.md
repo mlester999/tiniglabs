@@ -3,7 +3,7 @@
 **Boses na may damdamin.**  
 **Tinig** is an open-source, 100% local **Filipino, Tagalog & Taglish AI Voice Studio** powered by **VoxCPM2 (48 kHz, Apache-2.0)** + **llama.cpp Vulkan/Metal/CUDA/CPU** + **FFmpeg Broadcast De-Esser**, featuring an interactive **Web Studio**, **`npx` CLI**, **Native MCP Server**, and **Agent Skills (`npx skills add`)** for **Claude Code, OpenAI Codex, Antigravity, and Cursor**.
 
-- **13 Named Filipino Voice Talents (100% Commercial-Safe Apache-2.0)** — Meet **Arturo, Jomar, Marco, Ramon, Ernesto, Miggy, Paolo, Bong, Dante, Benjie, Lito, Clarisse, and Trixie** — all 100% synthetic pure-VoxCPM2 voices safe for monetized Facebook Reels, YouTube, TikTok, podcasts, and client work.
+- **13 Named Filipino Voice Talents (100% Commercial-Safe Apache-2.0)** — Meet **Arturo Reyes, Jomar Villanueva, Marco Soriano, Ramon dela Cruz, Ernesto Velasco, Miggy Santos, Paolo Mendoza, Bong Navarro, Dante Alcaraz, Benjie Castillo, Lito Mercado, Clarisse Dizon, and Trixie Bautista** — all 100% synthetic pure-VoxCPM2 voices safe for monetized Facebook Reels, YouTube, TikTok, podcasts, and client work.
 - **Director Mode (Hindi Robotic)** — Direct each beat with genuine human emotion (`[curious]`, `[suspense]`, `[whisper]`, `[amused]`, `[kwela]`, `[amazed]`, `[serious]`, `[sad]`, `[warm]`, or `[act: ...]`), exact silence beats (`[pause 0.6]`), and 2-host multi-voice dialogues (`[voice: arturo]` × `[voice: jomar]`).
 - **GPU & CPU Compatibility Benchmark + Live ETA** — Automatically detects your GPU VRAM, CPU threads, and RAM, scores performance (`0–100` Fast / Decent / Slow), supports explicit **CPU Fallback Mode**, and shows real-time self-calibrated render ETA countdowns.
 - **Broadcast De-Esser & Instant 0.5s Re-Master** — Eliminates harsh 48 kHz `"S"` sibilance via FFmpeg's dynamic `deesser` + `6.8 kHz` cut + chest warmth EQ. Keeps a clean raw backup per take so you can adjust sliders and export WAV/MP3 in `<0.5s` without touching the GPU.
@@ -82,19 +82,19 @@ npx skills add . --skill tinig
 
 | Name | ID | Style / Best For | Category |
 | --- | --- | --- | --- |
-| **Arturo** ★ | `arturo` | Senior News Anchor · Commentary | News & Commentary |
-| **Jomar** ★ | `jomar` | Witty Storyteller · History Reels | Storytelling & Comedy |
-| **Marco** | `marco` | Cool History Prof · Dry Humor | Storytelling & Comedy |
-| **Ramon** | `ramon` | Veteran TV Reporter · News Desk | News & Commentary |
-| **Ernesto** | `ernesto` | Investigative Bass · Deep Docs | News & Commentary |
-| **Miggy** | `miggy` | Upbeat Comedy YouTuber | Storytelling & Comedy |
-| **Paolo** | `paolo` | High-Energy Trivia Host | Storytelling & Comedy |
-| **Bong** | `bong` | Hype Comedy FM DJ · Shorts | Storytelling & Comedy |
-| **Dante** | `dante` | Cinema Documentary Narrator | Documentary & Mystery |
-| **Benjie** | `benjie` | Warm Folklore & Audiobooks | Storytelling & Comedy |
-| **Lito** | `lito` | Late-Night Mystery & True Crime | Documentary & Mystery |
-| **Clarisse** | `clarisse` | Warm Filipina Podcast Host | Female Hosts |
-| **Trixie** | `trixie` | Upbeat Filipina Reels Vlogger | Female Hosts |
+| **Arturo Reyes** ★ | `arturo` | Senior News Anchor · Commentary | News & Commentary |
+| **Jomar Villanueva** ★ | `jomar` | Witty Storyteller · History Reels | Storytelling & Comedy |
+| **Marco Soriano** | `marco` | Cool History Prof · Dry Humor | Storytelling & Comedy |
+| **Ramon dela Cruz** | `ramon` | Veteran TV Reporter · News Desk | News & Commentary |
+| **Ernesto Velasco** | `ernesto` | Investigative Bass · Deep Docs | News & Commentary |
+| **Miggy Santos** | `miggy` | Upbeat Comedy YouTuber | Storytelling & Comedy |
+| **Paolo Mendoza** | `paolo` | High-Energy Trivia Host | Storytelling & Comedy |
+| **Bong Navarro** | `bong` | Hype Comedy FM DJ · Shorts | Storytelling & Comedy |
+| **Dante Alcaraz** | `dante` | Cinema Documentary Narrator | Documentary & Mystery |
+| **Benjie Castillo** | `benjie` | Warm Folklore & Audiobooks | Storytelling & Comedy |
+| **Lito Mercado** | `lito` | Late-Night Mystery & True Crime | Documentary & Mystery |
+| **Clarisse Dizon** | `clarisse` | Warm Filipina Podcast Host | Female Hosts |
+| **Trixie Bautista** | `trixie` | Upbeat Filipina Reels Vlogger | Female Hosts |
 
 ---
 

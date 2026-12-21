@@ -58,9 +58,9 @@ test("Mastering filter builder includes dynamic deesser & respects raw bypass", 
 test("Voice library ships 13 named Filipino commercial-safe voices, aliases, and hardware telemetry", () => {
   const voices = listVoices();
   assert.ok(voices.length >= 13, `Expected >= 13 voices, got ${voices.length}`);
-  assert.ok(voices.some((v) => v.id === "arturo" && v.name === "Arturo" && v.commercialSafe));
-  assert.ok(voices.some((v) => v.id === "jomar" && v.name === "Jomar" && v.commercialSafe));
-  assert.ok(voices.some((v) => v.id === "clarisse" && v.name === "Clarisse"));
+  assert.ok(voices.some((v) => v.id === "arturo" && v.name === "Arturo Reyes" && v.commercialSafe));
+  assert.ok(voices.some((v) => v.id === "jomar" && v.name === "Jomar Villanueva" && v.commercialSafe));
+  assert.ok(voices.some((v) => v.id === "clarisse" && v.name === "Clarisse Dizon"));
 
   // Legacy aliases resolve cleanly
   assert.equal(getVoice("reporter")?.id, "arturo");
