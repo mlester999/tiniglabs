@@ -8,6 +8,7 @@ import {
   ChevronUp,
   Clapperboard,
   HelpCircle,
+  Pause,
   Play,
   RotateCcw,
   SlidersHorizontal,
@@ -17,7 +18,7 @@ import {
 } from "lucide-react";
 import { VoicePlate } from "./StudioVisualizer";
 import type { ScriptTemplate, VoiceProfile } from "../types";
-import type { PlayerTrack } from "./WaveformPlayer";
+import type { ActivePlayback, PlayerTrack } from "./WaveformPlayer";
 
 const STEPS_OVERVIEW = [
   {
@@ -50,8 +51,9 @@ export const StudioOnboardingModal: React.FC<{
   voices: VoiceProfile[];
   templates: ScriptTemplate[];
   primaryVoiceId: string;
+  playback: ActivePlayback;
   onSelectVoice: (id: string) => void;
-  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean) => void;
+  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
   onLoadStarterTemplate: (tpl: ScriptTemplate) => void;
   onComplete: () => void;
 }> = ({
@@ -59,6 +61,7 @@ export const StudioOnboardingModal: React.FC<{
   voices,
   templates,
   primaryVoiceId,
+  playback,
   onSelectVoice,
   onPlayTrack,
   onLoadStarterTemplate,
@@ -140,18 +143,21 @@ export const StudioOnboardingModal: React.FC<{
               <div className="space-y-2">
                 {featured.map((v) => {
                   const selected = primaryVoiceId === v.id;
+                  const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
                   return (
                     <div
                       key={v.id}
                       onClick={() => onSelectVoice(v.id)}
                       className={`p-3 rounded-xl border flex items-center justify-between gap-3 transition cursor-pointer ${
-                        selected
-                          ? "bg-white border-[#171614] shadow-2xs"
-                          : "bg-white/75 border-[#E3DDD2] hover:bg-white"
+                        isThisPlaying
+                          ? "bg-white border-[#C84B31] shadow-2xs"
+                          : selected
+                            ? "bg-white border-[#171614] shadow-2xs"
+                            : "bg-white/75 border-[#E3DDD2] hover:bg-white"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <VoicePlate id={v.id} size="sm" selected={selected} />
+                        <VoicePlate id={v.id} size="sm" selected={selected} playing={isThisPlaying} />
                         <div className="min-w-0">
                           <div className="text-sm font-semibold text-[#171614] flex flex-wrap items-center gap-1.5 leading-snug">
                             <span className="truncate">{v.name}</span>
@@ -171,7 +177,7 @@ export const StudioOnboardingModal: React.FC<{
                           onSelectVoice(v.id);
                           onPlayTrack(
                             {
-                              id: `onboard_${v.id}`,
+                              id: `ref_${v.id}`,
                               title: v.name,
                               subtitle: v.subtitle,
                               audioUrl: v.audioUrl,
@@ -181,10 +187,24 @@ export const StudioOnboardingModal: React.FC<{
                             true,
                           );
                         }}
-                        className="h-8 px-3 rounded-lg bg-[#F3EFE7] hover:bg-[#171614] hover:text-white border border-[#DFD8CA] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                        aria-pressed={isThisPlaying}
+                        className={`h-8 px-3 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
+                          isThisPlaying
+                            ? "bg-[#C84B31] border-[#C84B31] text-white hover:bg-[#B23F27]"
+                            : "bg-[#F3EFE7] hover:bg-[#171614] hover:text-white border-[#DFD8CA] text-[#171614]"
+                        }`}
                       >
-                        <Play className="w-3 h-3 fill-current" />
-                        <span>Hear</span>
+                        {isThisPlaying ? (
+                          <>
+                            <Pause className="w-3 h-3 fill-current" />
+                            <span>Pause</span>
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>Hear</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   );

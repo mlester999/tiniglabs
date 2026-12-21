@@ -15,6 +15,7 @@ import {
   Mic,
   PanelRightClose,
   PanelRightOpen,
+  Pause,
   Play,
   Plus,
   SlidersHorizontal,
@@ -49,7 +50,7 @@ import type {
   ScriptTemplate,
   VoiceProfile,
 } from "../types";
-import type { PlayerTrack } from "./WaveformPlayer";
+import type { ActivePlayback, PlayerTrack } from "./WaveformPlayer";
 
 interface Props {
   voices: VoiceProfile[];
@@ -64,8 +65,9 @@ interface Props {
   mastering: MasteringSettings;
   onChangeMastering: (m: MasteringSettings) => void;
   activeRender: RenderRecord | null;
+  playback: ActivePlayback;
   onRenderComplete: (record: RenderRecord) => void;
-  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean) => void;
+  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
 }
 
 export function uid(): string {
@@ -174,6 +176,7 @@ export const DirectorStudio: React.FC<Props> = ({
   mastering,
   onChangeMastering,
   activeRender,
+  playback,
   onRenderComplete,
   onPlayTrack,
 }) => {
@@ -374,6 +377,7 @@ export const DirectorStudio: React.FC<Props> = ({
               badge: ev.record.format.toUpperCase(),
             },
             true,
+            true,
           );
         } else if (ev.status === "failed" || ev.status === "cancelled") {
           setRendering(false);
@@ -410,6 +414,7 @@ export const DirectorStudio: React.FC<Props> = ({
           peaks: updated.peaks,
           badge: updated.format.toUpperCase(),
         },
+        true,
         true,
       );
     } catch (err: unknown) {
@@ -472,7 +477,12 @@ export const DirectorStudio: React.FC<Props> = ({
               <div className="rounded-2xl surface-card p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <VoicePlate id={primaryVoice.id} size="md" selected />
+                    <VoicePlate
+                      id={primaryVoice.id}
+                      size="md"
+                      selected
+                      playing={playback.playing && playback.audioUrl === primaryVoice.audioUrl}
+                    />
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-[#171614] truncate">
                         {primaryVoice.name}
@@ -496,10 +506,23 @@ export const DirectorStudio: React.FC<Props> = ({
                         true,
                       )
                     }
-                    className="w-8 h-8 rounded-lg bg-[#F3EFE7] hover:bg-[#C84B31] text-[#171614] hover:text-white flex items-center justify-center shrink-0 transition cursor-pointer"
-                    title="Preview voice"
+                    className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition cursor-pointer ${
+                      playback.playing && playback.audioUrl === primaryVoice.audioUrl
+                        ? "bg-[#C84B31] text-white hover:bg-[#B23F27]"
+                        : "bg-[#F3EFE7] hover:bg-[#C84B31] text-[#171614] hover:text-white"
+                    }`}
+                    title={
+                      playback.playing && playback.audioUrl === primaryVoice.audioUrl
+                        ? "Pause voice preview"
+                        : "Preview voice"
+                    }
+                    aria-pressed={playback.playing && playback.audioUrl === primaryVoice.audioUrl}
                   >
-                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                    {playback.playing && playback.audioUrl === primaryVoice.audioUrl ? (
+                      <Pause className="w-3.5 h-3.5 fill-current" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                    )}
                   </button>
                 </div>
                 <VoiceSignatureWave seed={primaryVoice.id} active height={24} />
@@ -1246,6 +1269,7 @@ export const DirectorStudio: React.FC<Props> = ({
         voices={voices}
         templates={templates}
         primaryVoiceId={primaryVoiceId}
+        playback={playback}
         onSelectVoice={handleVoicePick}
         onPlayTrack={onPlayTrack}
         onLoadStarterTemplate={applyTemplate}

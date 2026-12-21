@@ -1,19 +1,21 @@
 import React, { useState } from "react";
-import { Clock, Download, FolderOpen, Play, RotateCw, Search, Trash2 } from "lucide-react";
+import { Clock, Download, FolderOpen, Pause, Play, RotateCw, Search, Trash2 } from "lucide-react";
 import { api } from "../api";
 import { VoicePlate } from "./StudioVisualizer";
 import type { RenderRecord } from "../types";
-import type { PlayerTrack } from "./WaveformPlayer";
+import type { ActivePlayback, PlayerTrack } from "./WaveformPlayer";
 
 interface Props {
   renders: RenderRecord[];
+  playback: ActivePlayback;
   onRefresh: () => void;
   onReloadToStudio: (record: RenderRecord) => void;
-  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean) => void;
+  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
 }
 
 export const RenderHistory: React.FC<Props> = ({
   renders,
+  playback,
   onRefresh,
   onReloadToStudio,
   onPlayTrack,
@@ -68,10 +70,14 @@ export const RenderHistory: React.FC<Props> = ({
           </div>
         ) : (
           <div className="space-y-3">
-            {filtered.map((r) => (
+            {filtered.map((r) => {
+              const isThisPlaying = playback.playing && playback.audioUrl === r.audioUrl;
+              return (
               <div
                 key={r.id}
-                className="rounded-2xl surface-card hover:border-[#171614] p-4 flex flex-col md:flex-row md:items-center gap-4 transition"
+                className={`rounded-2xl surface-card hover:border-[#171614] p-4 flex flex-col md:flex-row md:items-center gap-4 transition ${
+                  isThisPlaying ? "border-[#C84B31]" : ""
+                }`}
               >
                 <div className="flex items-start gap-3 flex-1 min-w-0">
                   <button
@@ -91,12 +97,22 @@ export const RenderHistory: React.FC<Props> = ({
                         true,
                       )
                     }
-                    className="w-9 h-9 shrink-0 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-white flex items-center justify-center transition cursor-pointer"
+                    aria-label={isThisPlaying ? `Pause ${r.title}` : `Play ${r.title}`}
+                    aria-pressed={isThisPlaying}
+                    className={`w-9 h-9 shrink-0 rounded-lg text-white flex items-center justify-center transition cursor-pointer ${
+                      isThisPlaying
+                        ? "bg-[#C84B31] hover:bg-[#B23F27]"
+                        : "bg-[#171614] hover:bg-[#C84B31]"
+                    }`}
                   >
-                    <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                    {isThisPlaying ? (
+                      <Pause className="w-3.5 h-3.5 fill-current" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                    )}
                   </button>
 
-                  <VoicePlate id={r.voiceId || r.voiceName} size="sm" />
+                  <VoicePlate id={r.voiceId || r.voiceName} size="sm" playing={isThisPlaying} />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -148,7 +164,8 @@ export const RenderHistory: React.FC<Props> = ({
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

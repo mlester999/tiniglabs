@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Check, Mic, Play, Plus, Trash2, Upload, Wand2 } from "lucide-react";
+import { Check, Mic, Pause, Play, Plus, Trash2, Upload, Wand2 } from "lucide-react";
 import { api } from "../api";
 import { VoiceSignatureWave } from "./HardwareMeter";
 import { VoicePlate, plateMetaFor } from "./StudioVisualizer";
@@ -9,17 +9,19 @@ import type {
   RenderRecord,
   VoiceProfile,
 } from "../types";
-import type { PlayerTrack } from "./WaveformPlayer";
+import type { ActivePlayback, PlayerTrack } from "./WaveformPlayer";
 
 interface Props {
   voices: VoiceProfile[];
+  playback: ActivePlayback;
   onVoicesChanged: () => void;
   onUseVoice: (voiceId: string) => void;
-  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean) => void;
+  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
 }
 
 export const VoiceLibrary: React.FC<Props> = ({
   voices,
+  playback,
   onVoicesChanged,
   onUseVoice,
   onPlayTrack,
@@ -222,21 +224,28 @@ export const VoiceLibrary: React.FC<Props> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filtered.map((v) => {
                 const meta = plateMetaFor(v.id);
+                const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
                 return (
                   <div
                     key={v.id}
                     className={`relative rounded-2xl surface-card hover:border-[#171614] p-4 flex flex-col justify-between gap-3.5 transition overflow-hidden ${
-                      v.pinned ? "ring-1 ring-[#D9C8A6]" : ""
+                      isThisPlaying
+                        ? "border-[#C84B31] ring-1 ring-[#C84B31]/30"
+                        : v.pinned
+                          ? "ring-1 ring-[#D9C8A6]"
+                          : ""
                     }`}
                   >
-                    {v.pinned && (
+                    {(v.pinned || isThisPlaying) && (
                       <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
                     )}
 
                     <div className="space-y-3">
                       <div className="flex items-center justify-between text-[10px] font-mono text-stone-400">
                         <span>CH {meta.channel} · {v.id.toUpperCase()}</span>
-                        {v.pinned ? (
+                        {isThisPlaying ? (
+                          <span className="text-[#C84B31] font-semibold">● PLAYING</span>
+                        ) : v.pinned ? (
                           <span className="text-[#A87C2D] font-semibold">★ STUDIO PICK</span>
                         ) : (
                           <span>{v.ageGroup} · {v.gender}</span>
@@ -244,14 +253,14 @@ export const VoiceLibrary: React.FC<Props> = ({
                       </div>
 
                       <div className="flex items-center gap-3 min-w-0">
-                        <VoicePlate id={v.id} size="md" selected={v.pinned} />
+                        <VoicePlate id={v.id} size="md" selected={v.pinned} playing={isThisPlaying} />
                         <div className="min-w-0">
                           <h3 className="text-sm font-semibold text-[#171614] truncate">{v.name}</h3>
                           <div className="text-xs text-stone-500 truncate">{v.subtitle}</div>
                         </div>
                       </div>
 
-                      <VoiceSignatureWave seed={v.id} active={v.pinned} height={22} />
+                      <VoiceSignatureWave seed={v.id} active={v.pinned || isThisPlaying} height={22} />
 
                       <p className="text-xs text-stone-600 leading-relaxed">{v.description}</p>
 
@@ -275,10 +284,24 @@ export const VoiceLibrary: React.FC<Props> = ({
                             true,
                           )
                         }
-                        className="px-3.5 py-1.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+                        aria-pressed={isThisPlaying}
+                        className={`px-3.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                          isThisPlaying
+                            ? "bg-[#C84B31] border-[#C84B31] text-white hover:bg-[#B23F27]"
+                            : "bg-[#F3EFE7] hover:bg-[#EAE4D8] border-[#E3DDD2] text-[#171614]"
+                        }`}
                       >
-                        <Play className="w-3 h-3 fill-current" />
-                        Preview
+                        {isThisPlaying ? (
+                          <>
+                            <Pause className="w-3 h-3 fill-current" />
+                            Pause
+                          </>
+                        ) : (
+                          <>
+                            <Play className="w-3 h-3 fill-current" />
+                            Preview
+                          </>
+                        )}
                       </button>
                       <button
                         onClick={() => onUseVoice(v.id)}

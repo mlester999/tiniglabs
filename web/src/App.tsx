@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Bot,
   Clapperboard,
@@ -19,7 +19,12 @@ import { VoiceLibrary } from "./components/VoiceLibrary";
 import { RenderHistory } from "./components/RenderHistory";
 import { McpHub } from "./components/McpHub";
 import { SettingsView } from "./components/SettingsView";
-import { WaveformPlayer, type PlayerTrack } from "./components/WaveformPlayer";
+import {
+  WaveformPlayer,
+  type ActivePlayback,
+  type PlayerTrack,
+  type WaveformPlayerHandle,
+} from "./components/WaveformPlayer";
 import type {
   AppConfig,
   BeatCardData,
@@ -92,6 +97,9 @@ export const App: React.FC = () => {
   const [activeRender, setActiveRender] = useState<RenderRecord | null>(null);
   const [playerTrack, setPlayerTrack] = useState<PlayerTrack | null>(null);
   const [autoPlay, setAutoPlay] = useState(false);
+  const [playNonce, setPlayNonce] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const playerRef = useRef<WaveformPlayerHandle | null>(null);
 
   const loadVoices = useCallback(async () => {
     const v = await api.getVoices();
@@ -196,9 +204,29 @@ export const App: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
-  const handlePlayTrack = (track: PlayerTrack, shouldAutoPlay = true) => {
+  const handlePlayTrack = (
+    track: PlayerTrack,
+    shouldAutoPlay = true,
+    forceRestart = false,
+  ) => {
+    if (
+      !forceRestart &&
+      shouldAutoPlay &&
+      playerTrack &&
+      playerTrack.audioUrl === track.audioUrl
+    ) {
+      playerRef.current?.togglePlay();
+      return;
+    }
     setAutoPlay(shouldAutoPlay);
     setPlayerTrack(track);
+    setPlayNonce((n) => n + 1);
+  };
+
+  const playback: ActivePlayback = {
+    trackId: playerTrack?.id ?? null,
+    audioUrl: playerTrack?.audioUrl ?? null,
+    playing: isPlaying,
   };
 
   const handleRenderComplete = (record: RenderRecord) => {
@@ -458,6 +486,7 @@ export const App: React.FC = () => {
                   navigate("studio");
                 }}
                 onOpenPage={(p) => navigate(p)}
+                playback={playback}
                 onPlayTrack={handlePlayTrack}
                 onRenderComplete={handleRenderComplete}
               />
@@ -477,6 +506,7 @@ export const App: React.FC = () => {
                 mastering={mastering}
                 onChangeMastering={setMastering}
                 activeRender={activeRender}
+                playback={playback}
                 onRenderComplete={handleRenderComplete}
                 onPlayTrack={handlePlayTrack}
               />
@@ -485,6 +515,7 @@ export const App: React.FC = () => {
             {page === "voices" && (
               <VoiceLibrary
                 voices={voices}
+                playback={playback}
                 onVoicesChanged={loadVoices}
                 onUseVoice={(id) => handleOpenStudioWith(id)}
                 onPlayTrack={handlePlayTrack}
@@ -494,6 +525,7 @@ export const App: React.FC = () => {
             {page === "history" && (
               <RenderHistory
                 renders={renders}
+                playback={playback}
                 onRefresh={loadRenders}
                 onReloadToStudio={handleReloadToStudio}
                 onPlayTrack={handlePlayTrack}
@@ -517,7 +549,13 @@ export const App: React.FC = () => {
       </div>
 
       {/* Persistent Studio Tape Transport Deck */}
-      <WaveformPlayer track={playerTrack} autoPlay={autoPlay} />
+      <WaveformPlayer
+        ref={playerRef}
+        track={playerTrack}
+        autoPlay={autoPlay}
+        playNonce={playNonce}
+        onPlayingChange={setIsPlaying}
+      />
     </div>
   );
 };

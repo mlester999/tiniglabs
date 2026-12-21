@@ -10,6 +10,7 @@ import {
   Cpu,
   ExternalLink,
   Loader2,
+  Pause,
   Play,
   Sliders,
   Square,
@@ -25,17 +26,18 @@ import type {
   ScriptTemplate,
   VoiceProfile,
 } from "../types";
-import type { PlayerTrack } from "./WaveformPlayer";
+import type { ActivePlayback, PlayerTrack } from "./WaveformPlayer";
 
 interface Props {
   voices: VoiceProfile[];
   templates: ScriptTemplate[];
   health: HardwareHealth | null;
   integrations: IntegrationSnippets | null;
+  playback: ActivePlayback;
   onOpenStudio: (voiceId?: string, initialScript?: string) => void;
   onLoadTemplate: (tpl: ScriptTemplate) => void;
   onOpenPage: (page: "studio" | "voices" | "history" | "mcp" | "settings") => void;
-  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean) => void;
+  onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
   onRenderComplete: (record: RenderRecord) => void;
 }
 
@@ -71,6 +73,7 @@ export const HomePage: React.FC<Props> = ({
   templates,
   health,
   integrations,
+  playback,
   onOpenStudio,
   onLoadTemplate,
   onOpenPage,
@@ -141,7 +144,7 @@ export const HomePage: React.FC<Props> = ({
     if (v.sampleText) setText(v.sampleText);
     onPlayTrack(
       {
-        id: `sample_${v.id}_${Date.now()}`,
+        id: `ref_${v.id}`,
         title: v.name,
         subtitle: `${v.subtitle} · 48 kHz Reference`,
         audioUrl: v.audioUrl,
@@ -194,6 +197,7 @@ export const HomePage: React.FC<Props> = ({
               peaks: ev.record.peaks,
               badge: "WAV",
             },
+            true,
             true,
           );
         } else if (ev.status === "failed" || ev.status === "cancelled") {
@@ -409,6 +413,7 @@ export const HomePage: React.FC<Props> = ({
                 >
                   {visibleVoices.map((v) => {
                     const active = v.id === selectedVoice?.id;
+                    const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
                     const meta = plateMetaFor(v.id);
                     return (
                       <div
@@ -427,22 +432,33 @@ export const HomePage: React.FC<Props> = ({
                           }
                         }}
                         className={`relative p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2.5 overflow-hidden ${
-                          active
-                            ? "bg-white border-[#171614] shadow-sm"
-                            : "bg-white/75 border-[#E3DDD2] hover:bg-white hover:border-[#CBC3B4]"
+                          isThisPlaying
+                            ? "bg-white border-[#C84B31] shadow-sm"
+                            : active
+                              ? "bg-white border-[#171614] shadow-sm"
+                              : "bg-white/75 border-[#E3DDD2] hover:bg-white hover:border-[#CBC3B4]"
                         }`}
                       >
-                        {active && (
+                        {(active || isThisPlaying) && (
                           <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
                         )}
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <VoicePlate id={v.id} size="sm" selected={active} />
+                          <VoicePlate id={v.id} size="sm" selected={active} playing={isThisPlaying} />
                           <div className="min-w-0">
                             <div className="text-[13px] font-semibold text-[#171614] truncate">
                               {v.name}
                             </div>
-                            <div className="text-[11px] text-stone-500 truncate">
-                              CH {meta.channel} · {v.subtitle}
+                            <div className="text-[11px] truncate flex items-center gap-1.5">
+                              {isThisPlaying ? (
+                                <span className="font-mono text-[#C84B31] font-semibold inline-flex items-center gap-1">
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
+                                  Playing
+                                </span>
+                              ) : (
+                                <span className="text-stone-500 truncate">
+                                  CH {meta.channel} · {v.subtitle}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -452,15 +468,22 @@ export const HomePage: React.FC<Props> = ({
                             e.stopPropagation();
                             auditionVoice(v);
                           }}
-                          title={`Play ${v.name} reference`}
-                          aria-label={`Play ${v.name} reference`}
+                          title={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} reference`}
+                          aria-label={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} reference`}
+                          aria-pressed={isThisPlaying}
                           className={`w-7 h-7 rounded-md flex items-center justify-center transition cursor-pointer shrink-0 ${
-                            active
-                              ? "bg-[#171614] text-white hover:bg-[#C84B31]"
-                              : "bg-[#F3EFE7] text-stone-700 hover:bg-[#171614] hover:text-white"
+                            isThisPlaying
+                              ? "bg-[#C84B31] text-white hover:bg-[#B23F27] shadow-2xs"
+                              : active
+                                ? "bg-[#171614] text-white hover:bg-[#C84B31]"
+                                : "bg-[#F3EFE7] text-stone-700 hover:bg-[#171614] hover:text-white"
                           }`}
                         >
-                          <Play className="w-3 h-3 fill-current ml-0.5" />
+                          {isThisPlaying ? (
+                            <Pause className="w-3 h-3 fill-current" />
+                          ) : (
+                            <Play className="w-3 h-3 fill-current ml-0.5" />
+                          )}
                         </button>
                       </div>
                     );
@@ -833,10 +856,23 @@ export const HomePage: React.FC<Props> = ({
                   {arturo && (
                     <button
                       onClick={() => auditionVoice(arturo)}
-                      className="text-xs font-semibold text-[#171614] hover:text-[#C84B31] flex items-center gap-1 shrink-0 transition cursor-pointer"
+                      className={`text-xs font-semibold flex items-center gap-1 shrink-0 transition cursor-pointer ${
+                        playback.playing && playback.audioUrl === arturo.audioUrl
+                          ? "text-[#C84B31]"
+                          : "text-[#171614] hover:text-[#C84B31]"
+                      }`}
                     >
-                      <Play className="w-3 h-3 fill-current" />
-                      <span>Hear Arturo</span>
+                      {playback.playing && playback.audioUrl === arturo.audioUrl ? (
+                        <>
+                          <Pause className="w-3 h-3 fill-current" />
+                          <span>Pause Arturo</span>
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-3 h-3 fill-current" />
+                          <span>Hear Arturo</span>
+                        </>
+                      )}
                     </button>
                   )}
                 </div>
