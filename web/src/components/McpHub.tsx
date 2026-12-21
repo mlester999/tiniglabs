@@ -133,7 +133,7 @@ const CopyBox: React.FC<{
         </div>
       )}
       <div className="relative p-4">
-        <pre className="text-xs font-mono text-zinc-100 whitespace-pre-wrap break-words leading-relaxed pr-12">
+        <pre className="text-xs font-mono text-zinc-100 whitespace-pre-wrap break-words leading-relaxed pr-24">
           {text}
         </pre>
         {!label && (
