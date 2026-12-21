@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Check, Mic, Play, Plus, Trash2, Upload, Wand2 } from "lucide-react";
 import { api } from "../api";
 import { VoiceSignatureWave } from "./HardwareMeter";
-import { VoiceOrb } from "./StudioVisualizer";
+import { VoicePlate, plateMetaFor } from "./StudioVisualizer";
 import type {
   MasteringPresetId,
   RenderProgressEvent,
@@ -149,17 +149,22 @@ export const VoiceLibrary: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#FAF9F6]">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-7 bg-[#FAF8F4]">
+      <div className="max-w-6xl mx-auto space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E3DDD2] pb-5">
           <div>
-            <h1 className="text-2xl font-medium tracking-[-0.03em] text-[#111113]">Voice Cast</h1>
-            <p className="text-xs text-zinc-500 mt-1">
-              13 named commercial-safe Apache-2.0 Filipino voices at 48 kHz.
+            <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B31] font-semibold">
+              Filipino Talent Roster · 48 kHz Apache-2.0
+            </div>
+            <h1 className="font-editorial text-3xl sm:text-4xl text-[#171614] mt-1">
+              Voice Cast
+            </h1>
+            <p className="text-xs sm:text-sm text-stone-600 mt-1">
+              13 commercial-safe synthetic Filipino voices, plus on-device Voice Design and Custom Cloning.
             </p>
           </div>
 
-          <div className="flex items-center bg-[#ECEAE4] rounded-full p-0.5 self-start sm:self-auto overflow-x-auto max-w-full">
+          <div className="flex items-center bg-[#EFEAE0] border border-[#E3DDD2] rounded-lg p-1 self-start sm:self-auto overflow-x-auto max-w-full">
             {[
               { id: "browse", label: `Cast (${voices.length})`, icon: Mic },
               { id: "design", label: "Voice Design", icon: Wand2 },
@@ -170,8 +175,10 @@ export const VoiceLibrary: React.FC<Props> = ({
                 <button
                   key={t.id}
                   onClick={() => setTab(t.id as typeof tab)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
-                    tab === t.id ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-600 hover:text-[#111113]"
+                  className={`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
+                    tab === t.id
+                      ? "bg-white text-[#171614] shadow-2xs"
+                      : "text-stone-600 hover:text-[#171614]"
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -201,10 +208,10 @@ export const VoiceLibrary: React.FC<Props> = ({
                 <button
                   key={cat}
                   onClick={() => setFilterCat(cat)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap border transition cursor-pointer ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition cursor-pointer ${
                     filterCat === cat
-                      ? "bg-[#111113] border-[#111113] text-white"
-                      : "bg-white border-[#E5E3DC] text-zinc-600 hover:text-[#111113]"
+                      ? "bg-[#171614] border-[#171614] text-white"
+                      : "bg-white border-[#E3DDD2] text-stone-600 hover:text-[#171614] hover:border-[#C9C0B0]"
                   }`}
                 >
                   {cat}
@@ -213,113 +220,128 @@ export const VoiceLibrary: React.FC<Props> = ({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map((v) => (
-                <div
-                  key={v.id}
-                  className="rounded-2xl surface-card hover:border-zinc-300 p-4 flex flex-col justify-between gap-3.5 transition"
-                >
-                  <div className="space-y-3">
-                    <div className="flex items-start justify-between gap-2">
+              {filtered.map((v) => {
+                const meta = plateMetaFor(v.id);
+                return (
+                  <div
+                    key={v.id}
+                    className={`relative rounded-2xl surface-card hover:border-[#171614] p-4 flex flex-col justify-between gap-3.5 transition overflow-hidden ${
+                      v.pinned ? "ring-1 ring-[#D9C8A6]" : ""
+                    }`}
+                  >
+                    {v.pinned && (
+                      <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
+                    )}
+
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between text-[10px] font-mono text-stone-400">
+                        <span>CH {meta.channel} · {v.id.toUpperCase()}</span>
+                        {v.pinned ? (
+                          <span className="text-[#A87C2D] font-semibold">★ STUDIO PICK</span>
+                        ) : (
+                          <span>{v.ageGroup} · {v.gender}</span>
+                        )}
+                      </div>
+
                       <div className="flex items-center gap-3 min-w-0">
-                        <VoiceOrb id={v.id} size="md" selected={v.pinned} ringBg="#FFFFFF" />
+                        <VoicePlate id={v.id} size="md" selected={v.pinned} />
                         <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-[#111113] truncate">{v.name}</h3>
-                          <div className="text-xs text-zinc-500 truncate">{v.subtitle}</div>
+                          <h3 className="text-sm font-semibold text-[#171614] truncate">{v.name}</h3>
+                          <div className="text-xs text-stone-500 truncate">{v.subtitle}</div>
                         </div>
                       </div>
-                      <span className="text-[10px] font-mono text-zinc-400 shrink-0">{v.id}</span>
+
+                      <VoiceSignatureWave seed={v.id} active={v.pinned} height={22} />
+
+                      <p className="text-xs text-stone-600 leading-relaxed">{v.description}</p>
+
+                      <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">
+                        {v.category}
+                      </div>
                     </div>
 
-                    <VoiceSignatureWave seed={v.id} active={v.pinned} height={22} />
-
-                    <p className="text-xs text-zinc-600 leading-relaxed">{v.description}</p>
-
-                    <div className="text-[11px] font-mono text-zinc-400">
-                      {v.category} · {v.ageGroup} · {v.gender}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 pt-3 border-t border-[#F0EFEA]">
-                    <button
-                      onClick={() =>
-                        onPlayTrack(
-                          {
-                            id: `ref_${v.id}`,
-                            title: v.name,
-                            subtitle: v.subtitle,
-                            audioUrl: v.audioUrl,
-                            filePath: v.audioPath,
-                            badge: "REF",
-                          },
-                          true,
-                        )
-                      }
-                      className="px-3.5 py-1.5 rounded-full bg-[#F5F4F0] hover:bg-[#EAE8E1] text-xs font-medium text-[#111113] flex items-center gap-1.5 transition cursor-pointer"
-                    >
-                      <Play className="w-3 h-3 fill-current" />
-                      Preview
-                    </button>
-                    <button
-                      onClick={() => onUseVoice(v.id)}
-                      className="flex-1 px-3.5 py-1.5 rounded-full bg-[#111113] hover:bg-zinc-800 text-xs font-medium text-white transition cursor-pointer"
-                    >
-                      Use in Studio
-                    </button>
-                    {!v.builtin && (
+                    <div className="flex items-center gap-2 pt-3 border-t border-[#EFEAE0]">
                       <button
-                        onClick={async () => {
-                          await api.deleteVoice(v.id);
-                          onVoicesChanged();
-                        }}
-                        title="Delete custom voice"
-                        className="p-1.5 rounded-full hover:bg-rose-50 text-zinc-400 hover:text-rose-600 transition cursor-pointer"
+                        onClick={() =>
+                          onPlayTrack(
+                            {
+                              id: `ref_${v.id}`,
+                              title: v.name,
+                              subtitle: v.subtitle,
+                              audioUrl: v.audioUrl,
+                              filePath: v.audioPath,
+                              badge: "REF",
+                            },
+                            true,
+                          )
+                        }
+                        className="px-3.5 py-1.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Play className="w-3 h-3 fill-current" />
+                        Preview
                       </button>
-                    )}
+                      <button
+                        onClick={() => onUseVoice(v.id)}
+                        className="flex-1 px-3.5 py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer"
+                      >
+                        Use in Studio
+                      </button>
+                      {!v.builtin && (
+                        <button
+                          onClick={async () => {
+                            await api.deleteVoice(v.id);
+                            onVoicesChanged();
+                          }}
+                          title="Delete custom voice"
+                          className="p-1.5 rounded-lg hover:bg-rose-50 text-stone-400 hover:text-rose-600 transition cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </>
         )}
 
         {tab === "design" && (
-          <div className="max-w-2xl rounded-2xl surface-card p-6 space-y-4">
+          <div className="max-w-2xl rounded-2xl surface-console p-6 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#111113]">Create a Synthetic Filipino Voice</h2>
-              <p className="text-xs text-zinc-500 mt-1">
+              <h2 className="font-editorial text-2xl text-[#171614]">Create a Synthetic Filipino Voice</h2>
+              <p className="text-xs text-stone-600 mt-1">
                 Describe the voice in English, audition it locally, then save it with a full Filipino name (e.g. Carlo Mendoza, Bea Navarro).
               </p>
             </div>
 
             <div>
-              <label className="text-xs font-medium text-zinc-700 block mb-1.5">Voice Description (English)</label>
+              <label className="text-xs font-medium text-stone-700 block mb-1.5">Voice Description (English)</label>
               <textarea
                 rows={3}
                 value={designPrompt}
                 onChange={(e) => setDesignPrompt(e.target.value)}
-                className="w-full rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] p-3 text-xs text-[#111113] outline-none focus:border-[#111113]"
+                className="w-full rounded-xl bg-[#FAF8F4] border border-[#DFD8CA] p-3 text-xs text-[#171614] outline-none focus:border-[#171614]"
               />
             </div>
 
             <div>
-              <label className="text-xs font-medium text-zinc-700 block mb-1.5">Audition Script (Tagalog / Taglish)</label>
+              <label className="text-xs font-medium text-stone-700 block mb-1.5">Audition Script (Tagalog / Taglish)</label>
               <textarea
                 rows={2}
                 value={designSample}
                 onChange={(e) => setDesignSample(e.target.value)}
-                className="w-full rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] p-3 text-xs text-[#111113] outline-none focus:border-[#111113]"
+                className="w-full rounded-xl bg-[#FAF8F4] border border-[#DFD8CA] p-3 text-xs text-[#171614] outline-none focus:border-[#171614]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs text-zinc-500 block mb-1">Mastering Preset</label>
+                <label className="text-xs text-stone-500 block mb-1">Mastering Preset</label>
                 <select
                   value={designMastering}
                   onChange={(e) => setDesignMastering(e.target.value as MasteringPresetId)}
-                  className="w-full rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs text-[#111113] outline-none"
+                  className="w-full rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs text-[#171614] outline-none"
                 >
                   <option value="story_warm">Story Warm (De-Essed)</option>
                   <option value="broadcast_warm">Broadcast Warm (News)</option>
@@ -329,12 +351,12 @@ export const VoiceLibrary: React.FC<Props> = ({
                 </select>
               </div>
               <div>
-                <label className="text-xs text-zinc-500 block mb-1">Seed</label>
+                <label className="text-xs text-stone-500 block mb-1">Seed</label>
                 <input
                   type="number"
                   value={designSeed}
                   onChange={(e) => setDesignSeed(Number(e.target.value) || 1)}
-                  className="w-full rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs font-mono text-[#111113] outline-none"
+                  className="w-full rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs font-mono text-[#171614] outline-none"
                 />
               </div>
             </div>
@@ -342,14 +364,14 @@ export const VoiceLibrary: React.FC<Props> = ({
             <button
               onClick={runDesignAudition}
               disabled={designing}
-              className="px-5 py-2.5 rounded-full bg-[#111113] hover:bg-zinc-800 disabled:opacity-50 text-white text-xs font-medium cursor-pointer"
+              className="px-5 py-2.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer transition"
             >
               {designing ? designProgress?.message || "Designing voice..." : "Generate Audition"}
             </button>
 
             {designedRender && (
-              <div className="pt-4 border-t border-[#ECEAE4] space-y-3">
-                <div className="text-xs text-emerald-700 font-medium">
+              <div className="pt-4 border-t border-[#E3DDD2] space-y-3">
+                <div className="text-xs text-emerald-800 font-medium">
                   Audition ready ({designedRender.durationSec}s). Give this voice a full Filipino name to save it:
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -358,27 +380,27 @@ export const VoiceLibrary: React.FC<Props> = ({
                     value={saveName}
                     onChange={(e) => setSaveName(e.target.value)}
                     placeholder="Full Name (e.g. Carlo Mendoza)"
-                    className="rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs text-[#111113] outline-none"
+                    className="rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs text-[#171614] outline-none"
                   />
                   <input
                     type="text"
                     value={saveSubtitle}
                     onChange={(e) => setSaveSubtitle(e.target.value)}
                     placeholder="Role / Style"
-                    className="rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs text-[#111113] outline-none"
+                    className="rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs text-[#171614] outline-none"
                   />
                   <input
                     type="text"
                     value={saveCat}
                     onChange={(e) => setSaveCat(e.target.value)}
                     placeholder="Category"
-                    className="rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs text-[#111113] outline-none"
+                    className="rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs text-[#171614] outline-none"
                   />
                 </div>
                 <button
                   onClick={handleSaveDesigned}
                   disabled={!saveName.trim()}
-                  className="px-4 py-2 rounded-full bg-[#111113] hover:bg-zinc-800 disabled:opacity-40 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-[#171614] hover:bg-[#C84B31] disabled:opacity-40 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer transition"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Save to Voice Cast
@@ -389,53 +411,53 @@ export const VoiceLibrary: React.FC<Props> = ({
         )}
 
         {tab === "upload" && (
-          <form onSubmit={handleUpload} className="max-w-2xl rounded-2xl surface-card p-6 space-y-4">
+          <form onSubmit={handleUpload} className="max-w-2xl rounded-2xl surface-console p-6 space-y-4">
             <div>
-              <h2 className="text-base font-semibold text-[#111113]">Clone Your Own Voice (5–30s WAV / MP3)</h2>
-              <p className="text-xs text-zinc-500 mt-1">
+              <h2 className="font-editorial text-2xl text-[#171614]">Clone Your Own Voice (5–30s WAV / MP3)</h2>
+              <p className="text-xs text-stone-600 mt-1">
                 No transcript required. Converted automatically to clean 48 kHz mono WAV.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-xs font-medium text-zinc-700 block mb-1">Full Name *</label>
+                <label className="text-xs font-medium text-stone-700 block mb-1">Full Name *</label>
                 <input
                   type="text"
                   required
                   value={uploadName}
                   onChange={(e) => setUploadName(e.target.value)}
                   placeholder="e.g. Carlo Mendoza"
-                  className="w-full rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs text-[#111113] outline-none"
+                  className="w-full rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs text-[#171614] outline-none"
                 />
               </div>
               <div>
-                <label className="text-xs font-medium text-zinc-700 block mb-1">Role / Subtitle</label>
+                <label className="text-xs font-medium text-stone-700 block mb-1">Role / Subtitle</label>
                 <input
                   type="text"
                   value={uploadSubtitle}
                   onChange={(e) => setUploadSubtitle(e.target.value)}
-                  className="w-full rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs text-[#111113] outline-none"
+                  className="w-full rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs text-[#171614] outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-medium text-zinc-700 block mb-1">Audio Recording</label>
+              <label className="text-xs font-medium text-stone-700 block mb-1">Audio Recording</label>
               <input
                 type="file"
                 accept="audio/*"
                 onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-zinc-600 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border file:border-[#E2E0D9] file:bg-[#F5F4F0] file:text-[#111113] hover:file:bg-[#EAE8E1] cursor-pointer"
+                className="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-[#DFD8CA] file:bg-[#F3EFE7] file:text-[#171614] hover:file:bg-[#EAE4D8] cursor-pointer"
               />
             </div>
 
-            <label className="flex items-start gap-2.5 text-xs text-zinc-600 bg-[#F5F4F0] border border-[#E5E3DC] rounded-xl p-3.5 cursor-pointer">
+            <label className="flex items-start gap-2.5 text-xs text-stone-600 bg-[#F3EFE7] border border-[#E3DDD2] rounded-xl p-3.5 cursor-pointer">
               <input
                 type="checkbox"
                 checked={uploadConsent}
                 onChange={(e) => setUploadConsent(e.target.checked)}
-                className="mt-0.5 accent-[#111113]"
+                className="mt-0.5 accent-[#C84B31]"
               />
               <span>
                 I confirm this is my own voice or I have explicit written permission from the speaker.
@@ -445,7 +467,7 @@ export const VoiceLibrary: React.FC<Props> = ({
             <button
               type="submit"
               disabled={!uploadFile || !uploadName.trim() || !uploadConsent || uploading}
-              className="px-5 py-2.5 rounded-full bg-[#111113] hover:bg-zinc-800 disabled:opacity-40 text-white text-xs font-medium cursor-pointer"
+              className="px-5 py-2.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] disabled:opacity-40 text-white text-xs font-medium cursor-pointer transition"
             >
               {uploading ? "Saving..." : "Save Custom Voice"}
             </button>

@@ -2,29 +2,31 @@
 
 @layer base {
   :root {
-    --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-    --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-sans: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
     --font-serif: "Instrument Serif", Georgia, serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-    --stone: #f5f4f0;
-    --stone-deep: #eceae4;
-    --ink: #111113;
-    --hairline: #e5e3dc;
+
+    /* Tinig "Manila Studio Monograph" Palette */
+    --abaca: #faf8f4;
+    --linen: #f3efe7;
+    --linen-deep: #eae4d8;
+    --paper: #ffffff;
+    --espresso: #171614;
+    --espresso-soft: #22201d;
+    --terracotta: #c84b31;
+    --terracotta-hover: #b23f27;
+    --brass: #a87c2d;
+    --hairline: #e3ddd2;
+    --hairline-strong: #d5cdc0;
   }
 
   html,
   body {
     font-family: var(--font-sans);
-    background: #ffffff;
-    color: #111113;
+    background: var(--abaca);
+    color: var(--espresso);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
   }
 
   code,
@@ -38,48 +40,63 @@
   font-family: var(--font-serif);
 }
 
-/* Gallery Light Surfaces (ElevenLabs-caliber pure white + warm Manila stone + crisp 1px hairlines) */
-.surface-stone {
-  background: #f5f4f0;
-  border: 1px solid #e6e4dd;
+/* Tactile Architectural Surfaces (Unique Tinig Studio Identity) */
+.surface-abaca {
+  background: #faf8f4;
+}
+
+.surface-linen {
+  background: #f3efe7;
+  border: 1px solid #e3ddd2;
 }
 
 .surface-card {
   background: #ffffff;
-  border: 1px solid #e5e3dc;
-  box-shadow: 0 1px 2px rgba(17, 17, 19, 0.03);
+  border: 1px solid #e3ddd2;
+  box-shadow: 0 1px 2px rgba(23, 22, 20, 0.03);
 }
 
-.surface-elevated {
+.surface-console {
   background: #ffffff;
-  border: 1px solid #e2e0d9;
+  border: 1px solid #d9d2c5;
   box-shadow:
-    0 1px 2px rgba(17, 17, 19, 0.04),
-    0 12px 32px -12px rgba(17, 17, 19, 0.08);
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 2px 4px rgba(23, 22, 20, 0.04),
+    0 18px 40px -18px rgba(23, 22, 20, 0.14);
 }
 
-/* Warm top ribbon gradient wash (Manila sunrise paper tint) */
-.promo-wash {
-  background: linear-gradient(90deg, #faf7f2 0%, #f9efe6 50%, #f7f4ee 100%);
+/* Precision Smoked-Espresso Hardware Bezel */
+.console-bezel {
+  background: linear-gradient(180deg, #1f1d1a 0%, #161513 100%);
+  color: #f6f3ec;
 }
 
-/* Subtle luxury bento artwork surface (grainy warm studio gradient) */
-.bento-art-warm {
+/* Architectural Studio Drafting Dot Grid (ultra-subtle physical console paper texture) */
+.studio-draft-grid {
+  background-color: #faf8f4;
+  background-image: radial-gradient(rgba(23, 22, 20, 0.085) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Deep Espresso Studio Stage Card (warm physical console aesthetic, zero neon) */
+.stage-dark {
   background:
-    radial-gradient(circle at 20% 20%, rgba(251, 146, 60, 0.42), transparent 55%),
-    radial-gradient(circle at 82% 28%, rgba(99, 102, 241, 0.34), transparent 55%),
-    radial-gradient(circle at 52% 88%, rgba(244, 63, 94, 0.28), transparent 55%),
-    #18181b;
+    radial-gradient(circle at 88% 12%, rgba(200, 75, 49, 0.18), transparent 46%),
+    radial-gradient(circle at 12% 92%, rgba(168, 124, 45, 0.14), transparent 48%),
+    #181715;
+  border: 1px solid #2a2723;
 }
 
-.bento-art-ocean {
-  background:
-    radial-gradient(circle at 18% 25%, rgba(20, 184, 166, 0.36), transparent 58%),
-    radial-gradient(circle at 80% 70%, rgba(245, 158, 11, 0.34), transparent 55%),
-    #14151a;
+/* Terracotta Studio REC pulse */
+@keyframes tallyPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.42; }
+}
+.tally-live {
+  animation: tallyPulse 2.2s ease-in-out infinite;
 }
 
-/* Refined scrollbars */
+/* Subtle warm scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -88,34 +105,35 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(17, 17, 19, 0.16);
+  background: rgba(23, 22, 20, 0.18);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(17, 17, 19, 0.3);
+  background: rgba(23, 22, 20, 0.34);
 }
 
-/* Precision studio fader slider (gallery light) */
+/* Precision Studio Mixing Fader Slider (square notched hardware cap!) */
 input[type="range"].studio-slider {
   -webkit-appearance: none;
   appearance: none;
   height: 3px;
-  border-radius: 999px;
-  background: #e2e0d9;
+  border-radius: 2px;
+  background: #ded7ca;
   outline: none;
 }
 input[type="range"].studio-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #111113;
-  border: 2px solid #ffffff;
-  box-shadow: 0 1px 4px rgba(17, 17, 19, 0.3);
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+  background: #171614;
+  border: 1.5px solid #faf8f4;
+  box-shadow: 0 1px 3px rgba(23, 22, 20, 0.35);
   cursor: pointer;
-  transition: transform 0.1s ease;
+  transition: background-color 0.12s ease, transform 0.1s ease;
 }
 input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+  background: #c84b31;
+  transform: scale(1.06);
 }

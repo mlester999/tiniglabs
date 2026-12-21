@@ -51,11 +51,17 @@ const DEFAULT_MASTERING: MasteringSettings = {
   lufs: -16,
 };
 
-const TinigMark: React.FC = () => (
-  <span className="inline-flex items-end gap-[2.5px] h-4" aria-hidden="true">
-    <span className="w-[3px] h-2.5 rounded-full bg-[#111113]" />
-    <span className="w-[3px] h-4 rounded-full bg-[#111113]" />
-    <span className="w-[3px] h-3 rounded-full bg-[#F97316]" />
+/**
+ * Original Tinig Studio Acoustic Crest (rounded-square espresso seal with terracotta resonance bars)
+ */
+const TinigCrest: React.FC = () => (
+  <span
+    className="w-7 h-7 rounded-lg bg-[#171614] inline-flex items-center justify-center gap-[2.5px] shrink-0 shadow-2xs"
+    aria-hidden="true"
+  >
+    <span className="w-[2.5px] h-2 rounded-full bg-[#FAF8F4]/70" />
+    <span className="w-[2.5px] h-3.5 rounded-full bg-[#C84B31]" />
+    <span className="w-[2.5px] h-2.5 rounded-full bg-[#FAF8F4]" />
   </span>
 );
 
@@ -243,20 +249,26 @@ export const App: React.FC = () => {
   const SidebarContent = (
     <div className="flex flex-col justify-between h-full p-4">
       <div className="space-y-6">
-        <div className="flex items-center justify-between px-1.5 pt-0.5">
+        <div className="flex items-center justify-between px-1 pt-0.5">
           <button
             onClick={() => navigate("home")}
-            className="flex items-center gap-2.5 text-left cursor-pointer"
+            className="flex items-center gap-2.5 text-left cursor-pointer group"
           >
-            <TinigMark />
-            <span className="text-[17px] font-bold tracking-[-0.03em] text-[#111113]">
-              Tinig
-            </span>
+            <TinigCrest />
+            <div className="leading-none">
+              <div className="font-editorial text-[24px] leading-none tracking-[-0.02em] text-[#171614] flex items-center gap-1">
+                <span>Tinig</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] mt-1" />
+              </div>
+              <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-stone-500 mt-0.5">
+                Voice Studio
+              </div>
+            </div>
           </button>
 
           <button
             onClick={() => setMobileMenuOpen(false)}
-            className="lg:hidden p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] cursor-pointer"
+            className="lg:hidden p-1.5 rounded-lg text-stone-500 hover:text-[#171614] hover:bg-black/[0.05] cursor-pointer"
             aria-label="Close navigation"
           >
             <X className="w-4 h-4" />
@@ -264,7 +276,7 @@ export const App: React.FC = () => {
 
           <button
             onClick={toggleDesktopSidebar}
-            className="hidden lg:flex p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] transition cursor-pointer"
+            className="hidden lg:flex p-1.5 rounded-lg text-stone-500 hover:text-[#171614] hover:bg-black/[0.05] transition cursor-pointer"
             title="Hide left sidebar (Ctrl+B)"
             aria-label="Hide left sidebar"
           >
@@ -273,6 +285,9 @@ export const App: React.FC = () => {
         </div>
 
         <div className="space-y-1">
+          <div className="px-2 pb-1 text-[10px] font-mono uppercase tracking-[0.14em] text-stone-400">
+            Workspace
+          </div>
           {navItems.map((item) => {
             const Icon = item.icon;
             const active = page === item.id;
@@ -280,18 +295,29 @@ export const App: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => navigate(item.id)}
-                className={`w-full px-3 py-2 rounded-xl text-[13px] font-medium flex items-center justify-between transition cursor-pointer ${
+                className={`relative w-full px-3 py-2 rounded-lg text-[13px] font-medium flex items-center justify-between transition cursor-pointer overflow-hidden ${
                   active
-                    ? "bg-white text-[#111113] shadow-xs ring-1 ring-black/[0.06]"
-                    : "text-zinc-600 hover:text-[#111113] hover:bg-black/[0.035]"
+                    ? "bg-white text-[#171614] shadow-2xs ring-1 ring-[#DFD8CA]"
+                    : "text-stone-600 hover:text-[#171614] hover:bg-black/[0.04]"
                 }`}
               >
+                {active && (
+                  <span className="absolute left-0 inset-y-1.5 w-[2.5px] rounded-r bg-[#C84B31]" />
+                )}
                 <span className="flex items-center gap-2.5">
-                  <Icon className={`w-4 h-4 ${active ? "text-[#111113]" : "text-zinc-400"}`} />
+                  <Icon
+                    className={`w-4 h-4 ${active ? "text-[#C84B31]" : "text-stone-400"}`}
+                  />
                   {item.label}
                 </span>
                 {item.badge && (
-                  <span className="text-[10px] font-mono text-zinc-400">
+                  <span
+                    className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
+                      active
+                        ? "bg-[#F3EFE7] text-[#171614]"
+                        : "text-stone-400"
+                    }`}
+                  >
                     {item.badge}
                   </span>
                 )}
@@ -308,7 +334,7 @@ export const App: React.FC = () => {
           onClick={() => navigate("settings")}
         />
       ) : (
-        <div className="p-3 rounded-2xl surface-card text-[11px] text-zinc-500">
+        <div className="p-3 rounded-xl surface-card text-[11px] font-mono text-stone-500">
           Checking hardware...
         </div>
       )}
@@ -316,13 +342,13 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="h-[100dvh] w-screen flex flex-col bg-white text-[#111113] overflow-hidden">
+    <div className="h-[100dvh] w-screen flex flex-col bg-[#FAF8F4] text-[#171614] overflow-hidden">
       {/* Mobile / Tablet Top Header (< lg) */}
-      <header className="lg:hidden h-13 shrink-0 border-b border-[#E5E3DC] bg-white px-4 flex items-center justify-between gap-3">
+      <header className="lg:hidden h-13 shrink-0 border-b border-[#E3DDD2] bg-[#FAF8F4] px-4 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 -ml-1 rounded-full hover:bg-[#F5F4F0] text-zinc-700 cursor-pointer"
+            className="p-1.5 -ml-1 rounded-lg hover:bg-[#EFEAE0] text-stone-700 cursor-pointer"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
@@ -331,19 +357,19 @@ export const App: React.FC = () => {
             onClick={() => navigate("home")}
             className="flex items-center gap-2 cursor-pointer"
           >
-            <TinigMark />
-            <span className="text-[15px] font-bold tracking-tight text-[#111113]">Tinig</span>
+            <TinigCrest />
+            <span className="font-editorial text-[21px] leading-none text-[#171614]">Tinig</span>
           </button>
-          <span className="text-zinc-300">/</span>
-          <span className="text-xs font-medium text-zinc-500 truncate">{activeNav.label}</span>
+          <span className="text-[#D4CCB9]">/</span>
+          <span className="text-xs font-medium text-stone-500 truncate">{activeNav.label}</span>
         </div>
 
         {health?.performance && (
           <button
             onClick={() => navigate("settings")}
-            className="text-[11px] font-mono text-zinc-700 bg-[#F5F4F0] border border-[#E5E3DC] rounded-full px-2.5 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="text-[11px] font-mono text-[#171614] bg-[#F3EFE7] border border-[#DDD5C7] rounded-md px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
             <span>{health.performance.score}/100</span>
           </button>
         )}
@@ -353,10 +379,10 @@ export const App: React.FC = () => {
       {mobileMenuOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/30 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#171614]/35 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <nav className="relative w-[264px] max-w-[82vw] bg-[#F5F4F0] border-r border-[#E5E3DC] h-full z-10 shadow-xl">
+          <nav className="relative w-[264px] max-w-[82vw] bg-[#F3EFE7] border-r border-[#E3DDD2] h-full z-10 shadow-xl">
             {SidebarContent}
           </nav>
         </div>
@@ -364,21 +390,21 @@ export const App: React.FC = () => {
 
       {/* Main Layout */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* Desktop Collapsible Warm-Stone Left Rail */}
+        {/* Desktop Collapsible Abaca Linen Left Rail */}
         {desktopSidebarOpen && (
-          <nav className="hidden lg:block w-[232px] shrink-0 border-r border-[#E5E3DC] bg-[#F5F4F0]">
+          <nav className="hidden lg:block w-[236px] shrink-0 border-r border-[#E3DDD2] bg-[#F3EFE7]">
             {SidebarContent}
           </nav>
         )}
 
-        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-white">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[#FAF8F4]">
           {/* Desktop Slim Top Navbar (when Left Sidebar is hidden) */}
           {!desktopSidebarOpen && (
-            <div className="hidden lg:flex h-12 shrink-0 border-b border-[#E5E3DC] bg-white px-5 items-center justify-between gap-4">
+            <div className="hidden lg:flex h-12 shrink-0 border-b border-[#E3DDD2] bg-[#F3EFE7] px-5 items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   onClick={toggleDesktopSidebar}
-                  className="px-2.5 py-1.5 rounded-full border border-[#E5E3DC] hover:bg-[#F5F4F0] text-xs font-medium text-zinc-700 flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#FAF8F4] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
                   title="Show left sidebar (Ctrl+B)"
                   aria-label="Show left sidebar"
                 >
@@ -386,18 +412,18 @@ export const App: React.FC = () => {
                   <span>Sidebar</span>
                 </button>
                 <div className="flex items-center gap-2 pr-2">
-                  <TinigMark />
-                  <span className="text-sm font-bold tracking-tight text-[#111113]">Tinig</span>
+                  <TinigCrest />
+                  <span className="font-editorial text-xl leading-none text-[#171614]">Tinig</span>
                 </div>
                 <div className="flex items-center gap-1">
                   {navItems.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => navigate(item.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
                         page === item.id
-                          ? "bg-[#F5F4F0] text-[#111113]"
-                          : "text-zinc-500 hover:text-[#111113]"
+                          ? "bg-white text-[#171614] shadow-2xs ring-1 ring-[#DFD8CA]"
+                          : "text-stone-600 hover:text-[#171614]"
                       }`}
                     >
                       {item.label}
@@ -408,7 +434,7 @@ export const App: React.FC = () => {
 
               <button
                 onClick={() => navigate("studio")}
-                className="px-3.5 py-1.5 rounded-full bg-[#111113] hover:bg-zinc-800 text-xs font-medium text-white transition cursor-pointer shrink-0"
+                className="px-3.5 py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer shrink-0"
               >
                 Open Studio
               </button>
@@ -490,7 +516,7 @@ export const App: React.FC = () => {
         </div>
       </div>
 
-      {/* Persistent Responsive Gallery Waveform Player */}
+      {/* Persistent Studio Tape Transport Deck */}
       <WaveformPlayer track={playerTrack} autoPlay={autoPlay} />
     </div>
   );

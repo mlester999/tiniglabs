@@ -55,21 +55,26 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
   };
 
   return (
-    <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#FAF9F6]">
+    <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-7 bg-[#FAF8F4]">
       <div className="max-w-4xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-[#E3DDD2] pb-5">
           <div>
-            <h1 className="text-2xl font-medium tracking-[-0.03em] text-[#111113]">Hardware &amp; Engine Settings</h1>
-            <p className="text-xs text-zinc-500 mt-1">
+            <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B31] font-semibold">
+              System Diagnostics &amp; Runtime
+            </div>
+            <h1 className="font-editorial text-3xl sm:text-4xl text-[#171614] mt-1">
+              Hardware &amp; Engine Settings
+            </h1>
+            <p className="text-xs sm:text-sm text-stone-600 mt-1">
               Check GPU/CPU compatibility, switch accelerators, and configure local runtime paths.
             </p>
           </div>
           <button
             onClick={handleAutodetect}
             disabled={detecting}
-            className="self-start sm:self-auto px-4 py-2 rounded-full bg-white hover:bg-[#F5F4F0] border border-[#E2E0D9] text-xs font-medium text-[#111113] flex items-center gap-2 transition cursor-pointer"
+            className="self-start sm:self-auto px-4 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center gap-2 transition cursor-pointer"
           >
-            <FolderSearch className="w-3.5 h-3.5 text-zinc-500" />
+            <FolderSearch className="w-3.5 h-3.5 text-[#C84B31]" />
             {detecting ? "Scanning..." : "Auto-Detect Models"}
           </button>
         </div>
@@ -109,13 +114,13 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
           </div>
         )}
 
-        <div className="rounded-2xl surface-card p-5 space-y-3">
+        <div className="rounded-2xl surface-card p-5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-zinc-500" />
-              <h2 className="text-sm font-semibold text-[#111113]">Compute Accelerator (GPU vs. CPU)</h2>
+              <Cpu className="w-4 h-4 text-[#C84B31]" />
+              <h2 className="text-sm font-semibold text-[#171614]">Compute Accelerator (GPU vs. CPU)</h2>
             </div>
-            <span className="text-[11px] font-mono text-zinc-400">Click Save below after switching</span>
+            <span className="text-[11px] font-mono text-stone-400">Click Save below after switching</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -125,21 +130,24 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
                 <button
                   key={dev.index}
                   onClick={() => setForm({ ...form, vkDevice: dev.index })}
-                  className={`text-left p-3.5 rounded-xl border transition cursor-pointer ${
+                  className={`relative text-left p-3.5 rounded-xl border transition cursor-pointer overflow-hidden ${
                     selected
-                      ? "bg-[#FAF9F6] border-[#111113] shadow-2xs"
-                      : "bg-white border-[#E5E3DC] hover:border-zinc-300"
+                      ? "bg-[#FAF8F4] border-[#171614] shadow-2xs"
+                      : "bg-white border-[#E3DDD2] hover:border-[#C7BEB0]"
                   }`}
                 >
+                  {selected && (
+                    <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
+                  )}
                   <div className="flex items-center justify-between gap-1 text-[11px] font-mono">
-                    <span className="text-[#111113] font-semibold">Vulkan {dev.index}</span>
-                    <span className={dev.isDiscrete ? "text-emerald-700 font-medium" : "text-zinc-500"}>
+                    <span className="text-[#171614] font-semibold">Vulkan {dev.index}</span>
+                    <span className={dev.isDiscrete ? "text-emerald-700 font-semibold" : "text-stone-500"}>
                       {dev.isDiscrete ? "Discrete GPU" : "iGPU"}
                     </span>
                   </div>
-                  <div className="text-xs font-medium text-[#111113] mt-1.5">{dev.name}</div>
+                  <div className="text-xs font-semibold text-[#171614] mt-1.5">{dev.name}</div>
                   {dev.vramTotalMb && (
-                    <div className="text-[11px] font-mono text-zinc-500 mt-1">
+                    <div className="text-[11px] font-mono text-stone-500 mt-1">
                       VRAM {dev.vramFreeMb ?? "?"} / {dev.vramTotalMb} MiB
                     </div>
                   )}
@@ -149,20 +157,23 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
 
             <button
               onClick={() => setForm({ ...form, vkDevice: "cpu" })}
-              className={`text-left p-3.5 rounded-xl border transition cursor-pointer ${
+              className={`relative text-left p-3.5 rounded-xl border transition cursor-pointer overflow-hidden ${
                 String(form.vkDevice ?? health?.activeVkDevice) === "cpu"
-                  ? "bg-[#FAF9F6] border-[#111113] shadow-2xs"
-                  : "bg-white border-[#E5E3DC] hover:border-zinc-300"
+                  ? "bg-[#FAF8F4] border-[#171614] shadow-2xs"
+                  : "bg-white border-[#E3DDD2] hover:border-[#C7BEB0]"
               }`}
             >
+              {String(form.vkDevice ?? health?.activeVkDevice) === "cpu" && (
+                <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
+              )}
               <div className="flex items-center justify-between gap-1 text-[11px] font-mono">
-                <span className="text-[#111113] font-semibold">CPU Mode</span>
-                <span className="text-zinc-500">Fallback</span>
+                <span className="text-[#171614] font-semibold">CPU Mode</span>
+                <span className="text-stone-500">Fallback</span>
               </div>
-              <div className="text-xs font-medium text-[#111113] mt-1.5 truncate">
+              <div className="text-xs font-semibold text-[#171614] mt-1.5 leading-snug">
                 {health?.performance?.cpuModel || "System CPU"}
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 mt-1">
+              <div className="text-[11px] font-mono text-stone-500 mt-1">
                 {health?.performance?.cpuCores || "?"} threads · {health?.performance?.ramTotalGb || "?"} GB RAM
               </div>
             </button>
@@ -171,8 +182,8 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
 
         <div className="rounded-2xl surface-card p-5 space-y-4">
           <div className="flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-zinc-500" />
-            <h2 className="text-sm font-semibold text-[#111113]">Runtime Paths</h2>
+            <HardDrive className="w-4 h-4 text-[#C84B31]" />
+            <h2 className="text-sm font-semibold text-[#171614]">Runtime Paths</h2>
           </div>
 
           <PathInput
@@ -199,17 +210,17 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2.5 rounded-full bg-[#111113] hover:bg-zinc-800 text-white text-xs font-medium flex items-center gap-2 cursor-pointer"
+            className="px-5 py-2.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-white text-xs font-medium flex items-center gap-2 cursor-pointer transition"
           >
             {saving ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             Save Configuration
           </button>
         </div>
 
-        <div className="rounded-2xl surface-stone p-4 flex items-start gap-3">
-          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-          <p className="text-xs text-zinc-600 leading-relaxed">
-            <strong className="text-[#111113]">Commercial-Safe Apache-2.0 Stack:</strong> Tinig bundles only synthetic pure-VoxCPM2 voices running on official ggml-org/VoxCPM2-GGUF (Apache-2.0) and llama.cpp (MIT). Safe for monetized Facebook Reels, YouTube, TikTok, and client work.
+        <div className="rounded-2xl surface-linen p-4 flex items-start gap-3">
+          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+          <p className="text-xs text-stone-700 leading-relaxed">
+            <strong className="text-[#171614]">Commercial-Safe Apache-2.0 Stack:</strong> Tinig bundles only synthetic pure-VoxCPM2 voices running on official ggml-org/VoxCPM2-GGUF (Apache-2.0) and llama.cpp (MIT). Safe for monetized Facebook Reels, YouTube, TikTok, and client work.
           </p>
         </div>
       </div>
@@ -222,16 +233,16 @@ const StatusCard: React.FC<{ title: string; ok: boolean; detail: string }> = ({
   ok,
   detail,
 }) => (
-  <div className="rounded-2xl surface-card p-3.5">
+  <div className="rounded-xl surface-card p-3.5">
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-medium text-[#111113]">{title}</span>
+      <span className="text-xs font-semibold text-[#171614]">{title}</span>
       {ok ? (
-        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
       ) : (
-        <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+        <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
       )}
     </div>
-    <div className="text-[11px] font-mono text-zinc-500 mt-1.5 truncate">{detail}</div>
+    <div className="text-[11px] font-mono text-stone-500 mt-1.5 truncate">{detail}</div>
   </div>
 );
 
@@ -241,12 +252,12 @@ const PathInput: React.FC<{
   onChange: (v: string) => void;
 }> = ({ label, value, onChange }) => (
   <div>
-    <label className="text-xs text-zinc-600 block mb-1">{label}</label>
+    <label className="text-xs font-medium text-stone-600 block mb-1">{label}</label>
     <input
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl bg-[#FAF9F6] border border-[#E2E0D9] px-3 py-2 text-xs font-mono text-[#111113] outline-none focus:border-[#111113]"
+      className="w-full rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs font-mono text-[#171614] outline-none focus:border-[#171614]"
     />
   </div>
 );

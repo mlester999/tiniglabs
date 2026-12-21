@@ -66,16 +66,16 @@ const CopyBox: React.FC<{
   };
 
   return (
-    <div className="rounded-2xl bg-[#F5F4F0] border border-[#E5E3DC] overflow-hidden">
+    <div className="rounded-xl bg-[#FAF8F4] border border-[#E3DDD2] overflow-hidden">
       {label && (
-        <div className="px-4 py-2 border-b border-[#E5E3DC] bg-[#FAF9F6] flex items-center justify-between gap-2">
+        <div className="px-4 py-2 border-b border-[#E3DDD2] bg-[#F3EFE7] flex items-center justify-between gap-2">
           <div className="min-w-0 truncate">
-            <span className="text-xs font-medium text-[#111113]">{label}</span>
-            {sublabel && <span className="text-[11px] text-zinc-500 ml-2">{sublabel}</span>}
+            <span className="text-xs font-semibold text-[#171614]">{label}</span>
+            {sublabel && <span className="text-[11px] font-mono text-stone-500 ml-2">{sublabel}</span>}
           </div>
           <button
             onClick={handleCopy}
-            className="px-2.5 py-1 rounded-full bg-white hover:bg-zinc-50 border border-[#E2E0D9] text-[11px] font-medium text-[#111113] flex items-center gap-1.5 transition cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[11px] font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer shrink-0"
           >
             {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
             {copied ? "Copied" : "Copy"}
@@ -83,14 +83,14 @@ const CopyBox: React.FC<{
         </div>
       )}
       <div className="relative p-4">
-        <pre className="text-xs font-mono text-[#111113] whitespace-pre-wrap break-words leading-relaxed pr-20">
+        <pre className="text-xs font-mono text-[#171614] whitespace-pre-wrap break-words leading-relaxed pr-20">
           {text}
         </pre>
         {!label && (
           <button
             onClick={handleCopy}
             title="Copy prompt"
-            className="absolute top-3 right-3 px-2.5 py-1.5 rounded-full bg-white hover:bg-zinc-50 border border-[#E2E0D9] shadow-2xs text-[11px] font-medium text-[#111113] flex items-center gap-1.5 transition cursor-pointer"
+            className="absolute top-3 right-3 px-2.5 py-1.5 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] shadow-2xs text-[11px] font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
           >
             {copied ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
             <span>{copied ? "Copied" : "Copy"}</span>
@@ -110,7 +110,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
 
   if (!integrations) {
     return (
-      <div className="flex-1 flex items-center justify-center text-xs text-zinc-500">
+      <div className="flex-1 flex items-center justify-center text-xs font-mono text-stone-500">
         Loading agent setup guide...
       </div>
     );
@@ -124,22 +124,25 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
 
   return (
     <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden bg-white">
-      {/* ElevenLabs-style Crisp Light Left Column */}
+      {/* Warm Abaca Linen Collapsible Agent Column */}
       {agentListOpen && (
-        <aside className="md:w-[272px] shrink-0 border-b md:border-b-0 md:border-r border-[#E5E3DC] bg-[#FAF9F6] p-4 sm:p-5 flex flex-col gap-3.5 md:overflow-y-auto">
+        <aside className="md:w-[276px] shrink-0 border-b md:border-b-0 md:border-r border-[#E3DDD2] bg-[#F7F4ED] p-4 sm:p-5 flex flex-col gap-3.5 md:overflow-y-auto">
           <div className="flex items-center justify-between md:block gap-2">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <h1 className="text-base font-semibold tracking-tight text-[#111113]">
-                  Connect an app or agent
+                <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#C84B31] font-semibold hidden md:block">
+                  Stdio MCP &amp; Skills
+                </div>
+                <h1 className="font-editorial text-2xl leading-tight text-[#171614] mt-0.5">
+                  Connect an agent
                 </h1>
-                <p className="text-[11px] text-zinc-500 mt-0.5 hidden md:block">
-                  Paste 1 prompt into Claude Code, Codex, or Antigravity.
+                <p className="text-[11px] text-stone-500 mt-0.5 hidden md:block">
+                  Copy one prompt into Claude Code, Codex, or Antigravity.
                 </p>
               </div>
               <button
                 onClick={() => setAgentListOpen(false)}
-                className="hidden md:flex p-1.5 rounded-full text-zinc-500 hover:text-zinc-900 hover:bg-black/[0.05] transition cursor-pointer shrink-0"
+                className="hidden md:flex p-1.5 rounded-lg text-stone-500 hover:text-[#171614] hover:bg-black/[0.05] transition cursor-pointer shrink-0"
                 title="Hide agent list"
                 aria-label="Hide agent list"
               >
@@ -147,14 +150,14 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
               </button>
             </div>
 
-            <div className="grid grid-cols-2 bg-[#ECEAE4] rounded-full p-0.5 gap-0.5 md:mt-3.5 shrink-0">
+            <div className="grid grid-cols-2 bg-[#EAE4D8] rounded-lg p-0.5 gap-0.5 md:mt-3.5 shrink-0">
               <button
                 onClick={() => {
                   setSidebarMode("mcp");
                   if (selectedAgent === "cli") setSelectedAgent("codex");
                 }}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
-                  sidebarMode === "mcp" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500 hover:text-[#111113]"
+                className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                  sidebarMode === "mcp" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600 hover:text-[#171614]"
                 }`}
               >
                 MCP
@@ -164,8 +167,8 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                   setSidebarMode("cli");
                   setSelectedAgent("cli");
                 }}
-                className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
-                  sidebarMode === "cli" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500 hover:text-[#111113]"
+                className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                  sidebarMode === "cli" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600 hover:text-[#171614]"
                 }`}
               >
                 CLI &amp; Skill
@@ -183,24 +186,27 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                     setSelectedAgent(ag.id);
                     setSidebarMode(ag.group);
                   }}
-                  className={`shrink-0 md:w-full text-left px-3 py-2.5 rounded-xl border flex items-center gap-3 transition cursor-pointer ${
+                  className={`relative shrink-0 md:w-full text-left px-3 py-2.5 rounded-xl border flex items-center gap-3 transition cursor-pointer overflow-hidden ${
                     active
-                      ? "bg-white border-[#E2E0D9] shadow-xs text-[#111113]"
-                      : "border-transparent hover:bg-black/[0.03] text-zinc-600 hover:text-[#111113]"
+                      ? "bg-white border-[#DCD5C8] shadow-2xs text-[#171614]"
+                      : "border-transparent hover:bg-black/[0.035] text-stone-600 hover:text-[#171614]"
                   }`}
                 >
+                  {active && (
+                    <span className="hidden md:block absolute left-0 inset-y-2 w-[2.5px] rounded-r bg-[#C84B31]" />
+                  )}
                   <div
                     className={`w-8 h-8 rounded-lg flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 ${
                       active
-                        ? "bg-[#111113] text-white"
-                        : "bg-[#ECEAE4] text-zinc-700"
+                        ? "bg-[#171614] text-[#FAF8F4]"
+                        : "bg-[#EAE4D8] text-stone-700"
                     }`}
                   >
                     {ag.shortGlyph}
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-semibold whitespace-nowrap md:truncate">{ag.name}</div>
-                    <div className="text-[11px] text-zinc-500 hidden md:block truncate">{ag.subtitle}</div>
+                    <div className="text-[11px] text-stone-500 hidden md:block truncate">{ag.subtitle}</div>
                   </div>
                 </button>
               );
@@ -209,13 +215,13 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
         </aside>
       )}
 
-      {/* Right Pure-White Guided 1-2-3 Stepper */}
+      {/* Right Crisp Paper Guided 01-02-03 Stepper */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-7 bg-white">
         <div className="max-w-2xl space-y-8">
           {!agentListOpen && (
             <button
               onClick={() => setAgentListOpen(true)}
-              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#F5F4F0] hover:bg-[#EAE8E1] border border-[#E5E3DC] text-xs font-medium text-[#111113] transition cursor-pointer"
+              className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] text-xs font-medium text-[#171614] transition cursor-pointer"
               aria-label="Show agent list"
             >
               <PanelLeftOpen className="w-3.5 h-3.5" />
@@ -226,18 +232,18 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
           {selectedAgent !== "cli" ? (
             <>
               <div className="flex items-start gap-4">
-                <StepBadge num={1} />
+                <StepBadge num="01" active />
                 <div className="flex-1 space-y-3 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-base font-semibold text-[#111113]">
+                    <h2 className="text-base font-semibold text-[#171614]">
                       Add Tinig to {activeAgent.name}
                     </h2>
 
-                    <div className="flex items-center bg-[#F5F4F0] border border-[#E5E3DC] rounded-full p-0.5">
+                    <div className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5">
                       <button
                         onClick={() => setSetupMode("prompt")}
-                        className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
-                          setupMode === "prompt" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500 hover:text-[#111113]"
+                        className={`px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                          setupMode === "prompt" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600 hover:text-[#171614]"
                         }`}
                       >
                         <MessageSquareText className="w-3 h-3" />
@@ -245,8 +251,8 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                       </button>
                       <button
                         onClick={() => setSetupMode("manual")}
-                        className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
-                          setupMode === "manual" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500 hover:text-[#111113]"
+                        className={`px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                          setupMode === "manual" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600 hover:text-[#171614]"
                         }`}
                       >
                         <Code2 className="w-3 h-3" />
@@ -258,15 +264,15 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                   {setupMode === "prompt" ? (
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="text-xs text-zinc-500">
-                          Paste this into <strong className="text-[#111113]">{activeAgent.name}</strong> to install the Tinig MCP server and skill:
+                        <p className="text-xs text-stone-600">
+                          Paste this into <strong className="text-[#171614]">{activeAgent.name}</strong> to install the Tinig MCP server and skill:
                         </p>
 
-                        <div className="flex items-center bg-[#F5F4F0] border border-[#E5E3DC] rounded-full p-0.5 text-[11px]">
+                        <div className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5 text-[11px]">
                           <button
                             onClick={() => setPromptSource("local")}
-                            className={`px-2.5 py-0.5 rounded-full flex items-center gap-1 transition cursor-pointer ${
-                              promptSource === "local" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500"
+                            className={`px-2.5 py-0.5 rounded-md flex items-center gap-1 transition cursor-pointer ${
+                              promptSource === "local" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-500"
                             }`}
                           >
                             <HardDrive className="w-3 h-3" />
@@ -274,8 +280,8 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                           </button>
                           <button
                             onClick={() => setPromptSource("github")}
-                            className={`px-2.5 py-0.5 rounded-full flex items-center gap-1 transition cursor-pointer ${
-                              promptSource === "github" ? "bg-white text-[#111113] shadow-2xs" : "text-zinc-500"
+                            className={`px-2.5 py-0.5 rounded-md flex items-center gap-1 transition cursor-pointer ${
+                              promptSource === "github" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-500"
                             }`}
                           >
                             <Globe className="w-3 h-3" />
@@ -316,13 +322,13 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
               </div>
 
               <div className="flex items-start gap-4">
-                <StepBadge num={2} />
+                <StepBadge num="02" />
                 <div className="flex-1 space-y-3 min-w-0">
                   <div>
-                    <h2 className="text-base font-semibold text-[#111113]">
+                    <h2 className="text-base font-semibold text-[#171614]">
                       Instant local access — zero API keys
                     </h2>
-                    <p className="text-xs text-zinc-500 mt-0.5">
+                    <p className="text-xs text-stone-600 mt-0.5">
                       Unlocks all 8 local Tinig tools directly on your GPU or CPU:
                     </p>
                   </div>
@@ -331,9 +337,9 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                     {CAPABILITIES.map((cap) => (
                       <span
                         key={cap}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F5F4F0] border border-[#E6E4DD] text-xs font-medium text-[#111113]"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF8F4] border border-[#E3DDD2] text-xs font-medium text-[#171614]"
                       >
-                        <Check className="w-3.5 h-3.5 text-zinc-700" />
+                        <Check className="w-3.5 h-3.5 text-[#C84B31]" />
                         {cap}
                       </span>
                     ))}
@@ -342,32 +348,32 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
               </div>
 
               <div className="flex items-start gap-4">
-                <StepBadge num={3} />
+                <StepBadge num="03" />
                 <div className="flex-1 space-y-3 min-w-0">
                   <div>
-                    <h2 className="text-base font-semibold text-[#111113]">Check it works</h2>
-                    <p className="text-xs text-zinc-500 mt-0.5">
+                    <h2 className="text-base font-semibold text-[#171614]">Check it works</h2>
+                    <p className="text-xs text-stone-600 mt-0.5">
                       Ask {activeAgent.name} to list your Filipino voices or render a sample:
                     </p>
                   </div>
 
                   <CopyBox text={integrations.testPrompt} />
 
-                  <div className="rounded-xl bg-white border border-[#E5E3DC] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="rounded-xl bg-[#FAF8F4] border border-[#E3DDD2] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                      <span className="w-2 h-2 rounded-full bg-emerald-600" />
                       {integrations.lastMcpActivity ? (
-                        <span className="text-zinc-700">
+                        <span className="text-stone-700">
                           Last MCP request {timeAgo(integrations.lastMcpActivity.timestamp)}{" "}
-                          <code className="text-[11px] font-mono text-zinc-400">
+                          <code className="text-[11px] font-mono text-stone-500">
                             ({integrations.lastMcpActivity.lastTool})
                           </code>
                         </span>
                       ) : (
-                        <span className="text-zinc-600">Stdio MCP ready · 8 tools</span>
+                        <span className="text-stone-700">Stdio MCP ready · 8 tools</span>
                       )}
                     </div>
-                    <span className="text-[10px] font-mono text-zinc-400">INSTALL.md</span>
+                    <span className="text-[10px] font-mono text-stone-400">INSTALL.md</span>
                   </div>
                 </div>
               </div>
@@ -375,11 +381,11 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
           ) : (
             <div className="space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-[#111113] flex items-center gap-2">
-                  <Terminal className="w-4 h-4 text-zinc-600" />
+                <h2 className="font-editorial text-2xl text-[#171614] flex items-center gap-2">
+                  <Terminal className="w-5 h-5 text-[#C84B31]" />
                   Tinig CLI &amp; Agent Skill
                 </h2>
-                <p className="text-xs text-zinc-500 mt-1">
+                <p className="text-xs text-stone-600 mt-1">
                   Install the open Agent Skill into Claude Code, Codex, Antigravity, or Cursor, or render from any terminal.
                 </p>
               </div>
@@ -393,17 +399,17 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
             </div>
           )}
 
-          <div className="pt-6 border-t border-[#ECEAE4] space-y-3">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+          <div className="pt-6 border-t border-[#E3DDD2] space-y-3">
+            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-stone-400">
               Exposed MCP Tools ({integrations.tools.length})
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {integrations.tools.map((tool) => (
-                <div key={tool.name} className="rounded-xl surface-card p-3 flex items-start gap-2.5">
-                  <Bot className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+                <div key={tool.name} className="rounded-xl bg-[#FAF8F4] border border-[#E3DDD2] p-3 flex items-start gap-2.5">
+                  <Bot className="w-3.5 h-3.5 text-[#C84B31] shrink-0 mt-0.5" />
                   <div className="min-w-0">
-                    <div className="text-xs font-mono font-medium text-[#111113] truncate">{tool.name}</div>
-                    <p className="text-[11px] text-zinc-500 mt-0.5 leading-relaxed">{tool.desc}</p>
+                    <div className="text-xs font-mono font-semibold text-[#171614] truncate">{tool.name}</div>
+                    <p className="text-[11px] text-stone-600 mt-0.5 leading-relaxed">{tool.desc}</p>
                   </div>
                 </div>
               ))}
@@ -415,8 +421,14 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
   );
 };
 
-const StepBadge: React.FC<{ num: number }> = ({ num }) => (
-  <div className="w-6 h-6 rounded-full bg-[#F5F4F0] border border-[#E2E0D9] flex items-center justify-center text-[11px] font-mono font-semibold text-zinc-700 shrink-0 mt-0.5">
+const StepBadge: React.FC<{ num: string; active?: boolean }> = ({ num, active }) => (
+  <div
+    className={`w-7 h-7 rounded-lg border flex items-center justify-center text-[11px] font-mono font-semibold shrink-0 mt-0.5 ${
+      active
+        ? "bg-[#171614] border-[#171614] text-[#FAF8F4]"
+        : "bg-[#F3EFE7] border-[#DFD8CA] text-[#171614]"
+    }`}
+  >
     {num}
   </div>
 );
