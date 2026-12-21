@@ -4,13 +4,14 @@
   :root {
     --font-sans: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     --font-display: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    --font-serif: "Instrument Serif", Georgia, serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   }
 
   html,
   body {
     font-family: var(--font-sans);
-    background: #0b0b0d;
+    background: #0a0a0c;
     color: #f5f5f7;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -29,18 +30,33 @@
   }
 }
 
-/* Matte studio surfaces — restraint, crisp hairlines, zero neon slop */
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+/* Broadcast Studio Architectural Grid — subtle hardware-grade precision */
+.studio-grid-bg {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Tactile matte studio panels with subtle top bevel */
 .panel {
-  background: #121215;
+  background: #111114;
   border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
 }
 
 .panel-elevated {
-  background: #17171b;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.05) inset,
+    0 16px 40px -20px rgba(0, 0, 0, 0.85);
 }
 
-/* Subtle custom scrollbars */
+/* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -72,7 +88,7 @@ input[type="range"].studio-slider::-webkit-slider-thumb {
   height: 13px;
   border-radius: 50%;
   background: #f5f5f7;
-  border: 2px solid #0b0b0d;
+  border: 2px solid #0a0a0c;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
   cursor: pointer;
   transition: transform 0.1s ease, background-color 0.1s ease;

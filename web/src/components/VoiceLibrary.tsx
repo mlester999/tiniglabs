@@ -2,6 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Check, Mic, Play, Plus, Trash2, Upload, Wand2 } from "lucide-react";
 import { api } from "../api";
 import { VoiceSignatureWave } from "./HardwareMeter";
+import { TalentAvatar } from "./StudioVisualizer";
 import type {
   MasteringPresetId,
   RenderProgressEvent,
@@ -220,14 +221,17 @@ export const VoiceLibrary: React.FC<Props> = ({
                 >
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h3 className="text-sm font-semibold text-zinc-100">{v.name}</h3>
-                          {v.pinned && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#F97316]" title="Featured" />
-                          )}
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <TalentAvatar name={v.name} category={v.category} size="md" active={v.pinned} />
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <h3 className="text-sm font-semibold text-zinc-100">{v.name}</h3>
+                            {v.pinned && (
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#F97316]" title="Featured" />
+                            )}
+                          </div>
+                          <div className="text-xs text-zinc-400 mt-0.5 truncate">{v.subtitle}</div>
                         </div>
-                        <div className="text-xs text-zinc-400 mt-0.5 truncate">{v.subtitle}</div>
                       </div>
                       <span className="text-[10px] font-mono text-zinc-500 shrink-0">{v.id}</span>
                     </div>

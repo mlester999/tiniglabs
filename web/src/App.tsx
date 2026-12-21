@@ -421,9 +421,18 @@ export const App: React.FC = () => {
           {page === "home" && (
             <HomePage
               voices={voices}
+              templates={templates}
               health={health}
               integrations={integrations}
               onOpenStudio={handleOpenStudioWith}
+              onLoadTemplate={(tpl) => {
+                setPrimaryVoiceId(tpl.defaultVoice);
+                setBeats(scriptToBeats(tpl.script, tpl.defaultVoice));
+                if (masteringPresets[tpl.defaultMastering]) {
+                  setMastering({ ...masteringPresets[tpl.defaultMastering] });
+                }
+                navigate("studio");
+              }}
               onOpenPage={(p) => navigate(p)}
               onPlayTrack={handlePlayTrack}
               onRenderComplete={handleRenderComplete}

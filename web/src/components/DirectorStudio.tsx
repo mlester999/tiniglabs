@@ -28,6 +28,7 @@ import {
   tierStyle,
   VoiceSignatureWave,
 } from "./HardwareMeter";
+import { TalentAvatar } from "./StudioVisualizer";
 import type {
   BeatCardData,
   EmotionPreset,
@@ -443,12 +444,20 @@ export const DirectorStudio: React.FC<Props> = ({
             {primaryVoice && (
               <div className="rounded-xl panel p-4 space-y-3">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold text-zinc-100 truncate">
-                      {primaryVoice.name}
-                    </div>
-                    <div className="text-xs text-zinc-400 truncate mt-0.5">
-                      {primaryVoice.subtitle}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <TalentAvatar
+                      name={primaryVoice.name}
+                      category={primaryVoice.category}
+                      size="md"
+                      active
+                    />
+                    <div className="min-w-0">
+                      <div className="text-sm font-semibold text-zinc-100 truncate">
+                        {primaryVoice.name}
+                      </div>
+                      <div className="text-xs text-zinc-400 truncate mt-0.5">
+                        {primaryVoice.subtitle}
+                      </div>
                     </div>
                   </div>
                   <button

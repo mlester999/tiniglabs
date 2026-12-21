@@ -82,19 +82,19 @@ npx skills add . --skill tinig
 
 | Name | ID | Style / Best For | Category |
 | --- | --- | --- | --- |
-| **Arturo** ★ | `arturo` | Senior News Anchor · *Politika Check* style | Balita & Komentaryo |
-| **Jomar** ★ | `jomar` | Witty Storyteller · *Historyahe #1* style | Kuwento & Komedya |
-| **Marco** | `marco` | Cool History Prof · Dry Humor | Kuwento & Komedya |
-| **Ramon** | `ramon` | Veteran TV Reporter · News Desk | Balita & Komentaryo |
-| **Ernesto** | `ernesto` | Investigative Bass · Exposé & Docs | Balita & Komentaryo |
-| **Miggy** | `miggy` | Upbeat Kwela YouTuber | Kuwento & Komedya |
-| **Paolo** | `paolo` | High-Energy Trivia Host | Kuwento & Komedya |
-| **Bong** | `bong` | Hype FM Comedy DJ · Shorts Hooks | Kuwento & Komedya |
-| **Dante** | `dante` | Cinema Documentary Narrator | Dokyu & Misteryo |
-| **Benjie** | `benjie` | Warm Folklore & Audiobook Host | Kuwento & Komedya |
-| **Lito** | `lito` | Late-Night Mystery & True Crime | Dokyu & Misteryo |
-| **Clarisse** | `clarisse` | Warm Filipina Podcast Host | Babaeng Host |
-| **Trixie** | `trixie` | Upbeat Filipina Reels Vlogger | Babaeng Host |
+| **Arturo** ★ | `arturo` | Senior News Anchor · Commentary | News & Commentary |
+| **Jomar** ★ | `jomar` | Witty Storyteller · History Reels | Storytelling & Comedy |
+| **Marco** | `marco` | Cool History Prof · Dry Humor | Storytelling & Comedy |
+| **Ramon** | `ramon` | Veteran TV Reporter · News Desk | News & Commentary |
+| **Ernesto** | `ernesto` | Investigative Bass · Deep Docs | News & Commentary |
+| **Miggy** | `miggy` | Upbeat Comedy YouTuber | Storytelling & Comedy |
+| **Paolo** | `paolo` | High-Energy Trivia Host | Storytelling & Comedy |
+| **Bong** | `bong` | Hype Comedy FM DJ · Shorts | Storytelling & Comedy |
+| **Dante** | `dante` | Cinema Documentary Narrator | Documentary & Mystery |
+| **Benjie** | `benjie` | Warm Folklore & Audiobooks | Storytelling & Comedy |
+| **Lito** | `lito` | Late-Night Mystery & True Crime | Documentary & Mystery |
+| **Clarisse** | `clarisse` | Warm Filipina Podcast Host | Female Hosts |
+| **Trixie** | `trixie` | Upbeat Filipina Reels Vlogger | Female Hosts |
 
 ---
 
