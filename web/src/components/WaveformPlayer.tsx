@@ -227,7 +227,7 @@ export const WaveformPlayer: React.FC<Props> = ({ track, autoPlay }) => {
           {track && (
             <a
               href={`${track.audioUrl}${track.audioUrl.includes("?") ? "&" : "?"}download=1`}
-              download={track.fileName || "tinig.wav"}
+              download={track.fileName || "tiniglabs.wav"}
               className="p-1.5 rounded-md bg-[#F3EFE7] text-[#171614] border border-[#E3DDD2]"
               title="Download"
             >

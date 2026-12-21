@@ -14,26 +14,26 @@ import type { MasteringPresetId, OutputFormat } from "./core/types.js";
 const program = new Command();
 
 program
-  .name("tinig")
+  .name("tiniglabs")
   .description(
-    "Tinig — Open-source Filipino & Taglish AI Voice Studio (VoxCPM2 Vulkan + Web Studio + CLI + MCP)",
+    "TinigLabs: Open-source, 100% free local Filipino & Taglish AI Voice Studio (VoxCPM2 Vulkan + Web Studio + CLI + MCP)",
   )
   .version("1.0.0");
 
 program
   .command("serve", { isDefault: true })
-  .description("Launch the Tinig Web Studio & local API server")
+  .description("Launch the TinigLabs Web Studio & local API server")
   .option("-p, --port <number>", "Port to listen on", "4800")
   .option("--host <host>", "Host interface", "127.0.0.1")
-  .option("--open", "Automatically open Tinig Studio in your default browser", false)
+  .option("--open", "Automatically open TinigLabs Studio in your default browser", false)
   .action(async (opts) => {
     const port = Number(opts.port) || loadConfig().port || 4800;
     const srv = await startServer({ port, host: opts.host });
     const health = getHardwareHealth();
-    console.log(`\n  Tinig — Filipino & Taglish AI Voice Studio running at ${srv.url}`);
+    console.log(`\n  TinigLabs | Filipino & Taglish AI Voice Studio running at ${srv.url}`);
     console.log(`  Hardware   : ${health.performance.tierLabel} (${health.performance.score}/100) · ${health.performance.acceleratorName}`);
-    console.log(`  Engine     : ${health.ready ? "READY (VoxCPM2 48 kHz + FFmpeg De-Esser)" : "SETUP NEEDED — open Settings or run `npx tinig setup`"}`);
-    console.log(`  MCP Server : npx tinig mcp\n`);
+    console.log(`  Engine     : ${health.ready ? "READY (VoxCPM2 48 kHz + FFmpeg De-Esser)" : "SETUP NEEDED (open Settings or run `npx tiniglabs setup`)"}`);
+    console.log(`  MCP Server : npx tiniglabs mcp\n`);
     if (opts.open) {
       await open(srv.url);
     }
@@ -120,7 +120,7 @@ program
     const voices = listVoices();
     for (const v of voices) {
       const badge = v.pinned ? " ★" : "";
-      console.log(`${v.id.padEnd(14)} | ${v.name}${badge} — ${v.subtitle} (${v.category})`);
+      console.log(`${v.id.padEnd(14)} | ${v.name}${badge} (${v.subtitle}, ${v.category})`);
     }
   });
 
@@ -146,7 +146,7 @@ program
     });
     console.log(`Audition WAV (${res.render.durationSec}s): ${res.render.filePath}`);
     if (res.savedVoice) {
-      console.log(`Saved voice '${res.savedVoice.id}' (${res.savedVoice.name}) to Tinig library.`);
+      console.log(`Saved voice '${res.savedVoice.id}' (${res.savedVoice.name}) to TinigLabs library.`);
     }
   });
 
@@ -159,7 +159,7 @@ program
       force: opts.force,
       onLog: (m) => console.log(m),
     });
-    console.log("\nTinig setup complete:", JSON.stringify(res, null, 2));
+    console.log("\nTinigLabs setup complete:", JSON.stringify(res, null, 2));
   });
 
 program

@@ -39,14 +39,14 @@ function recordMcpActivity(tool: string): void {
 
 export function createMcpServer(): McpServer {
   const server = new McpServer({
-    name: "tinig",
+    name: "tiniglabs",
     version: "1.0.0",
   });
 
   // 1. Hardware & GPU/CPU compatibility health check
   server.tool(
     "tinig_health",
-    "Check Tinig local engine status, GPU/CPU compatibility score (0-100), estimated render speed, Vulkan GPU devices, VoxCPM2 GGUF weights, and FFmpeg de-esser.",
+    "Check TinigLabs local engine status, GPU/CPU compatibility score (0-100), estimated render speed, Vulkan GPU devices, VoxCPM2 GGUF weights, and FFmpeg de-esser.",
     {},
     async () => {
       recordMcpActivity("tinig_health");

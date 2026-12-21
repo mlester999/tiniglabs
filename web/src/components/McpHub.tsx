@@ -39,7 +39,7 @@ const AGENTS: Array<{
   { id: "antigravity", name: "Antigravity", subtitle: "Add in one prompt", shortGlyph: "AG", group: "mcp" },
   { id: "cursor", name: "Cursor / Windsurf", subtitle: "Add in one prompt", shortGlyph: "CU", group: "mcp" },
   { id: "other", name: "Other MCP clients", subtitle: "Any stdio MCP client", shortGlyph: "MC", group: "mcp" },
-  { id: "cli", name: "Tinig CLI & Skill", subtitle: "npx tinig · skills add", shortGlyph: ">_", group: "cli" },
+  { id: "cli", name: "TinigLabs CLI & Skill", subtitle: "npx tiniglabs · skills add", shortGlyph: ">_", group: "cli" },
 ];
 
 const CAPABILITIES = [
@@ -236,7 +236,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                 <div className="flex-1 space-y-3 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-base font-semibold text-[#171614]">
-                      Add Tinig to {activeAgent.name}
+                      Add TinigLabs to {activeAgent.name}
                     </h2>
 
                     <div className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5">
@@ -265,7 +265,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                     <div className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <p className="text-xs text-stone-600">
-                          Paste this into <strong className="text-[#171614]">{activeAgent.name}</strong> to install the Tinig MCP server and skill:
+                          Paste this into <strong className="text-[#171614]">{activeAgent.name}</strong> to install the TinigLabs MCP server and skill:
                         </p>
 
                         <div className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5 text-[11px]">
@@ -329,7 +329,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                       100% free local access, no API keys or subscriptions
                     </h2>
                     <p className="text-xs text-stone-600 mt-0.5">
-                      Unlocks all 8 local Tinig tools directly on your GPU or CPU:
+                      Unlocks all 8 local TinigLabs tools directly on your GPU or CPU:
                     </p>
                   </div>
 
@@ -383,14 +383,14 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
               <div>
                 <h2 className="font-editorial text-2xl text-[#171614] flex items-center gap-2">
                   <Terminal className="w-5 h-5 text-[#C84B31]" />
-                  Tinig CLI &amp; Agent Skill
+                  TinigLabs CLI &amp; Agent Skill
                 </h2>
                 <p className="text-xs text-stone-600 mt-1">
                   Install the open Agent Skill into Claude Code, Codex, Antigravity, or Cursor, or render from any terminal.
                 </p>
               </div>
 
-              <CopyBox label="Install Agent Skill Locally" sublabel="skills/tinig/SKILL.md" text={integrations.skillsAddLocal} />
+              <CopyBox label="Install Agent Skill Locally" sublabel="skills/tiniglabs/SKILL.md" text={integrations.skillsAddLocal} />
               <CopyBox label="Install from GitHub" sublabel="npx skills add" text={integrations.skillsAddGithub} />
               <CopyBox
                 label="Render from CLI"

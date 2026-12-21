@@ -48,14 +48,14 @@ function readMcpActivity(): { lastTool: string; timestamp: string } | null {
 }
 
 export function buildIntegrationSnippets() {
-  const cliBin = path.join(PACKAGE_ROOT, "bin", "tinig.js");
+  const cliBin = path.join(PACKAGE_ROOT, "bin", "tiniglabs.js");
   const cliBinPosix = cliBin.replace(/\\/g, "/");
   const installMdLocal = path.join(PACKAGE_ROOT, "INSTALL.md");
-  const installMdGithub = "https://github.com/<your-github-username>/tinig/blob/main/INSTALL.md";
+  const installMdGithub = "https://github.com/<your-github-username>/tiniglabs/blob/main/INSTALL.md";
   const makePrompt = (agentName: string, mode: "local" | "github") =>
     mode === "local"
-      ? `Set up Tinig (local Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdLocal}. Register the Tinig MCP server pointing to "${cliBin}" and install the tinig agent skill, then verify by calling tinig_list_voices.`
-      : `Set up Tinig (open-source Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdGithub}. Install the Tinig MCP server and the tinig skill, then verify by calling tinig_list_voices.`;
+      ? `Set up TinigLabs (100% free local Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdLocal}. Register the TinigLabs MCP server pointing to "${cliBin}" and install the tiniglabs agent skill, then verify by calling tinig_list_voices.`
+      : `Set up TinigLabs (open-source Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdGithub}. Install the TinigLabs MCP server and the tiniglabs skill, then verify by calling tinig_list_voices.`;
 
   return {
     localBinPath: cliBin,
@@ -85,13 +85,13 @@ export function buildIntegrationSnippets() {
       },
     },
     testPrompt:
-      "List my Tinig Filipino voices, then render a 15-second Taglish FB Reel intro using Jomar with [curious] and [amused] beats and a [pause 0.6].",
-    claudeCodeCli: `claude mcp add tinig -- node "${cliBin}" mcp`,
-    claudeCodeNpx: `claude mcp add tinig -- npx -y tinig mcp`,
+      "List my TinigLabs Filipino voices, then render a 15-second Taglish FB Reel intro using Jomar Villanueva with [curious] and [amused] beats and a [pause 0.6].",
+    claudeCodeCli: `claude mcp add tiniglabs -- node "${cliBin}" mcp`,
+    claudeCodeNpx: `claude mcp add tiniglabs -- npx -y tiniglabs mcp`,
     claudeJson: JSON.stringify(
       {
         mcpServers: {
-          tinig: {
+          tiniglabs: {
             command: "node",
             args: [cliBin, "mcp"],
           },
@@ -100,12 +100,12 @@ export function buildIntegrationSnippets() {
       null,
       2,
     ),
-    codexCli: `codex mcp add tinig -- node "${cliBin}" mcp`,
-    codexToml: `[mcp_servers.tinig]\ncommand = "node"\nargs = ["${cliBinPosix}", "mcp"]`,
+    codexCli: `codex mcp add tiniglabs -- node "${cliBin}" mcp`,
+    codexToml: `[mcp_servers.tiniglabs]\ncommand = "node"\nargs = ["${cliBinPosix}", "mcp"]`,
     antigravityJson: JSON.stringify(
       {
         mcpServers: {
-          tinig: {
+          tiniglabs: {
             command: "node",
             args: [cliBin, "mcp"],
           },
@@ -117,17 +117,17 @@ export function buildIntegrationSnippets() {
     cursorJson: JSON.stringify(
       {
         mcpServers: {
-          tinig: {
+          tiniglabs: {
             command: "npx",
-            args: ["-y", "tinig", "mcp"],
+            args: ["-y", "tiniglabs", "mcp"],
           },
         },
       },
       null,
       2,
     ),
-    skillsAddGithub: `npx skills add <your-github-username>/tinig --skill tinig`,
-    skillsAddLocal: `npx skills add "${PACKAGE_ROOT}" --skill tinig`,
+    skillsAddGithub: `npx skills add <your-github-username>/tiniglabs --skill tiniglabs`,
+    skillsAddLocal: `npx skills add "${PACKAGE_ROOT}" --skill tiniglabs`,
     tools: [
       { name: "tinig_generate_speech", desc: "Render 48 kHz Tagalog/Taglish WAV/MP3 with Director Mode beats, emotions & pauses" },
       { name: "tinig_list_voices", desc: "List all 13 named Filipino commercial-safe & custom voices (Arturo, Jomar, Clarisse...)" },

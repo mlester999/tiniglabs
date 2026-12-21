@@ -220,7 +220,7 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
         <div className="rounded-2xl surface-linen p-4 flex items-start gap-3">
           <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
           <p className="text-xs text-stone-700 leading-relaxed">
-            <strong className="text-[#171614]">Commercial-Safe Apache-2.0 Stack:</strong> Tinig bundles only synthetic pure-VoxCPM2 voices running on official ggml-org/VoxCPM2-GGUF (Apache-2.0) and llama.cpp (MIT). Safe for monetized Facebook Reels, YouTube, TikTok, and client work.
+            <strong className="text-[#171614]">Commercial-Safe Apache-2.0 Stack:</strong> TinigLabs bundles only synthetic pure-VoxCPM2 voices running on official ggml-org/VoxCPM2-GGUF (Apache-2.0) and llama.cpp (MIT). Safe for monetized Facebook Reels, YouTube, TikTok, and client work.
           </p>
         </div>
       </div>

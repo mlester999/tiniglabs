@@ -256,8 +256,8 @@ export const App: React.FC = () => {
           >
             <TinigCrest />
             <div className="leading-none">
-              <div className="font-editorial text-[24px] leading-none tracking-[-0.02em] text-[#171614] flex items-center gap-1">
-                <span>Tinig</span>
+              <div className="font-editorial text-[23px] leading-none tracking-[-0.02em] text-[#171614] flex items-center gap-1">
+                <span>TinigLabs</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] mt-1" />
               </div>
               <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-stone-500 mt-0.5">
@@ -358,7 +358,7 @@ export const App: React.FC = () => {
             className="flex items-center gap-2 cursor-pointer"
           >
             <TinigCrest />
-            <span className="font-editorial text-[21px] leading-none text-[#171614]">Tinig</span>
+            <span className="font-editorial text-[20px] leading-none text-[#171614]">TinigLabs</span>
           </button>
           <span className="text-[#D4CCB9]">/</span>
           <span className="text-xs font-medium text-stone-500 truncate">{activeNav.label}</span>
@@ -413,7 +413,7 @@ export const App: React.FC = () => {
                 </button>
                 <div className="flex items-center gap-2 pr-2">
                   <TinigCrest />
-                  <span className="font-editorial text-xl leading-none text-[#171614]">Tinig</span>
+                  <span className="font-editorial text-xl leading-none text-[#171614]">TinigLabs</span>
                 </div>
                 <div className="flex items-center gap-1">
                   {navItems.map((item) => (

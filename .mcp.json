@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "tinig": {
+    "tiniglabs": {
       "command": "node",
-      "args": ["./bin/tinig.js", "mcp"]
+      "args": ["./bin/tiniglabs.js", "mcp"]
     }
   }
 }

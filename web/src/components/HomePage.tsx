@@ -214,12 +214,12 @@ export const HomePage: React.FC<Props> = ({
 
   const installCommand =
     installTab === "npx"
-      ? "npx tinig setup && npx tinig --open"
+      ? "npx tiniglabs setup && npx tiniglabs --open"
       : installTab === "mcp"
-        ? integrations?.claudeCodeCli || "claude mcp add tinig -- npx -y tinig mcp"
+        ? integrations?.claudeCodeCli || "claude mcp add tiniglabs -- npx -y tiniglabs mcp"
         : installTab === "skills"
-          ? integrations?.skillsAddGithub || "npx skills add <your-username>/tinig --skill tinig"
-          : "git clone https://github.com/<your-username>/tinig.git && cd tinig && npm install && npm run build && node bin/tinig.js serve --open";
+          ? integrations?.skillsAddGithub || "npx skills add <your-username>/tiniglabs --skill tiniglabs"
+          : "git clone https://github.com/<your-username>/tiniglabs.git && cd tiniglabs && npm install && npm run build && node bin/tiniglabs.js serve --open";
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#FAF8F4]">
@@ -255,7 +255,7 @@ export const HomePage: React.FC<Props> = ({
             <div className="lg:col-span-7 space-y-5">
               <div className="inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-stone-600">
                 <span className="w-5 h-[1.5px] bg-[#C84B31]" />
-                <span>Tinig Voice Engine · Built for Filipino &amp; Taglish</span>
+                <span>TinigLabs Voice Engine · Built for Filipino &amp; Taglish</span>
               </div>
 
               <h1 className="font-editorial text-[46px] sm:text-[58px] lg:text-[66px] leading-[0.98] tracking-[-0.02em] text-[#171614]">
@@ -285,12 +285,12 @@ export const HomePage: React.FC<Props> = ({
                 </button>
 
                 <button
-                  onClick={() => copyText("hero_npx", "npx tinig")}
+                  onClick={() => copyText("hero_npx", "npx tiniglabs")}
                   className="h-10 px-4 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#D8D0C3] text-sm font-mono text-[#171614] flex items-center gap-2 transition cursor-pointer"
                   title="Copy npx install command"
                 >
                   <span className="text-stone-400">$</span>
-                  <span>npx tinig</span>
+                  <span>npx tiniglabs</span>
                   {copiedKey === "hero_npx" ? (
                     <Check className="w-3.5 h-3.5 text-emerald-700" />
                   ) : (
@@ -737,7 +737,7 @@ export const HomePage: React.FC<Props> = ({
                     onClick={() =>
                       copyText(
                         "console_mcp",
-                        integrations?.claudeCodeCli || "claude mcp add tinig -- npx -y tinig mcp",
+                        integrations?.claudeCodeCli || "claude mcp add tiniglabs -- npx -y tiniglabs mcp",
                       )
                     }
                     className="h-9 px-3.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
@@ -758,7 +758,7 @@ export const HomePage: React.FC<Props> = ({
                   <span className="text-emerald-700">● STDIO READY</span>
                 </div>
                 <pre className="p-3 rounded-lg bg-white border border-[#E3DDD2] text-xs font-mono text-[#171614] whitespace-pre-wrap leading-relaxed">
-                  {`Set up Tinig MCP using ${integrations?.installGuideUrl || "http://127.0.0.1:4800/INSTALL.md"} and list my 13 Filipino voices.`}
+                  {`Set up TinigLabs MCP using ${integrations?.installGuideUrl || "http://127.0.0.1:4800/INSTALL.md"} and list my 13 Filipino voices.`}
                 </pre>
               </div>
             </div>
@@ -796,7 +796,7 @@ export const HomePage: React.FC<Props> = ({
                   Direct every pause, breath, and punchline.
                 </h3>
                 <p className="text-sm text-stone-300 leading-relaxed max-w-lg">
-                  Instead of reading your script in one flat monotone pass, Tinig synthesizes each
+                  Instead of reading your script in one flat monotone pass, TinigLabs synthesizes each
                   tagged beat with dedicated emotional inflection and joins them with studio
                   crossfades.
                 </p>

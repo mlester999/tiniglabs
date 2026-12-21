@@ -92,7 +92,7 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
 
     const intg = await fetch(`${srv.url}/api/integrations`).then((r) => r.json());
     assert.equal(intg.tools.length, 8);
-    assert.match(intg.codexToml, /\[mcp_servers\.tinig\]/);
+    assert.match(intg.codexToml, /\[mcp_servers\.tiniglabs\]/);
 
     const preview = await fetch(`${srv.url}/api/preview`, {
       method: "POST",
@@ -110,7 +110,7 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
 });
 
 test("Stdio MCP server completes JSON-RPC initialize, tools/list, and tools/call cleanly", async () => {
-  const child = spawn(process.execPath, [path.join(ROOT, "bin", "tinig.js"), "mcp"], {
+  const child = spawn(process.execPath, [path.join(ROOT, "bin", "tiniglabs.js"), "mcp"], {
     stdio: ["pipe", "pipe", "pipe"],
   });
 
@@ -149,7 +149,7 @@ test("Stdio MCP server completes JSON-RPC initialize, tools/list, and tools/call
       },
     });
     const initResp = await waitForId(1);
-    assert.equal(initResp.result.serverInfo.name, "tinig");
+    assert.equal(initResp.result.serverInfo.name, "tiniglabs");
 
     send({ jsonrpc: "2.0", method: "notifications/initialized", params: {} });
 
