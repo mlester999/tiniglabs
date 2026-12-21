@@ -7,6 +7,7 @@ import multer from "multer";
 import {
   autoDetectPaths,
   detectGpuDevices,
+  getDataDir,
   getHardwareHealth,
   loadConfig,
   PACKAGE_ROOT,
@@ -36,11 +37,55 @@ const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+function readMcpActivity(): { lastTool: string; timestamp: string } | null {
+  try {
+    const p = path.join(getDataDir(), "mcp-activity.json");
+    if (!fs.existsSync(p)) return null;
+    return JSON.parse(fs.readFileSync(p, "utf8")) as { lastTool: string; timestamp: string };
+  } catch {
+    return null;
+  }
+}
+
 export function buildIntegrationSnippets() {
   const cliBin = path.join(PACKAGE_ROOT, "bin", "tinig.js");
   const cliBinPosix = cliBin.replace(/\\/g, "/");
+  const installMdLocal = path.join(PACKAGE_ROOT, "INSTALL.md");
+  const installMdGithub = "https://github.com/<your-github-username>/tinig/blob/main/INSTALL.md";
+  const makePrompt = (agentName: string, mode: "local" | "github") =>
+    mode === "local"
+      ? `Set up Tinig (local Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdLocal}. Register the Tinig MCP server pointing to "${cliBin}" and install the tinig agent skill, then verify by calling tinig_list_voices.`
+      : `Set up Tinig (open-source Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdGithub}. Install the Tinig MCP server and the tinig skill, then verify by calling tinig_list_voices.`;
+
   return {
     localBinPath: cliBin,
+    installMdLocal,
+    installMdGithub,
+    lastMcpActivity: readMcpActivity(),
+    prompts: {
+      claude: {
+        local: makePrompt("Claude Code", "local"),
+        github: makePrompt("Claude Code", "github"),
+      },
+      codex: {
+        local: makePrompt("Codex", "local"),
+        github: makePrompt("Codex", "github"),
+      },
+      antigravity: {
+        local: makePrompt("Antigravity", "local"),
+        github: makePrompt("Antigravity", "github"),
+      },
+      cursor: {
+        local: makePrompt("Cursor", "local"),
+        github: makePrompt("Cursor", "github"),
+      },
+      other: {
+        local: makePrompt("this coding agent", "local"),
+        github: makePrompt("this coding agent", "github"),
+      },
+    },
+    testPrompt:
+      "List my Tinig Filipino voices, then render a 15-second Taglish FB Reel intro using Jomar with [curious] and [amused] beats and a [pause 0.6].",
     claudeCodeCli: `claude mcp add tinig -- node "${cliBin}" mcp`,
     claudeCodeNpx: `claude mcp add tinig -- npx -y tinig mcp`,
     claudeJson: JSON.stringify(
@@ -160,6 +205,15 @@ export function createApp() {
 
   app.get("/api/integrations", (_req: Request, res: Response) => {
     res.json(buildIntegrationSnippets());
+  });
+
+  app.get("/INSTALL.md", (_req: Request, res: Response) => {
+    const p = path.join(PACKAGE_ROOT, "INSTALL.md");
+    if (!fs.existsSync(p)) {
+      res.status(404).send("INSTALL.md not found");
+      return;
+    }
+    res.type("text/markdown; charset=utf-8").sendFile(p, { dotfiles: "allow" });
   });
 
   // --- Voices ---

@@ -1,7 +1,9 @@
+import fs from "node:fs";
+import path from "node:path";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { getHardwareHealth, loadConfig } from "../core/config.js";
+import { getDataDir, getHardwareHealth, loadConfig } from "../core/config.js";
 import { EMOTIONS, parseDirectorScript } from "../core/director.js";
 import { MASTERING_PRESETS } from "../core/audio.js";
 import { listVoices } from "../core/voices.js";
@@ -22,6 +24,19 @@ const MASTERING_ENUM = z.enum([
   "raw",
 ]);
 
+function recordMcpActivity(tool: string): void {
+  try {
+    const p = path.join(getDataDir(), "mcp-activity.json");
+    fs.writeFileSync(
+      p,
+      JSON.stringify({ lastTool: tool, timestamp: new Date().toISOString() }, null, 2),
+      "utf8",
+    );
+  } catch {
+    // ignore
+  }
+}
+
 export function createMcpServer(): McpServer {
   const server = new McpServer({
     name: "tinig",
@@ -34,6 +49,7 @@ export function createMcpServer(): McpServer {
     "Check Tinig local engine status, GPU/CPU compatibility score (0-100), estimated render speed, Vulkan GPU devices, VoxCPM2 GGUF weights, and FFmpeg de-esser.",
     {},
     async () => {
+      recordMcpActivity("tinig_health");
       const health = getHardwareHealth();
       const config = loadConfig();
       return {
@@ -50,6 +66,7 @@ export function createMcpServer(): McpServer {
       category: z.string().optional().describe("Optional category filter (e.g. 'Balita', 'Kuwento', 'Dokyu', 'Babaeng Host')"),
     },
     async ({ category }) => {
+      recordMcpActivity("tinig_list_voices");
       let voices = listVoices();
       if (category) {
         const q = category.toLowerCase();
@@ -116,6 +133,7 @@ export function createMcpServer(): McpServer {
       pause_sec: z.number().min(0.05).max(5).optional().describe("Default pause between beats/paragraphs in seconds (default 0.45)"),
     },
     async ({ script, voice_id, emotion, pause_sec }) => {
+      recordMcpActivity("tinig_preview_script");
       const parsed = parseDirectorScript(script, {
         defaultVoiceId: voice_id,
         defaultEmotion: emotion,
@@ -158,6 +176,7 @@ export function createMcpServer(): McpServer {
       title: z.string().optional().describe("Optional display title for render history."),
     },
     async (args) => {
+      recordMcpActivity("tinig_generate_speech");
       const mastering =
         args.mastering_preset || args.deess_intensity !== undefined
           ? {

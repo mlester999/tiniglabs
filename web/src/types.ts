@@ -182,6 +182,17 @@ export interface ScriptTemplate {
 
 export interface IntegrationSnippets {
   localBinPath: string;
+  installMdLocal: string;
+  installMdGithub: string;
+  lastMcpActivity: { lastTool: string; timestamp: string } | null;
+  prompts: {
+    claude: { local: string; github: string };
+    codex: { local: string; github: string };
+    antigravity: { local: string; github: string };
+    cursor: { local: string; github: string };
+    other: { local: string; github: string };
+  };
+  testPrompt: string;
   claudeCodeCli: string;
   claudeCodeNpx: string;
   claudeJson: string;

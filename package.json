@@ -38,6 +38,7 @@
     "voices/builtin/manifest.json",
     "voices/builtin/*.wav",
     "templates/",
+    "INSTALL.md",
     "README.md",
     "LICENSE",
     "CLAUDE.md",
