@@ -436,12 +436,15 @@ export const App: React.FC = () => {
       </div>
 
       <div className="space-y-2.5">
-        <HardwareReadinessMini
-          perf={health?.performance}
-          ready={health?.ready}
-          scanning={hardwareScanning}
-          onClick={() => (hardwareScanning ? openHardwareModal() : navigate("settings"))}
-        />
+        {!hardwareScanning && health?.performance && (
+          <div className="modal-enter">
+            <HardwareReadinessMini
+              perf={health.performance}
+              ready={health.ready}
+              onClick={() => navigate("settings")}
+            />
+          </div>
+        )}
 
         <div className="px-1 flex items-center justify-between text-[10px] font-mono text-stone-500">
           <span>Apache-2.0 · v1.0</span>
@@ -481,17 +484,13 @@ export const App: React.FC = () => {
           <span className="text-xs font-medium text-stone-500 truncate">{activeNav.label}</span>
         </div>
 
-        {(hardwareScanning || health?.performance) && (
+        {!hardwareScanning && health?.performance && (
           <button
             onClick={() => navigate("settings")}
-            className="text-[11px] font-mono text-[#171614] bg-[#F3EFE7] border border-[#DDD5C7] rounded-md px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
+            className="modal-enter text-[11px] font-mono text-[#171614] bg-[#F3EFE7] border border-[#DDD5C7] rounded-md px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                hardwareScanning ? "bg-[#C84B31] tally-live" : "bg-emerald-600"
-              }`}
-            />
-            <span>{hardwareScanning ? "0/100" : `${health?.performance.score ?? 0}/100`}</span>
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+            <span>{health.performance.score}/100</span>
           </button>
         )}
       </header>
