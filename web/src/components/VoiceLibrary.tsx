@@ -3,6 +3,7 @@ import { Check, Mic, Pause, Play, Plus, ShieldCheck, Trash2, Upload, Wand2 } fro
 import { api } from "../api";
 import { VoiceSignatureWave } from "./HardwareMeter";
 import { LiveEqBars, VoicePlate } from "./StudioVisualizer";
+import { VoiceGenerationProgress } from "./VoiceGenerationProgress";
 import type {
   MasteringPresetId,
   RenderProgressEvent,
@@ -424,12 +425,21 @@ export const VoiceLibrary: React.FC<Props> = ({
               </div>
             </div>
 
+            {designing && (
+              <VoiceGenerationProgress
+                progress={designProgress}
+                voiceName="Custom Voice"
+                estTotalSec={30}
+                compact
+              />
+            )}
+
             <button
               onClick={runDesignAudition}
               disabled={designing}
-              className="px-5 py-2.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer transition"
+              className="btn-press px-5 py-2.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:opacity-50 text-white text-xs font-semibold cursor-pointer"
             >
-              {designing ? designProgress?.message || "Designing voice..." : "Generate Audition"}
+              {designing ? "Designing Voice..." : "Generate Audition"}
             </button>
 
             {designedRender && (

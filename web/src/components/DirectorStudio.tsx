@@ -38,6 +38,7 @@ import {
   StudioQuickGuideBanner,
 } from "./StudioGuide";
 import { VoicePlate } from "./StudioVisualizer";
+import { VoiceGenerationProgress } from "./VoiceGenerationProgress";
 import type {
   BeatCardData,
   EmotionPreset,
@@ -957,53 +958,22 @@ export const DirectorStudio: React.FC<Props> = ({
         </div>
 
         {/* Live Render Progress Strip */}
-        {jobProgress && (rendering || jobProgress.status === "failed") && (
-          <div
-            className={`px-4 sm:px-6 py-3 border-b space-y-2 ${
-              jobProgress.status === "failed"
-                ? "bg-rose-50 border-rose-200 text-rose-800"
-                : "bg-white border-[#E3DDD2] text-[#171614]"
-            }`}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-medium truncate">{jobProgress.message}</span>
-              <div className="flex items-center gap-3 font-mono text-[11px] shrink-0">
-                {jobProgress.etaRemainingSec !== undefined && rendering && (
-                  <span className="text-stone-500">{formatEtaDuration(jobProgress.etaRemainingSec)} left</span>
-                )}
-                <span className="font-semibold">{jobProgress.percent}%</span>
-              </div>
-            </div>
-            <div className="h-1.5 w-full rounded-sm bg-[#EAE4D8] overflow-hidden">
-              <div
-                className="h-full bg-[#C84B31] transition-all duration-300"
-                style={{ width: `${Math.max(4, jobProgress.percent)}%` }}
+        {rendering && (
+          <div className="px-4 sm:px-6 py-3 border-b border-[#E3DDD2] bg-[#FAF8F4]">
+            <div className="max-w-3xl mx-auto">
+              <VoiceGenerationProgress
+                progress={jobProgress}
+                voiceName={primaryVoice?.name}
+                estTotalSec={stats.estRenderSec}
+                accelerator={health?.performance?.accelerator}
               />
             </div>
-            {jobProgress.beatTotal > 1 && rendering && (
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {Array.from({ length: jobProgress.beatTotal }, (_, i) => {
-                  const num = i + 1;
-                  const done = num < jobProgress.beatIndex || jobProgress.status === "mastering";
-                  const active = num === jobProgress.beatIndex && jobProgress.status === "running";
-                  return (
-                    <span
-                      key={num}
-                      className={`text-[10px] font-mono px-2 py-0.5 rounded border inline-flex items-center gap-1 ${
-                        done
-                          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                          : active
-                            ? "bg-[#C84B31] border-[#C84B31] text-white"
-                            : "bg-[#F3EFE7] border-[#E3DDD2] text-stone-500"
-                      }`}
-                    >
-                      {done && <Check className="w-2.5 h-2.5" />}
-                      Beat {num}
-                    </span>
-                  );
-                })}
-              </div>
-            )}
+          </div>
+        )}
+
+        {!rendering && jobProgress?.status === "failed" && (
+          <div className="px-4 sm:px-6 py-3 border-b bg-rose-50 border-rose-200 text-rose-800 text-xs font-medium">
+            {jobProgress.message}
           </div>
         )}
 

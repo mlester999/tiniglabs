@@ -159,8 +159,9 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
     status: "queued",
     beatIndex: 0,
     beatTotal: 1,
-    percent: 0,
-    message: "Preparing Director Mode script...",
+    percent: 4,
+    elapsedSec: 0,
+    message: "Preparing your Filipino script...",
   };
 
   const job: ActiveJob = {
@@ -263,6 +264,15 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
             ? fpsSamples.reduce((a, b) => a + b, 0) / fpsSamples.length
             : fallbackFps;
 
+        const initialEta = Math.max(4, Math.round((remainingBefore / Math.max(0.1, avgFpsSoFar)) * 1.18));
+        const basePct =
+          beatIdx === 1
+            ? 8
+            : Math.min(90, Math.max(18, Math.round((completedEstFrames / Math.max(1, totalEstFrames)) * 88) + 8));
+        const linePrefix = parsed.beatCount > 1 ? `Line ${beatIdx} of ${parsed.beatCount}: ` : "";
+        const deviceLabel = cfg.vkDevice === "cpu" ? "CPU" : "GPU";
+        let gotFirstFrame = false;
+
         emit({
           jobId,
           status: "running",
@@ -271,46 +281,90 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
           beatText: item.text.slice(0, 90),
           beatCue: item.emotionId || "natural",
           elapsedSec: Math.round((Date.now() - t0) / 1000),
-          etaRemainingSec: Math.max(3, Math.round((remainingBefore / Math.max(0.1, avgFpsSoFar)) * 1.18)),
-          percent: Math.min(92, Math.round((completedEstFrames / Math.max(1, totalEstFrames)) * 90)),
-          message: `Generating beat ${beatIdx}/${parsed.beatCount}${item.emotionId ? ` [${item.emotionId}]` : ""} (${cfg.vkDevice === "cpu" ? "CPU" : `Vulkan ${cfg.vkDevice}`})...`,
+          etaRemainingSec: initialEta,
+          percent: basePct,
+          message:
+            beatIdx === 1
+              ? `Loading Filipino AI voice model on your ${deviceLabel}...`
+              : `${linePrefix}Warming up voice expression...`,
         });
 
-        await runLlamaTts({
-          llamaTtsPath: cfg.llamaTtsPath,
-          modelPath: cfg.modelPath,
-          mmprojPath: cfg.mmprojPath,
-          vkDevice: cfg.vkDevice,
-          prompt,
-          speakerFile,
-          seed: baseSeed + beatIdx - 1,
-          temp,
-          outputWav: rawBeat,
-          signal: ac.signal,
-          onFrame: (frames, fps) => {
-            if (fps > 0.05) fpsSamples.push(fps);
-            const liveFps = fps > 0.05 ? fps : avgFpsSoFar;
-            const beatFrac = Math.min(0.96, frames / estFrames);
-            const doneFrames = completedEstFrames + beatFrac * estFrames;
-            const remFrames = Math.max(2, totalEstFrames - doneFrames);
-            const etaSec = Math.max(2, Math.round((remFrames / Math.max(0.1, liveFps)) * 1.15));
-            const pct = Math.min(92, Math.round((doneFrames / Math.max(1, totalEstFrames)) * 90));
-            emit({
-              jobId,
-              status: "running",
-              beatIndex: beatIdx,
-              beatTotal: parsed.beatCount,
-              beatText: item.text.slice(0, 90),
-              beatCue: item.emotionId || "natural",
-              framesGenerated: frames,
-              framesPerSec: fps,
-              elapsedSec: Math.round((Date.now() - t0) / 1000),
-              etaRemainingSec: etaSec,
-              percent: pct,
-              message: `Beat ${beatIdx}/${parsed.beatCount} · ${frames} frames (${fps.toFixed(1)} f/s) · ~${etaSec}s left`,
-            });
-          },
-        });
+        // Smooth live heartbeat during initial model load so the bar never freezes at 0%
+        const warmupStart = Date.now();
+        const warmupTimer = setInterval(() => {
+          if (gotFirstFrame || ac.signal.aborted) return;
+          const waitSec = Math.round((Date.now() - warmupStart) / 1000);
+          const elapsed = Math.round((Date.now() - t0) / 1000);
+          const warmPct =
+            beatIdx === 1
+              ? Math.min(18, 8 + Math.round(waitSec * 0.9))
+              : Math.min(basePct + 4, basePct + Math.floor(waitSec / 3));
+          const remaining = Math.max(3, initialEta - waitSec);
+          const warmMsg =
+            beatIdx === 1
+              ? waitSec < 4
+                ? `Loading Filipino AI voice model on your ${deviceLabel}...`
+                : waitSec < 8
+                  ? "Matching speaker tone and natural phrasing..."
+                  : "Starting Studio HD voice synthesis..."
+              : `${linePrefix}Preparing next line...`;
+          emit({
+            jobId,
+            status: "running",
+            beatIndex: beatIdx,
+            beatTotal: parsed.beatCount,
+            beatText: item.text.slice(0, 90),
+            beatCue: item.emotionId || "natural",
+            elapsedSec: elapsed,
+            etaRemainingSec: remaining,
+            percent: warmPct,
+            message: warmMsg,
+          });
+        }, 1000);
+
+        try {
+          await runLlamaTts({
+            llamaTtsPath: cfg.llamaTtsPath,
+            modelPath: cfg.modelPath,
+            mmprojPath: cfg.mmprojPath,
+            vkDevice: cfg.vkDevice,
+            prompt,
+            speakerFile,
+            seed: baseSeed + beatIdx - 1,
+            temp,
+            outputWav: rawBeat,
+            signal: ac.signal,
+            onFrame: (frames, fps) => {
+              gotFirstFrame = true;
+              if (fps > 0.05) fpsSamples.push(fps);
+              const liveFps = fps > 0.05 ? fps : avgFpsSoFar;
+              const beatFrac = Math.min(0.96, frames / estFrames);
+              const doneFrames = completedEstFrames + beatFrac * estFrames;
+              const remFrames = Math.max(2, totalEstFrames - doneFrames);
+              const etaSec = Math.max(2, Math.round((remFrames / Math.max(0.1, liveFps)) * 1.15));
+              const pct = Math.min(92, Math.max(19, Math.round(18 + (doneFrames / Math.max(1, totalEstFrames)) * 74)));
+              emit({
+                jobId,
+                status: "running",
+                beatIndex: beatIdx,
+                beatTotal: parsed.beatCount,
+                beatText: item.text.slice(0, 90),
+                beatCue: item.emotionId || "natural",
+                framesGenerated: frames,
+                framesPerSec: fps,
+                elapsedSec: Math.round((Date.now() - t0) / 1000),
+                etaRemainingSec: etaSec,
+                percent: pct,
+                message:
+                  parsed.beatCount > 1
+                    ? `Speaking line ${beatIdx} of ${parsed.beatCount} with natural phrasing...`
+                    : "Speaking your Tagalog script with natural tone...",
+              });
+            },
+          });
+        } finally {
+          clearInterval(warmupTimer);
+        }
 
         completedEstFrames += estFrames;
 
@@ -338,10 +392,12 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
         status: "mastering",
         beatIndex: parsed.beatCount,
         beatTotal: parsed.beatCount,
-        percent: 94,
+        elapsedSec: Math.round((Date.now() - t0) / 1000),
+        etaRemainingSec: 1,
+        percent: 95,
         message: mastering.enabled
-          ? `Applying studio mastering & de-esser (${mastering.preset})...`
-          : "Exporting raw 48 kHz WAV...",
+          ? 'Applying Sound Polish & smoothing "S" sounds...'
+          : "Finalizing Studio HD audio...",
       });
 
       if (concatFiles.length === 1) {
@@ -386,8 +442,10 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
         status: "completed",
         beatIndex: parsed.beatCount,
         beatTotal: parsed.beatCount,
+        elapsedSec,
+        etaRemainingSec: 0,
         percent: 100,
-        message: `Done in ${elapsedSec}s (${probe.durationSec}s audio)`,
+        message: `Ready! Created ${probe.durationSec}s Studio HD voiceover`,
         record,
       });
 

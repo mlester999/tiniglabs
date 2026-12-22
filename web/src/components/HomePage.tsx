@@ -28,6 +28,7 @@ import {
   PlatformEmblem,
   VoicePlate,
 } from "./StudioVisualizer";
+import { VoiceGenerationProgress } from "./VoiceGenerationProgress";
 import type {
   HardwareHealth,
   IntegrationSnippets,
@@ -654,12 +655,12 @@ export const HomePage: React.FC<Props> = ({
 
                         <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFEAE0]">
                           {isThisPlaying ? (
-                            <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 text-[#C84B31] font-mono text-[10px] font-semibold inline-flex items-center gap-1.5">
+                            <span className="h-7 px-2.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[#C84B31] font-mono text-[10.5px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
                               <LiveEqBars colorClass="bg-[#C84B31]" />
-                              <span>Playing sample</span>
+                              <span>Playing</span>
                             </span>
                           ) : (
-                            <span className="px-2 py-0.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 truncate">
+                            <span className="h-7 px-2.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 inline-flex items-center truncate">
                               {v.category}
                             </span>
                           )}
@@ -845,19 +846,14 @@ export const HomePage: React.FC<Props> = ({
                     </div>
                   )}
 
-                  {rendering && progress && (
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-stone-600">
-                        <span className="truncate">{progress.message}</span>
-                        <span>{progress.percent}%</span>
-                      </div>
-                      <div className="h-1.5 bg-[#E3DDD2] rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-[#C84B31] transition-all duration-300"
-                          style={{ width: `${Math.max(6, progress.percent)}%` }}
-                        />
-                      </div>
-                    </div>
+                  {rendering && (
+                    <VoiceGenerationProgress
+                      progress={progress}
+                      voiceName={selectedVoice?.name}
+                      estTotalSec={estRenderSec}
+                      accelerator={perf?.accelerator}
+                      compact
+                    />
                   )}
 
                   {err && (
