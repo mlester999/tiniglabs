@@ -34,7 +34,6 @@ interface Props {
   voices: VoiceProfile[];
   templates: ScriptTemplate[];
   health: HardwareHealth | null;
-  hardwareScanning?: boolean;
   integrations: IntegrationSnippets | null;
   playback: ActivePlayback;
   onOpenStudio: (voiceId?: string, initialScript?: string) => void;
@@ -85,7 +84,6 @@ export const HomePage: React.FC<Props> = ({
   voices,
   templates,
   health,
-  hardwareScanning = false,
   integrations,
   playback,
   onOpenStudio,
@@ -260,23 +258,6 @@ export const HomePage: React.FC<Props> = ({
             <ShieldCheck className="w-3 h-3 text-emerald-700 shrink-0" />
             <span>Commercial &amp; Monetization Safe</span>
           </span>
-          {hardwareScanning ? (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E3DDD2] text-[10.5px] font-mono text-stone-600 truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live shrink-0" />
-              <span className="truncate">Analyzing hardware...</span>
-              <span className="text-stone-400">·</span>
-              <span className="font-semibold text-[#171614]">0/100</span>
-            </span>
-          ) : (
-            perf && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10.5px] font-mono text-emerald-950 truncate">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                <span className="truncate font-semibold">{perf.acceleratorName}</span>
-                <span className="text-emerald-700/60">·</span>
-                <span className="font-bold text-emerald-950">{perf.score}/100</span>
-              </span>
-            )
-          )}
         </div>
 
         <button

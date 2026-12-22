@@ -535,7 +535,6 @@ export const App: React.FC = () => {
                 voices={voices}
                 templates={templates}
                 health={health}
-                hardwareScanning={hardwareScanning}
                 integrations={integrations}
                 onOpenStudio={handleOpenStudioWith}
                 onLoadTemplate={(tpl) => {
