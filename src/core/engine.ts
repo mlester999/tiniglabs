@@ -63,7 +63,7 @@ function makeTitle(script: string, explicit?: string): string {
   return cleaned.slice(0, 56) + (cleaned.length > 56 ? "..." : "") || "Untitled Voiceover";
 }
 
-function runLlamaTts(params: {
+function runLlamaTtsOnce(params: {
   llamaTtsPath: string;
   modelPath: string;
   mmprojPath: string;
@@ -72,17 +72,19 @@ function runLlamaTts(params: {
   speakerFile?: string;
   seed: number;
   temp: number;
+  disableFlashAttn?: boolean;
   outputWav: string;
   signal: AbortSignal;
   onFrame: (frames: number, fps: number) => void;
 }): Promise<void> {
   return new Promise((resolve, reject) => {
     const isCpu = params.vkDevice === "cpu";
+    const useFa = !isCpu && !params.disableFlashAttn;
     const args = [
       "-m", params.modelPath,
       "-mm", params.mmprojPath,
       "-ngl", isCpu ? "0" : "99",
-      "-fa", isCpu ? "off" : "on",
+      "-fa", useFa ? "on" : "off",
       "-s", String(params.seed),
       "--temp", String(params.temp),
       "-p", params.prompt,
@@ -152,6 +154,33 @@ function runLlamaTts(params: {
       }
     });
   });
+}
+
+async function runLlamaTts(params: {
+  llamaTtsPath: string;
+  modelPath: string;
+  mmprojPath: string;
+  vkDevice: string;
+  prompt: string;
+  speakerFile?: string;
+  seed: number;
+  temp: number;
+  outputWav: string;
+  signal: AbortSignal;
+  onFrame: (frames: number, fps: number) => void;
+}): Promise<void> {
+  try {
+    await runLlamaTtsOnce(params);
+  } catch (err: unknown) {
+    if (params.signal.aborted) throw err;
+    const msg = err instanceof Error ? err.message : String(err);
+    const isTransientVulkan = /GGML_ASSERT|alloc|3221226505|vulkan|out of memory/i.test(msg);
+    if (!isTransientVulkan) throw err;
+    // Brief GPU VRAM cooldown, then retry once with Flash Attention off for stability on 6-8 GB GPUs
+    await new Promise((r) => setTimeout(r, 2000));
+    if (params.signal.aborted) throw new Error("Render cancelled by user");
+    await runLlamaTtsOnce({ ...params, disableFlashAttn: true });
+  }
 }
 
 export function startRenderJob(request: RenderRequest): ActiveJob {
@@ -355,6 +384,10 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
         }, 1000);
 
         try {
+          if (beatIdx > 1 && cfg.vkDevice !== "cpu") {
+            // Brief VRAM cooldown between consecutive GPU beats prevents Vulkan allocator pressure
+            await new Promise((r) => setTimeout(r, 900));
+          }
           await runLlamaTts({
             llamaTtsPath: cfg.llamaTtsPath,
             modelPath: cfg.modelPath,

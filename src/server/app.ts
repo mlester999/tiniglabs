@@ -285,7 +285,7 @@ export function createApp() {
   app.get("/api/voices", (_req: Request, res: Response) => {
     const voices = listVoices().map((v) => ({
       ...v,
-      audioUrl: `/api/voices/${encodeURIComponent(v.id)}/audio`,
+      audioUrl: `/api/voices/${encodeURIComponent(v.id)}/audio${v.previewPath ? "?v=3" : ""}`,
       avatarUrl: v.avatarPath ? `/api/voices/${encodeURIComponent(v.id)}/avatar?v=2` : undefined,
     }));
     res.json(voices);
@@ -294,11 +294,15 @@ export function createApp() {
   app.get("/api/voices/:id/audio", (req: Request, res: Response) => {
     const id = String(req.params.id);
     const voice = getVoice(id);
-    if (!voice || !fs.existsSync(voice.audioPath)) {
+    const targetAudio =
+      voice?.previewPath && fs.existsSync(voice.previewPath)
+        ? voice.previewPath
+        : voice?.audioPath;
+    if (!voice || !targetAudio || !fs.existsSync(targetAudio)) {
       res.status(404).json({ error: "Voice audio not found" });
       return;
     }
-    res.sendFile(path.resolve(voice.audioPath), { dotfiles: "allow" });
+    res.sendFile(path.resolve(targetAudio), { dotfiles: "allow" });
   });
 
   app.get("/api/voices/:id/avatar", (req: Request, res: Response) => {

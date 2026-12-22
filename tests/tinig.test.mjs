@@ -167,8 +167,10 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
 
     const voiceAudioRes = await fetch(`${srv.url}/api/voices/arturo/audio`);
     assert.equal(voiceAudioRes.status, 200);
+    assert.match(voiceAudioRes.headers.get("content-type") || "", /audio\/mpeg|audio\/wav/);
     assert.ok(Number(voiceAudioRes.headers.get("content-length") || 0) > 10000);
     await voiceAudioRes.body?.cancel();
+    assert.ok(voices.filter((v) => v.builtin).every((v) => v.audioUrl.includes("?v=3")), "All 13 built-in voices should serve upgraded expressive previews");
 
     const avatarRes = await fetch(`${srv.url}/api/voices/jomar/avatar`);
     assert.equal(avatarRes.status, 200);

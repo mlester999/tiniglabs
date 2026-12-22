@@ -57,6 +57,7 @@ function loadBuiltinVoices(): VoiceProfile[] {
   return entries
     .map((e) => {
       const candidateAvatar = path.join(dir, "avatars", `${e.id}.webp`);
+      const candidatePreview = path.join(dir, "previews", `${e.id}.mp3`);
       return {
         id: e.id,
         name: e.name,
@@ -69,6 +70,7 @@ function loadBuiltinVoices(): VoiceProfile[] {
         defaultMastering: e.defaultMastering,
         defaultEmotion: e.defaultEmotion,
         audioPath: path.join(dir, e.file),
+        previewPath: fs.existsSync(candidatePreview) ? candidatePreview : undefined,
         avatarPath: fs.existsSync(candidateAvatar) ? candidateAvatar : undefined,
         builtin: true,
         commercialSafe: e.commercialSafe,
