@@ -11,26 +11,47 @@ import type { PerformanceTier, SystemPerformanceProfile } from "../types";
 
 export function formatEtaDuration(seconds: number): string {
   const s = Math.max(1, Math.round(seconds));
-  if (s < 60) return `~${s}s`;
+  if (s < 60) return `${s}s`;
   const m = Math.floor(s / 60);
   const rem = s % 60;
-  return rem === 0 ? `~${m}m` : `~${m}m ${rem}s`;
+  return rem === 0 ? `${m}m` : `${m}m ${rem}s`;
 }
 
 export function tierStyle(tier: PerformanceTier): {
   bar: string;
   dot: string;
   text: string;
+  badge: string;
 } {
   switch (tier) {
     case "fast":
-      return { bar: "bg-emerald-700", dot: "bg-emerald-600", text: "text-emerald-800" };
+      return {
+        bar: "bg-emerald-700",
+        dot: "bg-emerald-600",
+        text: "text-emerald-800",
+        badge: "bg-emerald-50 border-emerald-200 text-emerald-800",
+      };
     case "decent":
-      return { bar: "bg-[#A87C2D]", dot: "bg-[#A87C2D]", text: "text-[#8A6320]" };
+      return {
+        bar: "bg-[#A87C2D]",
+        dot: "bg-[#A87C2D]",
+        text: "text-[#8A6320]",
+        badge: "bg-amber-50 border-amber-200 text-[#8A6320]",
+      };
     case "slow":
-      return { bar: "bg-[#C84B31]", dot: "bg-[#C84B31]", text: "text-[#C84B31]" };
+      return {
+        bar: "bg-[#C84B31]",
+        dot: "bg-[#C84B31]",
+        text: "text-[#C84B31]",
+        badge: "bg-orange-50 border-orange-200 text-[#C84B31]",
+      };
     default:
-      return { bar: "bg-rose-600", dot: "bg-rose-600", text: "text-rose-700" };
+      return {
+        bar: "bg-rose-600",
+        dot: "bg-rose-600",
+        text: "text-rose-700",
+        badge: "bg-rose-50 border-rose-200 text-rose-700",
+      };
   }
 }
 
@@ -49,6 +70,17 @@ export const HardwareReadinessMini: React.FC<{
 }> = ({ perf, ready, onClick, scriptAudioSec }) => {
   const st = tierStyle(perf.tier);
   const estRenderSec = scriptAudioSec ? Math.max(4, Math.round(scriptAudioSec * perf.estRtf)) : null;
+  const accelBadge =
+    perf.accelerator === "gpu" ? "GPU" : perf.accelerator === "igpu" ? "iGPU" : "CPU";
+  const shortTierBadge = !ready
+    ? "Setup"
+    : perf.tier === "fast"
+      ? "Fast GPU"
+      : perf.tier === "decent"
+        ? "Decent"
+        : perf.tier === "slow"
+          ? "CPU Mode"
+          : "Limited";
 
   return (
     <div
@@ -58,13 +90,18 @@ export const HardwareReadinessMini: React.FC<{
       }`}
     >
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <span className={`w-2 h-2 rounded-full shrink-0 ${ready ? st.dot : "bg-[#C84B31]"}`} />
-          <span className="text-[11px] font-semibold text-[#171614] truncate">
-            {ready ? perf.tierLabel : "Setup Required"}
-          </span>
-        </div>
-        <span className="text-[11px] font-mono text-stone-500 shrink-0">{perf.score}/100</span>
+        <span
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold uppercase tracking-wide shrink-0 ${
+            ready ? st.badge : "bg-orange-50 border-orange-200 text-[#C84B31]"
+          }`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ready ? st.dot : "bg-[#C84B31]"}`} />
+          {shortTierBadge}
+        </span>
+        <span className="text-[11px] font-mono font-semibold text-[#171614] shrink-0">
+          {perf.score}
+          <span className="text-stone-400 font-normal">/100</span>
+        </span>
       </div>
 
       <div className="space-y-1.5">
@@ -74,23 +111,35 @@ export const HardwareReadinessMini: React.FC<{
             style={{ width: `${Math.max(8, perf.score)}%` }}
           />
         </div>
-        <div className="flex items-center justify-between text-[10px] font-mono text-stone-500 gap-2">
-          <span className="truncate flex items-center gap-1">
-            <Cpu className="w-3 h-3 shrink-0" />
-            {perf.accelerator === "cpu" ? `CPU (${perf.cpuCores}T)` : perf.acceleratorName}
+        <div className="flex items-center justify-between gap-1.5 text-[10px] text-stone-600">
+          <span className="truncate flex items-center gap-1 font-medium">
+            <Cpu className="w-3 h-3 shrink-0 text-stone-400" />
+            {perf.accelerator === "cpu" ? `CPU (${perf.cpuCores} Threads)` : perf.acceleratorName}
           </span>
-          <span className="shrink-0">~{perf.estRtf}×</span>
+          <span className="px-1.5 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] font-mono text-[9.5px] font-semibold text-[#171614] shrink-0">
+            {accelBadge}
+          </span>
         </div>
       </div>
 
-      {estRenderSec !== null && (
+      {estRenderSec !== null ? (
         <div className="pt-2 border-t border-[#ECE7DD] flex items-center justify-between text-[11px]">
           <span className="text-stone-500 flex items-center gap-1">
-            <Timer className="w-3 h-3" />
-            Script ETA
+            <Timer className="w-3 h-3 text-[#C84B31]" />
+            Est. Render
           </span>
-          <span className="font-mono font-semibold text-[#171614]">
+          <span className="px-2 py-0.5 rounded bg-[#F3EFE7] font-mono text-[11px] font-semibold text-[#171614]">
             {formatEtaDuration(estRenderSec)}
+          </span>
+        </div>
+      ) : (
+        <div className="pt-2 border-t border-[#ECE7DD] flex items-center justify-between text-[10px] text-stone-500">
+          <span className="flex items-center gap-1">
+            <Timer className="w-3 h-3 text-[#C84B31]" />
+            15s Reel Render
+          </span>
+          <span className="px-1.5 py-0.5 rounded bg-[#F3EFE7] font-mono font-semibold text-[#171614]">
+            {formatEtaDuration(perf.estimates.reel15sSec)}
           </span>
         </div>
       )}
@@ -108,25 +157,28 @@ export const HardwareBenchmarkDeck: React.FC<{
     <div className="rounded-2xl surface-console overflow-hidden">
       <div className="p-5 sm:p-6 border-b border-[#E3DDD2] bg-[#F7F4ED]">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-          <div className="space-y-1.5 max-w-xl">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
-              <span className={`inline-flex items-center gap-1.5 font-semibold ${st.text}`}>
+          <div className="space-y-2 max-w-xl">
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+              <span
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border font-semibold uppercase tracking-wide ${st.badge}`}
+              >
                 <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
                 {perf.tierLabel}
               </span>
-              <span className="text-stone-300">·</span>
-              <span className="text-stone-500">
+              <span className="px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] text-stone-700 font-medium">
                 {perf.accelerator === "gpu"
                   ? "Discrete GPU"
                   : perf.accelerator === "igpu"
                     ? "Integrated GPU"
                     : "CPU Fallback"}
               </span>
+              <span className="px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] text-stone-700 font-medium">
+                48 kHz Ready
+              </span>
               {perf.calibrated && (
-                <>
-                  <span className="text-stone-300">·</span>
-                  <span className="text-[#171614]">Calibrated {perf.estFps} f/s</span>
-                </>
+                <span className="px-2 py-0.5 rounded-md bg-[#171614] text-[#FAF8F4] font-medium">
+                  Calibrated {perf.estFps} f/s
+                </span>
               )}
             </div>
             <h2 className="font-editorial text-2xl sm:text-[28px] leading-tight text-[#171614]">
@@ -201,12 +253,17 @@ export const HardwareBenchmarkDeck: React.FC<{
         </div>
 
         <div className="lg:col-span-5 flex flex-col justify-between rounded-xl bg-[#F3EFE7] border border-[#E3DDD2] p-4 space-y-3">
-          <div>
-            <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-stone-600">
-              Estimated Render Times
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="text-[11px] font-mono font-semibold uppercase tracking-[0.12em] text-stone-600">
+                Estimated Render Times
+              </div>
+              <span className="px-2 py-0.5 rounded bg-white border border-[#DCD5C8] text-[10px] font-mono font-semibold text-[#171614]">
+                Local
+              </span>
             </div>
-            <p className="text-[11px] text-stone-600 mt-1">
-              On <span className="text-[#171614] font-semibold">{perf.acceleratorName}</span> (~{perf.estRtf}× audio)
+            <p className="text-[11px] text-stone-600">
+              Running on <span className="text-[#171614] font-semibold">{perf.acceleratorName}</span>
             </p>
           </div>
 
@@ -214,11 +271,16 @@ export const HardwareBenchmarkDeck: React.FC<{
             <EtaRow label="15s Short Hook / Reel" time={formatEtaDuration(perf.estimates.reel15sSec)} />
             <EtaRow label="45s Full Story Reel" time={formatEtaDuration(perf.estimates.reel45sSec)} />
             <EtaRow label="3-min YouTube Video" time={formatEtaDuration(perf.estimates.video3mSec)} />
-            <EtaRow label="EQ / De-Esser Re-Master" time="< 0.5s" accent />
+            <EtaRow label="EQ / De-Esser Re-Master" time="Under 0.5s" accent />
           </div>
 
-          <div className="text-[10px] font-mono text-stone-500 pt-1">
-            RAM {perf.ramFreeGb}/{perf.ramTotalGb} GB free · {perf.cpuCores} CPU threads
+          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+            <span className="px-2 py-0.5 rounded bg-white border border-[#E3DDD2] text-[10px] font-mono text-stone-600">
+              RAM {perf.ramFreeGb}/{perf.ramTotalGb} GB free
+            </span>
+            <span className="px-2 py-0.5 rounded bg-white border border-[#E3DDD2] text-[10px] font-mono text-stone-600">
+              {perf.cpuCores} CPU threads
+            </span>
           </div>
         </div>
       </div>
@@ -232,8 +294,14 @@ const EtaRow: React.FC<{ label: string; time: string; accent?: boolean }> = ({
   accent,
 }) => (
   <div className="flex items-center justify-between py-2 text-xs">
-    <span className="text-stone-600">{label}</span>
-    <span className={`font-mono font-semibold ${accent ? "text-[#C84B31]" : "text-[#171614]"}`}>
+    <span className="text-stone-700">{label}</span>
+    <span
+      className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold ${
+        accent
+          ? "bg-emerald-50 border border-emerald-200 text-emerald-800"
+          : "bg-white border border-[#E3DDD2] text-[#171614]"
+      }`}
+    >
       {time}
     </span>
   </div>

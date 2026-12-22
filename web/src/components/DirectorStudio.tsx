@@ -479,6 +479,7 @@ export const DirectorStudio: React.FC<Props> = ({
                   <div className="flex items-center gap-2.5 min-w-0">
                     <VoicePlate
                       id={primaryVoice.id}
+                      avatarUrl={primaryVoice.avatarUrl}
                       size="md"
                       selected
                       playing={playback.playing && playback.audioUrl === primaryVoice.audioUrl}
@@ -526,8 +527,16 @@ export const DirectorStudio: React.FC<Props> = ({
                   </button>
                 </div>
                 <VoiceSignatureWave seed={primaryVoice.id} active height={24} />
-                <div className="text-[11px] font-mono text-stone-400">
-                  48 kHz · {primaryVoice.ageGroup} · {primaryVoice.gender} · Apache-2.0
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono font-semibold text-[#171614]">
+                    48 kHz
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-600">
+                    {primaryVoice.ageGroup}
+                  </span>
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-mono text-emerald-800">
+                    Apache-2.0
+                  </span>
                 </div>
               </div>
             )}
@@ -553,7 +562,7 @@ export const DirectorStudio: React.FC<Props> = ({
                         {active && (
                           <span className="absolute left-0 inset-y-2 w-[2.5px] rounded-r bg-[#C84B31]" />
                         )}
-                        <VoicePlate id={v.id} size="sm" selected={active} />
+                        <VoicePlate id={v.id} avatarUrl={v.avatarUrl} size="sm" selected={active} />
                         <div className="min-w-0 flex-1">
                           <div className="text-xs font-semibold text-[#171614] truncate">{v.name}</div>
                           <div className="text-[11px] text-stone-500 truncate">{v.subtitle}</div>
@@ -823,7 +832,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 title="Change main Filipino voice"
                 className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-[#FAF8F4] hover:bg-[#F3EFE7] border border-[#E3DDD2] transition cursor-pointer shrink-0"
               >
-                <VoicePlate id={primaryVoice.id} size="xs" />
+                <VoicePlate id={primaryVoice.id} avatarUrl={primaryVoice.avatarUrl} size="xs" />
                 <span className="text-xs font-semibold text-[#171614] max-w-[125px] truncate">
                   {primaryVoice.name}
                 </span>
@@ -848,14 +857,16 @@ export const DirectorStudio: React.FC<Props> = ({
               ))}
             </select>
 
-            <div className="hidden md:flex items-center gap-1.5 text-[11px] font-mono text-stone-500 px-1.5 py-1">
-              <span>{stats.beatCount} beats</span>
-              <span className="text-stone-300">·</span>
-              <span>~{stats.estSec}s</span>
-              <span className="text-stone-300">·</span>
-              <span className="text-[#171614] font-semibold inline-flex items-center gap-1">
-                <Timer className="w-3 h-3 text-[#C84B31]" />
-                ETA {formatEtaDuration(stats.estRenderSec)}
+            <div className="hidden md:flex items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+                {stats.beatCount} {stats.beatCount === 1 ? "beat" : "beats"}
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+                {Math.round(stats.estSec)}s audio
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10.5px] font-mono font-semibold text-[#C84B31] inline-flex items-center gap-1">
+                <Timer className="w-3 h-3" />
+                Est. {formatEtaDuration(stats.estRenderSec)}
               </span>
             </div>
           </div>

@@ -37,6 +37,7 @@ export interface VoiceProfile {
   defaultEmotion: string;
   audioPath: string;
   audioUrl: string;
+  avatarUrl?: string;
   builtin: boolean;
   commercialSafe: boolean;
   pinned?: boolean;

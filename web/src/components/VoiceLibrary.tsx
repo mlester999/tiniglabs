@@ -241,19 +241,33 @@ export const VoiceLibrary: React.FC<Props> = ({
                     )}
 
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between text-[10px] font-mono text-stone-400">
-                        <span>CH {meta.channel} · {v.id.toUpperCase()}</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono font-semibold text-stone-600">
+                          CH {meta.channel} · {v.id.toUpperCase()}
+                        </span>
                         {isThisPlaying ? (
-                          <span className="text-[#C84B31] font-semibold">● PLAYING</span>
+                          <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10px] font-mono text-[#C84B31] font-semibold">
+                            ● PLAYING
+                          </span>
                         ) : v.pinned ? (
-                          <span className="text-[#A87C2D] font-semibold">★ STUDIO PICK</span>
+                          <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[10px] font-mono text-[#8A6320] font-semibold">
+                            ★ STUDIO PICK
+                          </span>
                         ) : (
-                          <span>{v.ageGroup} · {v.gender}</span>
+                          <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-500">
+                            {v.ageGroup}
+                          </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-3 min-w-0">
-                        <VoicePlate id={v.id} size="md" selected={v.pinned} playing={isThisPlaying} />
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <VoicePlate
+                          id={v.id}
+                          avatarUrl={v.avatarUrl}
+                          size="md"
+                          selected={v.pinned}
+                          playing={isThisPlaying}
+                        />
                         <div className="min-w-0">
                           <h3 className="text-sm font-semibold text-[#171614] truncate">{v.name}</h3>
                           <div className="text-xs text-stone-500 truncate">{v.subtitle}</div>
@@ -264,8 +278,13 @@ export const VoiceLibrary: React.FC<Props> = ({
 
                       <p className="text-xs text-stone-600 leading-relaxed">{v.description}</p>
 
-                      <div className="text-[10px] font-mono uppercase tracking-wider text-stone-400">
-                        {v.category}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-600">
+                          {v.category}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-500">
+                          48 kHz
+                        </span>
                       </div>
                     </div>
 

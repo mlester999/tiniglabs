@@ -200,6 +200,7 @@ export function createApp() {
     const voices = listVoices().map((v) => ({
       ...v,
       audioUrl: `/api/voices/${encodeURIComponent(v.id)}/audio`,
+      avatarUrl: v.avatarPath ? `/api/voices/${encodeURIComponent(v.id)}/avatar` : undefined,
     }));
     res.json(voices);
   });
@@ -212,6 +213,17 @@ export function createApp() {
       return;
     }
     res.sendFile(path.resolve(voice.audioPath), { dotfiles: "allow" });
+  });
+
+  app.get("/api/voices/:id/avatar", (req: Request, res: Response) => {
+    const id = String(req.params.id);
+    const voice = getVoice(id);
+    if (!voice?.avatarPath || !fs.existsSync(voice.avatarPath)) {
+      res.status(404).json({ error: "Voice avatar not found" });
+      return;
+    }
+    res.setHeader("Cache-Control", "public, max-age=604800");
+    res.type("image/webp").sendFile(path.resolve(voice.avatarPath), { dotfiles: "allow" });
   });
 
   app.post("/api/voices/upload", upload.single("audio"), async (req: Request, res: Response) => {

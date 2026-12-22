@@ -46,14 +46,14 @@ const FEATURED_ORDER = [
   "arturo",
   "marco",
   "clarisse",
-  "lito",
   "ramon",
-  "ernesto",
-  "miggy",
-  "paolo",
   "dante",
+  "miggy",
   "benjie",
+  "ernesto",
+  "paolo",
   "bong",
+  "lito",
   "trixie",
 ];
 
@@ -129,9 +129,17 @@ export const HomePage: React.FC<Props> = ({
   }, [text]);
 
   const estRenderSec = useMemo(() => {
-    const rtf = perf?.estimatedRtf || 3.8;
+    const rtf = perf?.estRtf || 3.4;
     return Math.max(2, Math.round(estAudioSec * rtf));
-  }, [estAudioSec, perf?.estimatedRtf]);
+  }, [estAudioSec, perf?.estRtf]);
+
+  const formatShortSec = (sec: number) => {
+    const s = Math.max(1, Math.round(sec));
+    if (s < 60) return `${s}s`;
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return rem === 0 ? `${m}m` : `${m}m ${rem}s`;
+  };
 
   const copyText = (key: string, val: string) => {
     navigator.clipboard.writeText(val).catch(() => {});
@@ -225,22 +233,27 @@ export const HomePage: React.FC<Props> = ({
     <div className="flex-1 overflow-y-auto bg-[#FAF8F4]">
       {/* Top Broadcast Hardware Status Strip */}
       <div className="border-b border-[#E3DDD2] bg-[#F3EFE7] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <span className="inline-flex items-center gap-1.5 font-mono uppercase tracking-[0.08em] text-[#171614] font-semibold shrink-0">
-            <span className="w-2 h-2 rounded-full bg-[#C84B31] tally-live" />
+        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] font-mono text-[10px] uppercase tracking-[0.08em] text-[#171614] font-semibold shrink-0">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
             Local Studio
           </span>
-          <span className="text-[#C7BEB0]">|</span>
-          <span className="text-stone-600 truncate">
-            {perf
-              ? `100% Free · Runs on your local machine · ${perf.acceleratorName} (${perf.score}/100)`
-              : "100% Free · No payments · Runs locally on your machine"}
+          <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 font-mono text-[10px] font-semibold text-[#C84B31] shrink-0">
+            100% Free
           </span>
+          {perf && (
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700 truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+              <span className="truncate">{perf.acceleratorName}</span>
+              <span className="text-stone-400">·</span>
+              <span className="font-semibold text-[#171614]">{perf.score}/100</span>
+            </span>
+          )}
         </div>
 
         <button
           onClick={() => onOpenPage("settings")}
-          className="font-mono text-[11px] text-[#171614] hover:text-[#C84B31] flex items-center gap-1 transition cursor-pointer shrink-0"
+          className="px-2.5 py-0.5 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
         >
           <span>Hardware Benchmark</span>
           <ArrowRight className="w-3 h-3" />
@@ -304,16 +317,19 @@ export const HomePage: React.FC<Props> = ({
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 pt-2 text-[11px] font-mono text-stone-500">
-            <span>48.0 kHz WAV &amp; MP3</span>
-            <span className="text-stone-300">·</span>
-            <span>13 Named Voices</span>
-            <span className="text-stone-300">·</span>
-            <span className="text-[#C84B31] font-semibold">100% Free</span>
-            <span className="text-stone-300">·</span>
-            <span>Runs on Your Machine</span>
-            <span className="text-stone-300">·</span>
-            <span>Apache-2.0</span>
+          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
+            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-700">
+              48 kHz WAV &amp; MP3
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-700">
+              13 Named Voices
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[11px] font-mono font-semibold text-[#C84B31]">
+              100% Free · Local
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-700">
+              Apache-2.0
+            </span>
           </div>
         </div>
       </div>
@@ -443,21 +459,30 @@ export const HomePage: React.FC<Props> = ({
                           <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
                         )}
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <VoicePlate id={v.id} size="sm" selected={active} playing={isThisPlaying} />
+                          <VoicePlate
+                            id={v.id}
+                            avatarUrl={v.avatarUrl}
+                            size="sm"
+                            selected={active}
+                            playing={isThisPlaying}
+                          />
                           <div className="min-w-0">
                             <div className="text-[13px] font-semibold text-[#171614] truncate">
                               {v.name}
                             </div>
-                            <div className="text-[11px] truncate flex items-center gap-1.5">
+                            <div className="text-[11px] truncate flex items-center gap-1.5 mt-0.5">
                               {isThisPlaying ? (
-                                <span className="font-mono text-[#C84B31] font-semibold inline-flex items-center gap-1">
+                                <span className="px-1.5 py-0.5 rounded bg-[#C84B31]/10 text-[#C84B31] font-mono text-[10px] font-semibold inline-flex items-center gap-1">
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
                                   Playing
                                 </span>
                               ) : (
-                                <span className="text-stone-500 truncate">
-                                  CH {meta.channel} · {v.subtitle}
-                                </span>
+                                <>
+                                  <span className="px-1 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] font-mono text-[9.5px] font-semibold text-stone-600 shrink-0">
+                                    CH {meta.channel}
+                                  </span>
+                                  <span className="text-stone-500 truncate">{v.subtitle}</span>
+                                </>
                               )}
                             </div>
                           </div>
@@ -497,12 +522,17 @@ export const HomePage: React.FC<Props> = ({
                 <div className="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-4 bg-white">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono uppercase tracking-[0.1em] text-stone-500">
-                        Voiceover Script · Tagalog / Taglish
+                      <span className="text-[11px] font-mono uppercase tracking-[0.1em] text-stone-500 font-semibold">
+                        Voiceover Script
                       </span>
-                      <span className="text-[11px] font-mono text-stone-500">
-                        ~{estAudioSec}s read · Est. ~{estRenderSec}s render
-                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+                          {formatShortSec(estAudioSec)} audio
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCD5C8] text-[10.5px] font-mono font-semibold text-[#171614]">
+                          Est. {formatShortSec(estRenderSec)} on {perf?.accelerator === "cpu" ? "CPU" : "GPU"}
+                        </span>
+                      </div>
                     </div>
 
                     <textarea
@@ -536,7 +566,12 @@ export const HomePage: React.FC<Props> = ({
                   {selectedVoice && (
                     <div className="space-y-3">
                       <div className="flex items-center gap-3">
-                        <VoicePlate id={selectedVoice.id} size="md" selected />
+                        <VoicePlate
+                          id={selectedVoice.id}
+                          avatarUrl={selectedVoice.avatarUrl}
+                          size="md"
+                          selected
+                        />
                         <div className="min-w-0">
                           <div className="text-sm font-semibold text-[#171614] truncate">
                             {selectedVoice.name}

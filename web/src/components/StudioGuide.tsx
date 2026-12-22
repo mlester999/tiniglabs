@@ -157,7 +157,13 @@ export const StudioOnboardingModal: React.FC<{
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <VoicePlate id={v.id} size="sm" selected={selected} playing={isThisPlaying} />
+                        <VoicePlate
+                          id={v.id}
+                          avatarUrl={v.avatarUrl}
+                          size="sm"
+                          selected={selected}
+                          playing={isThisPlaying}
+                        />
                         <div className="min-w-0">
                           <div className="text-sm font-semibold text-[#171614] flex flex-wrap items-center gap-1.5 leading-snug">
                             <span className="truncate">{v.name}</span>

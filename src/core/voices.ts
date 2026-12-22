@@ -55,24 +55,28 @@ function loadBuiltinVoices(): VoiceProfile[] {
   if (!fs.existsSync(manifestPath)) return [];
   const entries = JSON.parse(fs.readFileSync(manifestPath, "utf8")) as BuiltinManifestEntry[];
   return entries
-    .map((e) => ({
-      id: e.id,
-      name: e.name,
-      subtitle: e.subtitle,
-      category: e.category,
-      language: e.language,
-      gender: e.gender,
-      ageGroup: e.ageGroup,
-      description: e.description,
-      defaultMastering: e.defaultMastering,
-      defaultEmotion: e.defaultEmotion,
-      audioPath: path.join(dir, e.file),
-      builtin: true,
-      commercialSafe: e.commercialSafe,
-      pinned: e.pinned,
-      sampleText: e.sampleText,
-      designPrompt: e.designPrompt,
-    }))
+    .map((e) => {
+      const candidateAvatar = path.join(dir, "avatars", `${e.id}.webp`);
+      return {
+        id: e.id,
+        name: e.name,
+        subtitle: e.subtitle,
+        category: e.category,
+        language: e.language,
+        gender: e.gender,
+        ageGroup: e.ageGroup,
+        description: e.description,
+        defaultMastering: e.defaultMastering,
+        defaultEmotion: e.defaultEmotion,
+        audioPath: path.join(dir, e.file),
+        avatarPath: fs.existsSync(candidateAvatar) ? candidateAvatar : undefined,
+        builtin: true,
+        commercialSafe: e.commercialSafe,
+        pinned: e.pinned,
+        sampleText: e.sampleText,
+        designPrompt: e.designPrompt,
+      };
+    })
     .filter((v) => fs.existsSync(v.audioPath));
 }
 

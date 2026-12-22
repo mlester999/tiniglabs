@@ -385,7 +385,7 @@ export function computePerformanceProfile(params: {
   } else {
     tier = "slow";
     tierLabel = "Decent / Slow · CPU Only";
-    headline = `Compatible on ${cpuCores}-thread CPU, but expect slower renders (~${Math.round(estRtf)}× audio length).`;
+    headline = `Compatible on ${cpuCores}-thread CPU. Renders a 15s clip in about ${Math.round(15 * estRtf)}s.`;
   }
 
   const checks: HardwareCheckItem[] = [
@@ -412,7 +412,7 @@ export function computePerformanceProfile(params: {
               ? "ok"
               : "warn",
       detail: activeGpu?.vramTotalMb
-        ? `${vramFreeMb ?? "?"} / ${vramTotalMb} MiB free (~3.5 GB needed)`
+        ? `${vramFreeMb ?? "?"} / ${vramTotalMb} MiB free (3.5 GB needed)`
         : `${ramFreeGb} / ${ramTotalGb} GB system RAM free`,
       percent: activeGpu?.vramTotalMb
         ? Math.min(100, Math.round(((vramFreeMb ?? vramTotalMb ?? 0) / 8192) * 100))
@@ -429,7 +429,7 @@ export function computePerformanceProfile(params: {
       id: "cpu",
       label: "CPU Threads",
       status: cpuCores >= 12 ? "great" : cpuCores >= 8 ? "ok" : "warn",
-      detail: `${cpuCores} logical cores · ${cpuModel.replace(/\s+/g, " ").slice(0, 38)}`,
+      detail: `${cpuCores} logical cores · ${cpuModel.replace(/\s+/g, " ").trim()}`,
       percent: Math.min(100, Math.round((cpuCores / 16) * 100)),
     },
     {
@@ -438,7 +438,7 @@ export function computePerformanceProfile(params: {
       status: runtimeReady ? "great" : "fail",
       detail: runtimeReady
         ? "48 kHz Q8_0 GGUF + BF16 mmproj + De-Esser ready"
-        : "Missing binary or GGUF weights (run `npx tinig setup`)",
+        : "Missing binary or GGUF weights (run `npx tiniglabs setup`)",
       percent: runtimeReady ? 100 : 20,
     },
   ];

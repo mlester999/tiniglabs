@@ -90,6 +90,12 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
     assert.ok(Number(voiceAudioRes.headers.get("content-length") || 0) > 10000);
     await voiceAudioRes.body?.cancel();
 
+    const avatarRes = await fetch(`${srv.url}/api/voices/jomar/avatar`);
+    assert.equal(avatarRes.status, 200);
+    assert.match(avatarRes.headers.get("content-type") || "", /image\/webp/);
+    assert.ok(Number(avatarRes.headers.get("content-length") || 0) > 2000);
+    await avatarRes.body?.cancel();
+
     const intg = await fetch(`${srv.url}/api/integrations`).then((r) => r.json());
     assert.equal(intg.tools.length, 8);
     assert.match(intg.codexToml, /\[mcp_servers\.tiniglabs\]/);

@@ -36,6 +36,7 @@ export interface VoiceProfile {
   defaultMastering: MasteringPresetId;
   defaultEmotion: string;
   audioPath: string;
+  avatarPath?: string;
   builtin: boolean;
   commercialSafe: boolean;
   pinned?: boolean;

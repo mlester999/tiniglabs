@@ -48,6 +48,7 @@
     "skills/",
     "voices/builtin/manifest.json",
     "voices/builtin/*.wav",
+    "voices/builtin/avatars/*.webp",
     "templates/",
     "INSTALL.md",
     "README.md",
