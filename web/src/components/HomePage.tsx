@@ -264,11 +264,11 @@ export const HomePage: React.FC<Props> = ({
             </span>
           ) : (
             perf && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700 truncate">
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10.5px] font-mono text-emerald-950 truncate">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-                <span className="truncate">{perf.acceleratorName}</span>
-                <span className="text-stone-400">·</span>
-                <span className="font-semibold text-[#171614]">{perf.score}/100</span>
+                <span className="truncate font-semibold">{perf.acceleratorName}</span>
+                <span className="text-emerald-700/60">·</span>
+                <span className="font-bold text-emerald-950">{perf.score}/100</span>
               </span>
             )
           )}
@@ -353,7 +353,7 @@ export const HomePage: React.FC<Props> = ({
               title="Open-source AI voice model running on your computer"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-              <span>Powered by VoxCPM2</span>
+              <span>AI Voice Model: VoxCPM2</span>
             </button>
           </div>
         </div>

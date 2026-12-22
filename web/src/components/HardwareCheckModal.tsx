@@ -56,8 +56,8 @@ const PROBE_STEPS = [
   },
   {
     id: "engine",
-    label: "Verifying Open-Source VoxCPM2 Engine",
-    detail: "Checking local voice weights and Sound Polish",
+    label: "Checking AI Voice Model (VoxCPM2)",
+    detail: "Verifying the free local AI model that creates Filipino voices",
     icon: HardDrive,
   },
 ];
@@ -206,7 +206,17 @@ export const HardwareCheckModal: React.FC<Props> = ({
           ? "Ready to Create"
           : "CPU Mode";
 
-  const ringRadius = 36;
+  const verdictDesc = !perf
+    ? "Hardware scan complete. Check your system specs below."
+    : !perf.compatible
+      ? "Below minimum RAM. Closing heavy apps first will help voice generation run smoothly."
+      : perf.tier === "fast"
+        ? "Handles crisp, studio-quality Filipino voiceovers smoothly right on your PC."
+        : perf.tier === "decent"
+          ? "Ready to generate studio-quality Filipino voiceovers at a steady local pace."
+          : "Using CPU Mode. Works cleanly on your PC, just takes a bit longer per reel.";
+
+  const ringRadius = 40;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset =
     phase === "complete" && perf
@@ -231,10 +241,17 @@ export const HardwareCheckModal: React.FC<Props> = ({
           primary: perf.accelerator === "cpu" ? "CPU Mode" : perf.acceleratorName,
           subBadge:
             perf.accelerator === "gpu"
-              ? "Dedicated GPU"
+              ? "Discrete"
               : perf.accelerator === "igpu"
-                ? "Integrated GPU"
-                : "CPU Fallback",
+                ? "iGPU"
+                : "CPU",
+          caption:
+            perf.accelerator === "gpu"
+              ? "Your graphics card speeds up Filipino voice generation."
+              : perf.accelerator === "igpu"
+                ? "Integrated graphics ready for local voice generation."
+                : "No dedicated GPU found; using your processor safely.",
+          highlightGpu: true,
           percent: perf.accelerator === "gpu" ? 100 : perf.accelerator === "igpu" ? 72 : 42,
           minTag: "MIN",
           minVal: "CPU Mode OK",
@@ -259,6 +276,8 @@ export const HardwareCheckModal: React.FC<Props> = ({
           title: "Video Memory (VRAM)",
           primary: vramGb ? `${vramGb} GB VRAM` : `${perf.ramTotalGb} GB Shared`,
           subBadge: vramGb ? `${vramFreeGb ?? vramGb} GB free` : "System RAM",
+          caption: "GPU memory used to load the local AI voice model.",
+          highlightGpu: false,
           percent: vramGb
             ? Math.min(100, Math.max(20, Math.round((vramGb / 8) * 100)))
             : perf.ramTotalGb >= 16
@@ -285,6 +304,8 @@ export const HardwareCheckModal: React.FC<Props> = ({
           title: "System RAM & CPU",
           primary: `${perf.ramTotalGb} GB RAM`,
           subBadge: `${perf.cpuCores} CPU threads`,
+          caption: "Keeps the studio smooth on multi-beat scripts.",
+          highlightGpu: false,
           percent: Math.min(100, Math.max(20, Math.round((perf.ramTotalGb / 16) * 100))),
           minTag: "MIN",
           minVal: "8 GB RAM",
@@ -301,13 +322,15 @@ export const HardwareCheckModal: React.FC<Props> = ({
         {
           id: "engine",
           icon: HardDrive,
-          title: "Open-Source VoxCPM2",
-          primary: ready ? "Installed Locally" : "One-Time Setup",
-          subBadge: ready ? "Sound Polish ON" : "Needs Setup",
+          title: "AI Voice Model (VoxCPM2)",
+          primary: ready ? "Ready on Your PC" : "Needs Setup",
+          subBadge: ready ? "Sound Polish ON" : "1-Time Setup",
+          caption: "Free local AI model that generates natural Filipino speech.",
+          highlightGpu: false,
           percent: ready ? 100 : 35,
           minTag: "DISK",
           minVal: "2.5 GB Free",
-          recTag: "LICENSE",
+          recTag: "FREE",
           recVal: "Apache-2.0",
           status: ready ? ("great" as const) : ("warn" as const),
           badge: ready ? "Ready" : "Setup",
@@ -328,11 +351,11 @@ export const HardwareCheckModal: React.FC<Props> = ({
       onClick={onClose}
     >
       <div
-        className="modal-enter w-full max-w-2xl max-h-[92dvh] flex flex-col surface-console rounded-2xl overflow-hidden bg-white shadow-2xl"
+        className="modal-enter w-full max-w-[740px] max-h-[94dvh] flex flex-col surface-console rounded-2xl overflow-hidden bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Smoked-Espresso Hardware Top Bezel */}
-        <div className="console-bezel px-4 sm:px-5 py-3 flex items-center justify-between gap-3 border-b border-[#2c2925] shrink-0">
+        <div className="console-bezel px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3 border-b border-[#2c2925] shrink-0">
           <div className="flex items-center gap-2 text-[11px] font-mono">
             <span
               className={`w-2 h-2 rounded-full ${
@@ -353,7 +376,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
         </div>
 
         {/* Scrollable Content Body */}
-        <div className="flex-1 overflow-y-auto bg-[#FAF8F4] p-4 sm:p-6 space-y-5">
+        <div className="flex-1 overflow-y-auto bg-[#FAF8F4] p-4 sm:px-5 sm:py-4 space-y-3.5">
           {phase === "scanning" ? (
             /* ANIMATED LIVE SCAN VIEW */
             <div className="py-3 space-y-6">
@@ -452,26 +475,26 @@ export const HardwareCheckModal: React.FC<Props> = ({
             </div>
           ) : (
             /* COMPLETED VERDICT + REQUIREMENTS COMPARISON VIEW */
-            <div className="space-y-4">
+            <div className="space-y-3">
               {/* Hero Verdict Banner with Animated SVG Score Gauge */}
-              <div className="rounded-2xl bg-white border border-[#E3DDD2] p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
-                <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-                  <svg className="w-24 h-24 -rotate-90" viewBox="0 0 84 84" aria-hidden="true">
+              <div className="rounded-2xl bg-white border border-[#E3DDD2] p-3.5 sm:p-4 flex flex-col sm:flex-row items-center gap-4">
+                <div className="relative w-[108px] h-[108px] shrink-0 flex items-center justify-center">
+                  <svg className="w-[108px] h-[108px] -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
                     <circle
-                      cx="42"
-                      cy="42"
+                      cx="48"
+                      cy="48"
                       r={ringRadius}
                       fill="none"
                       stroke="#EFEAE0"
-                      strokeWidth="6"
+                      strokeWidth="7"
                     />
                     <circle
-                      cx="42"
-                      cy="42"
+                      cx="48"
+                      cy="48"
                       r={ringRadius}
                       fill="none"
                       stroke={ringStroke}
-                      strokeWidth="6"
+                      strokeWidth="7"
                       strokeLinecap="round"
                       strokeDasharray={ringCircumference}
                       strokeDashoffset={ringOffset}
@@ -479,10 +502,12 @@ export const HardwareCheckModal: React.FC<Props> = ({
                     />
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    <span className="font-mono text-xl font-bold text-[#171614] leading-none">
+                    <span className="font-mono text-[26px] font-bold text-[#171614] leading-none tracking-tight">
                       {displayScore}
                     </span>
-                    <span className="font-mono text-[9.5px] text-stone-400 mt-0.5">/ 100</span>
+                    <span className="font-mono text-xs font-semibold text-stone-600 mt-1 leading-none">
+                      / 100
+                    </span>
                   </div>
                 </div>
 
@@ -490,7 +515,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
                     {perf && (
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold uppercase tracking-wide ${st.badge}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-[10.5px] font-mono font-semibold uppercase tracking-wide whitespace-nowrap ${st.badge}`}
                       >
                         <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
                         {perf.tier === "fast"
@@ -500,11 +525,11 @@ export const HardwareCheckModal: React.FC<Props> = ({
                             : "CPU Fallback"}
                       </span>
                     )}
-                    <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono text-stone-700 font-medium">
-                      VoxCPM2 · 100% Free
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-[#171614] font-medium whitespace-nowrap">
+                      AI Voice Model: VoxCPM2
                     </span>
-                    <span className="px-2 py-0.5 rounded-md bg-white border border-[#E3DDD2] text-[10px] font-mono text-stone-600 font-medium">
-                      Apache-2.0
+                    <span className="px-2.5 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10.5px] font-mono text-[#C84B31] font-semibold whitespace-nowrap">
+                      100% Free
                     </span>
                   </div>
 
@@ -516,11 +541,34 @@ export const HardwareCheckModal: React.FC<Props> = ({
                     .
                   </h2>
 
-                  <p className="text-xs text-stone-600 leading-relaxed">
-                    {perf
-                      ? perf.headline
-                      : "Hardware scan complete. Check your system specs below."}
-                  </p>
+                  <div className="space-y-1.5">
+                    {perf && (
+                      <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#171614] text-[#FAF8F4] text-xs font-semibold shadow-2xs">
+                          <Monitor
+                            className={`w-3.5 h-3.5 shrink-0 ${
+                              perf.accelerator === "gpu"
+                                ? "text-emerald-400"
+                                : perf.accelerator === "igpu"
+                                  ? "text-amber-400"
+                                  : "text-[#E87A5D]"
+                            }`}
+                          />
+                          <span>
+                            {perf.accelerator === "cpu"
+                              ? `CPU Mode (${perf.cpuCores} Threads)`
+                              : perf.acceleratorName}
+                          </span>
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10.5px] font-mono font-semibold text-emerald-800 whitespace-nowrap">
+                          Detected on Your PC
+                        </span>
+                      </div>
+                    )}
+                    <p className="text-xs text-stone-600 leading-relaxed">
+                      {verdictDesc}
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -546,7 +594,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
                   )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {requirementCards.map((item) => {
                     const Icon = item.icon;
                     const badgeClass =
@@ -567,12 +615,27 @@ export const HardwareCheckModal: React.FC<Props> = ({
                             ? "bg-[#C84B31]"
                             : "bg-rose-600";
 
+                    const cardSurface = item.highlightGpu
+                      ? item.status === "great"
+                        ? "bg-gradient-to-br from-white via-white to-emerald-50/55 border-emerald-200/90"
+                        : item.status === "ok"
+                          ? "bg-gradient-to-br from-white via-white to-amber-50/55 border-amber-200/90"
+                          : "bg-gradient-to-br from-white via-white to-orange-50/55 border-orange-200/90"
+                      : "bg-white border-[#E3DDD2]";
+
+                    const gpuHighlightChip =
+                      item.status === "great"
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                        : item.status === "ok"
+                          ? "bg-amber-50 border-amber-200 text-amber-950"
+                          : "bg-orange-50 border-orange-200 text-[#9A3412]";
+
                     return (
                       <div
                         key={item.id}
-                        className="p-3.5 rounded-xl bg-white border border-[#E3DDD2] flex flex-col justify-between gap-2.5"
+                        className={`p-3 rounded-xl border flex flex-col justify-between gap-2 ${cardSurface}`}
                       >
-                        <div className="space-y-2.5">
+                        <div className="space-y-1.5">
                           <div className="flex items-center justify-between gap-2">
                             <span className="flex items-center gap-2 text-xs font-semibold text-[#171614] min-w-0">
                               <span className="w-6 h-6 rounded-md bg-[#FAF8F4] border border-[#E7E1D6] flex items-center justify-center shrink-0">
@@ -595,13 +658,26 @@ export const HardwareCheckModal: React.FC<Props> = ({
                           </div>
 
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[13px] font-semibold text-[#171614] truncate">
-                              {item.primary}
-                            </span>
+                            {item.highlightGpu ? (
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-xs font-bold truncate ${gpuHighlightChip}`}
+                              >
+                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${barClass}`} />
+                                <span className="truncate">{item.primary}</span>
+                              </span>
+                            ) : (
+                              <span className="text-[13px] font-semibold text-[#171614] truncate">
+                                {item.primary}
+                              </span>
+                            )}
                             <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono font-medium text-stone-700 shrink-0 whitespace-nowrap">
                               {item.subBadge}
                             </span>
                           </div>
+
+                          <p className="text-[11px] text-stone-500 leading-snug">
+                            {item.caption}
+                          </p>
 
                           <div className="h-1.5 w-full rounded-full bg-[#EFEAE0] overflow-hidden">
                             <div
@@ -633,9 +709,9 @@ export const HardwareCheckModal: React.FC<Props> = ({
 
               {/* Plain-English Speed Preview Strip */}
               {perf && (
-                <div className="rounded-xl bg-[#F3EFE7] border border-[#E3DDD2] p-2.5 grid grid-cols-3 gap-2">
-                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-center">
-                    <span className="text-[10px] font-medium text-stone-500 inline-flex items-center gap-1">
+                <div className="rounded-xl bg-[#F3EFE7] border border-[#E3DDD2] p-2 grid grid-cols-3 gap-2">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-center gap-2 text-center flex-wrap">
+                    <span className="text-[11px] font-medium text-stone-500 inline-flex items-center gap-1">
                       <Timer className="w-3 h-3 text-[#C84B31] shrink-0" />
                       <span>15s Reel</span>
                     </span>
@@ -643,14 +719,14 @@ export const HardwareCheckModal: React.FC<Props> = ({
                       {formatEtaDuration(perf.estimates.reel15sSec)}
                     </span>
                   </div>
-                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-center">
-                    <span className="text-[10px] font-medium text-stone-500">45s Story</span>
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-center gap-2 text-center flex-wrap">
+                    <span className="text-[11px] font-medium text-stone-500">45s Story</span>
                     <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] font-mono text-xs font-bold text-[#171614] whitespace-nowrap">
                       {formatEtaDuration(perf.estimates.reel45sSec)}
                     </span>
                   </div>
-                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-center">
-                    <span className="text-[10px] font-medium text-stone-500 inline-flex items-center gap-1">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-center gap-2 text-center flex-wrap">
+                    <span className="text-[11px] font-medium text-stone-500 inline-flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-emerald-700 shrink-0" />
                       <span>Sound Polish</span>
                     </span>
@@ -673,7 +749,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
 
         {/* Action Footer */}
         <div className="border-t border-[#E3DDD2] bg-white shrink-0">
-          <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+          <div className="px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2">
               <button
                 onClick={() => setScanId((n) => n + 1)}

@@ -73,13 +73,6 @@ export const HardwareReadinessMini: React.FC<{
   const st = tierStyle(perf?.tier ?? "fast");
   const estRenderSec =
     !isWaiting && perf && scriptAudioSec ? Math.max(4, Math.round(scriptAudioSec * perf.estRtf)) : null;
-  const accelBadge = isWaiting
-    ? "..."
-    : perf.accelerator === "gpu"
-      ? "GPU"
-      : perf.accelerator === "igpu"
-        ? "iGPU"
-        : "CPU";
   const shortTierBadge = isWaiting
     ? "Scanning..."
     : !ready
@@ -120,13 +113,13 @@ export const HardwareReadinessMini: React.FC<{
           />
           {shortTierBadge}
         </span>
-        <span className="text-[11px] font-mono font-semibold text-[#171614] shrink-0">
+        <span className="text-xs font-mono font-bold text-[#171614] shrink-0">
           {isWaiting ? 0 : perf.score}
-          <span className="text-stone-400 font-normal">/100</span>
+          <span className="text-[11px] text-stone-600 font-semibold">/100</span>
         </span>
       </div>
 
-      <div className="space-y-1.5">
+      <div className="space-y-2">
         <div className="relative h-1.5 w-full rounded-sm bg-[#EAE4D8] overflow-hidden">
           {isWaiting ? (
             <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#C84B31]/65 to-transparent scan-beam" />
@@ -137,17 +130,26 @@ export const HardwareReadinessMini: React.FC<{
             />
           )}
         </div>
-        <div className="flex items-center justify-between gap-1.5 text-[10px] text-stone-600">
-          <span className="truncate flex items-center gap-1 font-medium">
-            <Cpu className="w-3 h-3 shrink-0 text-stone-400" />
-            {isWaiting
-              ? "Analyzing GPU & RAM..."
-              : perf.accelerator === "cpu"
-                ? `CPU (${perf.cpuCores} Threads)`
-                : perf.acceleratorName}
-          </span>
-          <span className="px-1.5 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] font-mono text-[9.5px] font-semibold text-[#171614] shrink-0">
-            {accelBadge}
+        <div className="flex items-center text-[10.5px]">
+          <span
+            className={`w-full inline-flex items-center gap-1.5 px-2 py-1 rounded-md border font-semibold ${
+              isWaiting
+                ? "bg-[#FAF8F4] border-[#E7E1D6] text-stone-600"
+                : perf.accelerator === "gpu"
+                  ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                  : perf.accelerator === "igpu"
+                    ? "bg-amber-50 border-amber-200 text-amber-950"
+                    : "bg-[#FAF8F4] border-[#E3DDD2] text-[#171614]"
+            }`}
+          >
+            <Cpu className="w-3 h-3 shrink-0 opacity-75" />
+            <span className="truncate">
+              {isWaiting
+                ? "Analyzing GPU & RAM..."
+                : perf.accelerator === "cpu"
+                  ? `CPU (${perf.cpuCores} Threads)`
+                  : perf.acceleratorName}
+            </span>
           </span>
         </div>
       </div>
@@ -203,7 +205,7 @@ export const HardwareBenchmarkDeck: React.FC<{
                     : "CPU Fallback"}
               </span>
               <span className="px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] text-stone-700 font-medium">
-                VoxCPM2 · Open-Source
+                AI Voice Model: VoxCPM2
               </span>
               {perf.calibrated && (
                 <span className="px-2 py-0.5 rounded-md bg-[#171614] text-[#FAF8F4] font-medium">
@@ -224,7 +226,7 @@ export const HardwareBenchmarkDeck: React.FC<{
           <div className="sm:text-right shrink-0">
             <div className="text-3xl font-bold font-mono tracking-tight text-[#171614]">
               {perf.score}
-              <span className="text-sm text-stone-400 font-normal">/100</span>
+              <span className="text-base text-stone-600 font-semibold">/100</span>
             </div>
             <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-stone-500 mt-0.5">
               Readiness Score
@@ -292,9 +294,13 @@ export const HardwareBenchmarkDeck: React.FC<{
                 Local
               </span>
             </div>
-            <p className="text-[11px] text-stone-600">
-              Running on <span className="text-[#171614] font-semibold">{perf.acceleratorName}</span>
-            </p>
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-stone-600">
+              <span>Running on</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#171614] text-[#FAF8F4] font-semibold">
+                <Cpu className="w-3 h-3 text-emerald-400 shrink-0" />
+                <span>{perf.acceleratorName}</span>
+              </span>
+            </div>
           </div>
 
           <div className="divide-y divide-[#E3DDD2]">
