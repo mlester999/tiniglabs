@@ -22,6 +22,8 @@ import type { HardwareHealth } from "../types";
 interface Props {
   open: boolean;
   health: HardwareHealth | null;
+  dontShowAgain: boolean;
+  onToggleDontShowAgain: (next: boolean) => void;
   onRefreshHealth: (h: HardwareHealth) => void;
   onClose: () => void;
   onOpenStudio: () => void;
@@ -40,6 +42,8 @@ const PROBE_STEPS = [
 export const HardwareCheckModal: React.FC<Props> = ({
   open,
   health,
+  dontShowAgain,
+  onToggleDontShowAgain,
   onRefreshHealth,
   onClose,
   onOpenStudio,
@@ -527,46 +531,78 @@ export const HardwareCheckModal: React.FC<Props> = ({
         </div>
 
         {/* Action Footer */}
-        <div className="px-4 sm:px-5 py-3.5 border-t border-[#E3DDD2] bg-white flex flex-wrap items-center justify-between gap-2.5 shrink-0">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setScanId((n) => n + 1)}
-              disabled={phase === "scanning"}
-              className="h-9 px-3 rounded-lg border border-[#DCD5C8] hover:bg-[#F3EFE7] disabled:opacity-40 text-xs font-medium text-stone-700 flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${phase === "scanning" ? "animate-spin" : ""}`} />
-              <span>Re-scan</span>
-            </button>
-            <button
-              onClick={() => {
-                onClose();
-                onOpenSettings();
-              }}
-              className="h-9 px-3 rounded-lg border border-[#DCD5C8] hover:bg-[#F3EFE7] text-xs font-medium text-stone-700 flex items-center gap-1.5 transition cursor-pointer"
-            >
-              <Settings className="w-3.5 h-3.5 text-stone-500" />
-              <span className="hidden sm:inline">Switch GPU / CPU</span>
-              <span className="sm:hidden">Settings</span>
-            </button>
+        <div className="border-t border-[#E3DDD2] bg-white shrink-0">
+          <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setScanId((n) => n + 1)}
+                disabled={phase === "scanning"}
+                className="h-9 px-3 rounded-lg border border-[#DCD5C8] hover:bg-[#F3EFE7] disabled:opacity-40 text-xs font-medium text-stone-700 inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
+              >
+                <RefreshCw
+                  className={`w-3.5 h-3.5 shrink-0 ${phase === "scanning" ? "animate-spin" : ""}`}
+                />
+                <span>Re-scan</span>
+              </button>
+              <button
+                onClick={() => {
+                  onClose();
+                  onOpenSettings();
+                }}
+                className="h-9 px-3 rounded-lg border border-[#DCD5C8] hover:bg-[#F3EFE7] text-xs font-medium text-stone-700 inline-flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5 shrink-0 text-stone-500" />
+                <span className="hidden sm:inline">Switch GPU / CPU</span>
+                <span className="sm:hidden">Settings</span>
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={onClose}
+                className="h-9 px-3.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-semibold text-[#171614] whitespace-nowrap transition cursor-pointer"
+              >
+                Try a Voice
+              </button>
+              <button
+                onClick={() => {
+                  onClose();
+                  onOpenStudio();
+                }}
+                className="h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs transition cursor-pointer"
+              >
+                <span>Open Studio</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onClose}
-              className="h-9 px-3.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-semibold text-[#171614] transition cursor-pointer"
+          {/* Startup Preference Strip */}
+          <div className="px-4 sm:px-5 py-2.5 border-t border-[#F0EBE1] bg-[#FAF8F4] flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="hw-dont-show-again"
+              className="inline-flex items-center gap-2.5 cursor-pointer select-none group"
             >
-              Try a Voice
-            </button>
-            <button
-              onClick={() => {
-                onClose();
-                onOpenStudio();
-              }}
-              className="h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
-            >
-              <span>Open Studio</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              <span className="relative inline-flex items-center justify-center shrink-0">
+                <input
+                  id="hw-dont-show-again"
+                  type="checkbox"
+                  checked={dontShowAgain}
+                  onChange={(e) => onToggleDontShowAgain(e.target.checked)}
+                  className="peer sr-only"
+                />
+                <span className="w-4 h-4 rounded-[5px] border border-[#CBC2B2] bg-white peer-checked:bg-[#C84B31] peer-checked:border-[#C84B31] peer-focus-visible:ring-2 peer-focus-visible:ring-[#C84B31]/40 group-hover:border-[#171614] peer-checked:group-hover:border-[#B23F27] transition flex items-center justify-center">
+                  {dontShowAgain && <Check className="w-3 h-3 text-white stroke-[3]" />}
+                </span>
+              </span>
+              <span className="text-xs font-medium text-stone-700 group-hover:text-[#171614] transition">
+                Don&apos;t show this again on startup
+              </span>
+            </label>
+
+            <span className="text-[11px] text-stone-500">
+              Re-open anytime via <strong className="font-medium text-stone-700">Check My PC</strong>
+            </span>
           </div>
         </div>
       </div>

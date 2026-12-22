@@ -71,6 +71,8 @@ const TinigCrest: React.FC = () => (
   </span>
 );
 
+const HIDE_HARDWARE_CHECK_KEY = "tiniglabs.hideHardwareCheck";
+
 export const App: React.FC = () => {
   const [page, setPage] = useState<NavPage>("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -81,9 +83,16 @@ export const App: React.FC = () => {
       return true;
     }
   });
+  const [dontShowHardwareCheck, setDontShowHardwareCheck] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(HIDE_HARDWARE_CHECK_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
   const [hardwareModalOpen, setHardwareModalOpen] = useState<boolean>(() => {
     try {
-      return localStorage.getItem("tiniglabs.hardwareCheckSeen") !== "1";
+      return localStorage.getItem(HIDE_HARDWARE_CHECK_KEY) !== "1";
     } catch {
       return true;
     }
@@ -212,13 +221,21 @@ export const App: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
-  const closeHardwareModal = useCallback(() => {
-    setHardwareModalOpen(false);
+  const handleToggleDontShowHardwareCheck = useCallback((next: boolean) => {
+    setDontShowHardwareCheck(next);
     try {
-      localStorage.setItem("tiniglabs.hardwareCheckSeen", "1");
+      if (next) {
+        localStorage.setItem(HIDE_HARDWARE_CHECK_KEY, "1");
+      } else {
+        localStorage.removeItem(HIDE_HARDWARE_CHECK_KEY);
+      }
     } catch {
       // ignore
     }
+  }, []);
+
+  const closeHardwareModal = useCallback(() => {
+    setHardwareModalOpen(false);
   }, []);
 
   const handlePlayTrack = (
@@ -590,10 +607,12 @@ export const App: React.FC = () => {
         onPlayingChange={setIsPlaying}
       />
 
-      {/* First-Visit Animated Local GPU / RAM / Requirements Analyzer */}
+      {/* Startup Animated Local GPU / RAM / Requirements Analyzer */}
       <HardwareCheckModal
         open={hardwareModalOpen}
         health={health}
+        dontShowAgain={dontShowHardwareCheck}
+        onToggleDontShowAgain={handleToggleDontShowHardwareCheck}
         onRefreshHealth={setHealth}
         onClose={closeHardwareModal}
         onOpenStudio={() => navigate("studio")}
