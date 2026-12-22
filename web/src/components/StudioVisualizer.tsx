@@ -291,3 +291,151 @@ export const StudioVisualizer: React.FC<{
     </div>
   );
 };
+
+export type PlatformKind = "fb" | "yt" | "tiktok" | "podcast" | "client" | "watermark";
+
+/**
+ * Crisp bespoke studio-grade squircle emblems for creator platforms & commercial guarantees
+ */
+export const PlatformEmblem: React.FC<{ kind: PlatformKind; size?: "sm" | "md" }> = ({
+  kind,
+  size = "sm",
+}) => {
+  const dim = size === "md" ? "w-6 h-6 rounded-[7px]" : "w-5 h-5 rounded-[6px]";
+  const svgDim = size === "md" ? "w-3.5 h-3.5" : "w-3 h-3";
+
+  if (kind === "fb") {
+    return (
+      <span
+        className={`${dim} inline-flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(24,119,242,0.35),0_1px_0_rgba(255,255,255,0.28)_inset]`}
+        style={{ background: "linear-gradient(135deg, #2D8CFF 0%, #1562D4 100%)" }}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 16 16" className={`${svgDim} text-white`} fill="none">
+          <rect x="2" y="2.5" width="12" height="11" rx="3" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M2.5 5.8h11" stroke="currentColor" strokeWidth="1.4" />
+          <path d="M5.6 2.7l1.3 3M9.5 2.7l1.3 3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M6.8 7.8l3.2 1.85-3.2 1.85V7.8z" fill="currentColor" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (kind === "yt") {
+    return (
+      <span
+        className={`${dim} inline-flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(225,29,72,0.35),0_1px_0_rgba(255,255,255,0.25)_inset]`}
+        style={{ background: "linear-gradient(135deg, #FF2E4D 0%, #D90429 100%)" }}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 16 16" className={`${svgDim} text-white`} fill="none">
+          <path
+            d="M10.4 2.2c1.2-.7 2.7.2 2.7 1.6v1.8c0 .7-.4 1.3-1 1.6l-.7.4.7.4c.6.3 1 1 1 1.7v.5c0 1.4-1.5 2.3-2.7 1.6l-5.7 3.2c-1.2.7-2.7-.2-2.7-1.6v-1.8c0-.7.4-1.3 1-1.6l.7-.4-.7-.4c-.6-.3-1-1-1-1.7V5c0-1.4 1.5-2.3 2.7-1.6l5.7-1.2z"
+            fill="currentColor"
+            opacity="0.22"
+          />
+          <rect x="3.2" y="2.2" width="9.6" height="11.6" rx="3.4" stroke="currentColor" strokeWidth="1.45" />
+          <path d="M6.8 5.8l3.7 2.2-3.7 2.2V5.8z" fill="currentColor" />
+        </svg>
+      </span>
+    );
+  }
+
+  if (kind === "tiktok") {
+    return (
+      <span
+        className={`${dim} inline-flex items-center justify-center shrink-0 bg-[#171614] border border-white/10 shadow-[0_1px_2px_rgba(23,22,20,0.35)]`}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 16 16" className={svgDim} fill="none">
+          <path
+            d="M9.6 3.1v6.2a2.35 2.35 0 1 1-1.8-2.28"
+            stroke="#25F4EE"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            transform="translate(-0.55 -0.35)"
+          />
+          <path
+            d="M9.6 3.1c.55 1.35 1.65 2.2 3.05 2.35"
+            stroke="#FE2C55"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            transform="translate(0.45 0.35)"
+          />
+          <path
+            d="M9.6 3.1v6.2a2.35 2.35 0 1 1-1.8-2.28M9.6 3.1c.55 1.35 1.65 2.2 3.05 2.35"
+            stroke="#FAF8F4"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+    );
+  }
+
+  if (kind === "podcast") {
+    return (
+      <span
+        className={`${dim} inline-flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(200,75,49,0.32),0_1px_0_rgba(255,255,255,0.22)_inset]`}
+        style={{ background: "linear-gradient(135deg, #DB5D42 0%, #B23F27 100%)" }}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 16 16" className={`${svgDim} text-white`} fill="none">
+          <rect x="5.8" y="2.2" width="4.4" height="6.8" rx="2.2" fill="currentColor" />
+          <path
+            d="M3.8 7.5a4.2 4.2 0 0 0 8.4 0M8 11.7v2.1M5.8 13.8h4.4"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+    );
+  }
+
+  if (kind === "client") {
+    return (
+      <span
+        className={`${dim} inline-flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(168,124,45,0.32),0_1px_0_rgba(255,255,255,0.25)_inset]`}
+        style={{ background: "linear-gradient(135deg, #C39640 0%, #966D24 100%)" }}
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 16 16" className={`${svgDim} text-white`} fill="none">
+          <rect x="2.2" y="4.8" width="11.6" height="8.4" rx="2" stroke="currentColor" strokeWidth="1.45" />
+          <path
+            d="M5.6 4.8V3.7c0-.7.55-1.2 1.2-1.2h2.4c.65 0 1.2.5 1.2 1.2v1.1M2.4 8.3h11.2"
+            stroke="currentColor"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`${dim} inline-flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(4,120,87,0.32),0_1px_0_rgba(255,255,255,0.22)_inset]`}
+      style={{ background: "linear-gradient(135deg, #10B981 0%, #047857 100%)" }}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 16 16" className={`${svgDim} text-white`} fill="none">
+        <path
+          d="M8 1.8l5 2v3.9c0 3.2-2.15 5.65-5 6.6-2.85-.95-5-3.4-5-6.6V3.8l5-2z"
+          stroke="currentColor"
+          strokeWidth="1.4"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M5.7 8.1l1.55 1.55 3.1-3.2"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  );
+};

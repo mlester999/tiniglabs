@@ -18,7 +18,7 @@ import {
   Terminal,
 } from "lucide-react";
 import { api } from "../api";
-import { DeEsserCurveSvg, PhFlagBadge, VoicePlate } from "./StudioVisualizer";
+import { DeEsserCurveSvg, PhFlagBadge, PlatformEmblem, VoicePlate } from "./StudioVisualizer";
 import type {
   HardwareHealth,
   IntegrationSnippets,
@@ -345,27 +345,76 @@ export const HomePage: React.FC<Props> = ({
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
-            <span className="px-2.5 py-1 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[11px] font-semibold text-[#C84B31]">
-              100% Free · Zero Subscriptions
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-900 inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-              <span>Commercial &amp; Monetization Safe</span>
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
-              FB Reels · YT Shorts · TikTok
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
-              13 Filipino Voices
-            </span>
+          {/* Sculpted Platform + Commercial Guarantee Dock & AI Voice Model Hardware Nameplate */}
+          <div className="pt-2.5 flex flex-col items-center gap-3">
+            {/* Tier 1: Elevated Creator Platform & Monetization Dock */}
+            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white/95 border border-[#DFD8CA] shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_10px_26px_-18px_rgba(23,22,20,0.24)]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-50 to-emerald-100/75 border border-emerald-200/90 text-[11.5px] font-semibold text-emerald-950 shadow-[0_1px_0_rgba(255,255,255,0.85)_inset] whitespace-nowrap">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>100% Free &amp; Monetizable</span>
+              </span>
+
+              <span className="hidden md:block h-5 w-px bg-[#E5DEC9] mx-0.5" aria-hidden="true" />
+
+              {(
+                [
+                  { kind: "fb", label: "FB Reels" },
+                  { kind: "yt", label: "YT Shorts" },
+                  { kind: "tiktok", label: "TikTok" },
+                  { kind: "podcast", label: "Podcasts & Clients" },
+                ] as const
+              ).map((p) => (
+                <span
+                  key={p.kind}
+                  className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-xl bg-[#FAF8F4] hover:bg-white border border-[#E7E1D6] hover:border-[#CFC6B8] text-[11.5px] font-semibold text-[#171614] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] transition whitespace-nowrap"
+                >
+                  <PlatformEmblem kind={p.kind} size="sm" />
+                  <span>{p.label}</span>
+                </span>
+              ))}
+            </div>
+
+            {/* Tier 2: Smoked-Espresso Hardware Nameplate for the Open-Source AI Voice Model */}
             <button
+              type="button"
               onClick={() => onOpenPage("settings")}
-              className="px-2.5 py-1 rounded-md bg-white hover:bg-[#F3EFE7] border border-[#E3DDD2] text-[11px] font-medium text-stone-700 inline-flex items-center gap-1.5 transition cursor-pointer"
-              title="Open-source AI voice model running on your computer"
+              title="Inspect local VoxCPM2 AI voice engine and GPU speed"
+              className="group inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pl-2.5 pr-3 py-2 rounded-2xl console-bezel border border-[#302D28] hover:border-[#C84B31]/75 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_14px_28px_-16px_rgba(23,22,20,0.48)] transition cursor-pointer max-w-full"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-              <span>AI Voice Model: VoxCPM2</span>
+              <span className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-[#2C2824] to-[#191715] border border-white/10 flex items-center justify-center shrink-0">
+                <Cpu className="w-4 h-4 text-[#E87A5D]" />
+                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#191715]" />
+              </span>
+
+              <div className="text-left leading-tight">
+                <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-stone-400">
+                  Open-Source AI Voice Model
+                </div>
+                <div className="text-[13px] font-semibold text-[#FAF8F4] flex items-center gap-1.5 mt-0.5">
+                  <span>VoxCPM2</span>
+                  <span className="hidden sm:inline text-[11px] font-normal text-stone-400">
+                    · Local Neural TTS
+                  </span>
+                </div>
+              </div>
+
+              <span className="hidden sm:block h-6 w-px bg-white/10" aria-hidden="true" />
+
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <span className="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] font-mono font-medium text-[#F3EFE7] whitespace-nowrap">
+                  Studio HD Audio
+                </span>
+                <span className="px-2 py-0.5 rounded-md bg-[#A87C2D]/20 border border-[#A87C2D]/40 text-[10px] font-mono font-semibold text-[#F0D399] whitespace-nowrap">
+                  13 Filipino Voices
+                </span>
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-mono font-semibold text-emerald-300 whitespace-nowrap">
+                  Apache-2.0 · Offline
+                </span>
+              </div>
+
+              <span className="w-6 h-6 rounded-lg bg-white/[0.08] group-hover:bg-[#C84B31] flex items-center justify-center transition shrink-0">
+                <ArrowRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-white transition" />
+              </span>
             </button>
           </div>
         </div>
@@ -415,11 +464,11 @@ export const HomePage: React.FC<Props> = ({
               <button
                 onClick={() => onOpenPage("settings")}
                 title="Open-source VoxCPM2 AI voice engine running locally on your computer"
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-stone-200 transition cursor-pointer"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.08] hover:bg-white/[0.14] border border-white/12 text-stone-100 transition cursor-pointer"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span className="font-medium">VoxCPM2</span>
-                <span className="text-stone-400 text-[10px] font-mono">Open-Source</span>
+                <span className="text-[10px] font-mono text-stone-400">AI MODEL</span>
+                <span className="font-semibold">VoxCPM2</span>
               </button>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.08] text-stone-100 border border-white/10 font-medium">
                 <PhFlagBadge size={13} />
@@ -860,21 +909,23 @@ export const HomePage: React.FC<Props> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0">
-            {[
-              "Facebook Reels",
-              "YouTube & Shorts",
-              "TikTok & Ads",
-              "Podcasts & Audio",
-              "Client Projects",
-              "No Watermarks",
-            ].map((item) => (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0">
+            {(
+              [
+                { kind: "fb", label: "Facebook Reels" },
+                { kind: "yt", label: "YouTube & Shorts" },
+                { kind: "tiktok", label: "TikTok & Ads" },
+                { kind: "podcast", label: "Podcasts & Audio" },
+                { kind: "client", label: "Client Projects" },
+                { kind: "watermark", label: "No Watermarks" },
+              ] as const
+            ).map((item) => (
               <div
-                key={item}
-                className="px-3 py-2 rounded-xl bg-white border border-emerald-200/80 text-xs font-semibold text-[#171614] inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs"
+                key={item.label}
+                className="pl-2 pr-3 py-2 rounded-xl bg-white border border-[#E3DDD2] hover:border-emerald-300 text-xs font-semibold text-[#171614] inline-flex items-center gap-2 whitespace-nowrap shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(23,22,20,0.12)] transition"
               >
-                <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span>{item}</span>
+                <PlatformEmblem kind={item.kind} size="md" />
+                <span>{item.label}</span>
               </div>
             ))}
           </div>
