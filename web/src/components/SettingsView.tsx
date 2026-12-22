@@ -16,10 +16,16 @@ import type { AppConfig, HardwareHealth } from "../types";
 interface Props {
   health: HardwareHealth | null;
   config: AppConfig | null;
+  onRunHardwareCheck?: () => void;
   onUpdated: (next: { health: HardwareHealth; config: AppConfig }) => void;
 }
 
-export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => {
+export const SettingsView: React.FC<Props> = ({
+  health,
+  config,
+  onRunHardwareCheck,
+  onUpdated,
+}) => {
   const [form, setForm] = useState<Partial<AppConfig>>({});
   const [saving, setSaving] = useState(false);
   const [detecting, setDetecting] = useState(false);
@@ -69,14 +75,25 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
               Check GPU/CPU compatibility, switch accelerators, and configure local runtime paths.
             </p>
           </div>
-          <button
-            onClick={handleAutodetect}
-            disabled={detecting}
-            className="self-start sm:self-auto px-4 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center gap-2 transition cursor-pointer"
-          >
-            <FolderSearch className="w-3.5 h-3.5 text-[#C84B31]" />
-            {detecting ? "Scanning..." : "Auto-Detect Models"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {onRunHardwareCheck && (
+              <button
+                onClick={onRunHardwareCheck}
+                className="px-4 py-2 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white flex items-center gap-2 transition cursor-pointer"
+              >
+                <Cpu className="w-3.5 h-3.5" />
+                Run PC Check
+              </button>
+            )}
+            <button
+              onClick={handleAutodetect}
+              disabled={detecting}
+              className="px-4 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center gap-2 transition cursor-pointer"
+            >
+              <FolderSearch className="w-3.5 h-3.5 text-[#C84B31]" />
+              {detecting ? "Scanning..." : "Auto-Detect Models"}
+            </button>
+          </div>
         </div>
 
         {msg && (

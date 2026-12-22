@@ -96,6 +96,50 @@
   animation: tallyPulse 2.2s ease-in-out infinite;
 }
 
+/* Smooth Hardware Scanner Animations */
+@keyframes modalPopIn {
+  0% { opacity: 0; transform: translateY(10px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.modal-enter {
+  animation: modalPopIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scanSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+.scan-beam {
+  animation: scanSweep 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes checkPop {
+  0% { opacity: 0; transform: scale(0.65); }
+  70% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.check-pop {
+  animation: checkPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes radarPing {
+  0% { transform: scale(0.9); opacity: 0.55; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+.radar-ring {
+  animation: radarPing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-enter,
+  .scan-beam,
+  .check-pop,
+  .radar-ring,
+  .tally-live {
+    animation: none !important;
+  }
+}
+
 /* Subtle warm scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

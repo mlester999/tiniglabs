@@ -38,6 +38,7 @@ interface Props {
   onOpenStudio: (voiceId?: string, initialScript?: string) => void;
   onLoadTemplate: (tpl: ScriptTemplate) => void;
   onOpenPage: (page: "studio" | "voices" | "history" | "mcp" | "settings") => void;
+  onOpenHardwareCheck: () => void;
   onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
   onRenderComplete: (record: RenderRecord) => void;
 }
@@ -87,6 +88,7 @@ export const HomePage: React.FC<Props> = ({
   onOpenStudio,
   onLoadTemplate,
   onOpenPage,
+  onOpenHardwareCheck,
   onPlayTrack,
   onRenderComplete,
 }) => {
@@ -262,7 +264,7 @@ export const HomePage: React.FC<Props> = ({
         </div>
 
         <button
-          onClick={() => onOpenPage("settings")}
+          onClick={onOpenHardwareCheck}
           className="px-2.5 py-0.5 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
         >
           <span>Check My PC</span>

@@ -15,6 +15,7 @@ import { api } from "./api";
 import { HomePage } from "./components/HomePage";
 import { DirectorStudio, scriptToBeats } from "./components/DirectorStudio";
 import { HardwareReadinessMini } from "./components/HardwareMeter";
+import { HardwareCheckModal } from "./components/HardwareCheckModal";
 import { VoiceLibrary } from "./components/VoiceLibrary";
 import { RenderHistory } from "./components/RenderHistory";
 import { McpHub } from "./components/McpHub";
@@ -76,6 +77,13 @@ export const App: React.FC = () => {
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem("tinig.leftSidebar") !== "hidden";
+    } catch {
+      return true;
+    }
+  });
+  const [hardwareModalOpen, setHardwareModalOpen] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("tiniglabs.hardwareCheckSeen") !== "1";
     } catch {
       return true;
     }
@@ -203,6 +211,15 @@ export const App: React.FC = () => {
     setPage(next);
     setMobileMenuOpen(false);
   };
+
+  const closeHardwareModal = useCallback(() => {
+    setHardwareModalOpen(false);
+    try {
+      localStorage.setItem("tiniglabs.hardwareCheckSeen", "1");
+    } catch {
+      // ignore
+    }
+  }, []);
 
   const handlePlayTrack = (
     track: PlayerTrack,
@@ -500,6 +517,7 @@ export const App: React.FC = () => {
                   navigate("studio");
                 }}
                 onOpenPage={(p) => navigate(p)}
+                onOpenHardwareCheck={() => setHardwareModalOpen(true)}
                 playback={playback}
                 onPlayTrack={handlePlayTrack}
                 onRenderComplete={handleRenderComplete}
@@ -552,6 +570,7 @@ export const App: React.FC = () => {
               <SettingsView
                 health={health}
                 config={config}
+                onRunHardwareCheck={() => setHardwareModalOpen(true)}
                 onUpdated={({ health: h, config: c }) => {
                   setHealth(h);
                   setConfig(c);
@@ -569,6 +588,16 @@ export const App: React.FC = () => {
         autoPlay={autoPlay}
         playNonce={playNonce}
         onPlayingChange={setIsPlaying}
+      />
+
+      {/* First-Visit Animated Local GPU / RAM / Requirements Analyzer */}
+      <HardwareCheckModal
+        open={hardwareModalOpen}
+        health={health}
+        onRefreshHealth={setHealth}
+        onClose={closeHardwareModal}
+        onOpenStudio={() => navigate("studio")}
+        onOpenSettings={() => navigate("settings")}
       />
     </div>
   );
