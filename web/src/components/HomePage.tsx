@@ -833,9 +833,12 @@ export const HomePage: React.FC<Props> = ({
                         </div>
                         <div className="py-2 flex items-center justify-between gap-3">
                           <span className="text-stone-500 whitespace-nowrap">Sound Polish</span>
-                          <span className="h-6 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                          <span
+                            title="Studio Condenser Booth mastering: removes boxy kulob tone, adds crisp 48 kHz studio mic air, and gently smooths sharp S without lisping"
+                            className="h-6 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
+                          >
                             <Check className="w-3 h-3 shrink-0" />
-                            <span>Smooth &ldquo;S&rdquo; ON</span>
+                            <span>Studio Booth ON</span>
                           </span>
                         </div>
                         <div className="py-2 flex items-center justify-between gap-3">

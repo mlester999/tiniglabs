@@ -708,7 +708,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 </label>
               </div>
               <p className="text-[11px] text-stone-500 leading-relaxed">
-                Already tuned automatically to keep voices warm and remove sharp &ldquo;S&rdquo; sounds.
+                Studio condenser booth chain: clears boxy kulob tone, lifts natural mic presence &amp; crisp air, and gently tames harsh &ldquo;S&rdquo; without lisping.
               </p>
             </div>
 
@@ -739,49 +739,58 @@ export const DirectorStudio: React.FC<Props> = ({
 
             <div className={`space-y-3.5 ${!mastering.enabled ? "opacity-40 pointer-events-none" : ""}`}>
               <SliderRow
-                label='Soften Harsh "S" Sounds'
-                valueDisplay={`${Math.round(mastering.deessIntensity * 100)}%`}
-                min={0}
-                max={1}
-                step={0.05}
-                value={mastering.deessIntensity}
-                onChange={(v) => onChangeMastering({ ...mastering, deessIntensity: v })}
-              />
-              <SliderRow
-                label='Extra "S" Smoothing'
-                valueDisplay={`${mastering.sibilanceCutDb.toFixed(1)} dB`}
-                min={-8}
-                max={0}
-                step={0.5}
-                value={mastering.sibilanceCutDb}
-                onChange={(v) => onChangeMastering({ ...mastering, sibilanceCutDb: v })}
-              />
-              <SliderRow
-                label="Voice Warmth & Depth"
-                valueDisplay={`${mastering.warmthDb >= 0 ? "+" : ""}${mastering.warmthDb.toFixed(1)} dB`}
+                label="Studio Mic Clarity"
+                valueDisplay={`${mastering.presenceDb >= 0 ? "+" : ""}${mastering.presenceDb.toFixed(1)} dB`}
                 min={-2}
                 max={6}
                 step={0.2}
-                value={mastering.warmthDb}
-                onChange={(v) => onChangeMastering({ ...mastering, warmthDb: v })}
+                value={mastering.presenceDb}
+                onChange={(v) => onChangeMastering({ ...mastering, presenceDb: v })}
               />
               <SliderRow
-                label="Clear Up Muffled Tone"
-                valueDisplay={`${mastering.antiMudDb.toFixed(1)} dB`}
+                label="Studio Air & Openness"
+                valueDisplay={`${mastering.airDb >= 0 ? "+" : ""}${mastering.airDb.toFixed(1)} dB`}
                 min={-4}
+                max={6}
+                step={0.5}
+                value={mastering.airDb}
+                onChange={(v) => onChangeMastering({ ...mastering, airDb: v })}
+              />
+              <SliderRow
+                label="Clear Boxy / Kulob Tone"
+                valueDisplay={`${mastering.antiMudDb.toFixed(1)} dB`}
+                min={-6}
                 max={2}
                 step={0.2}
                 value={mastering.antiMudDb}
                 onChange={(v) => onChangeMastering({ ...mastering, antiMudDb: v })}
               />
               <SliderRow
-                label="Voice Crispness"
-                valueDisplay={`${mastering.airDb >= 0 ? "+" : ""}${mastering.airDb.toFixed(1)} dB`}
+                label="Voice Warmth & Depth"
+                valueDisplay={`${mastering.warmthDb >= 0 ? "+" : ""}${mastering.warmthDb.toFixed(1)} dB`}
+                min={-4}
+                max={4}
+                step={0.2}
+                value={mastering.warmthDb}
+                onChange={(v) => onChangeMastering({ ...mastering, warmthDb: v })}
+              />
+              <SliderRow
+                label='Gentle "S" De-Esser'
+                valueDisplay={`${Math.round(mastering.deessIntensity * 100)}%`}
+                min={0}
+                max={0.6}
+                step={0.02}
+                value={mastering.deessIntensity}
+                onChange={(v) => onChangeMastering({ ...mastering, deessIntensity: v })}
+              />
+              <SliderRow
+                label='High "S" Polish'
+                valueDisplay={`${mastering.sibilanceCutDb.toFixed(1)} dB`}
                 min={-6}
-                max={3}
-                step={0.5}
-                value={mastering.airDb}
-                onChange={(v) => onChangeMastering({ ...mastering, airDb: v })}
+                max={0}
+                step={0.2}
+                value={mastering.sibilanceCutDb}
+                onChange={(v) => onChangeMastering({ ...mastering, sibilanceCutDb: v })}
               />
 
               <div>
@@ -789,8 +798,8 @@ export const DirectorStudio: React.FC<Props> = ({
                 <div className="flex bg-[#EAE4D8] rounded-lg p-0.5">
                   {[
                     { val: -14, label: "Loud (Reels)" },
-                    { val: -16, label: "Balanced" },
-                    { val: -18, label: "Soft" },
+                    { val: -15, label: "Studio" },
+                    { val: -16, label: "Podcast" },
                   ].map((l) => (
                     <button
                       key={l.val}

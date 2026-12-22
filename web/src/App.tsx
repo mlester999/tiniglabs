@@ -80,17 +80,17 @@ function pathToPage(pathname: string): NavPage {
 const DEFAULT_MASTERING: MasteringSettings = {
   preset: "story_warm",
   enabled: true,
-  highpassHz: 75,
+  highpassHz: 80,
   warmthHz: 145,
-  warmthDb: 2.2,
-  antiMudDb: -1.4,
-  presenceDb: 0,
-  deessIntensity: 0.55,
-  deessAmount: 0.6,
-  sibilanceCutDb: -4.5,
-  airDb: -3.0,
-  compRatio: 2.3,
-  lufs: -16,
+  warmthDb: 0.4,
+  antiMudDb: -3.0,
+  presenceDb: 3.4,
+  deessIntensity: 0.16,
+  deessAmount: 0.25,
+  sibilanceCutDb: -1.6,
+  airDb: 4.5,
+  compRatio: 2.2,
+  lufs: -15,
 };
 
 /**

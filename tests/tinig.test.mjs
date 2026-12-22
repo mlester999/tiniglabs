@@ -123,13 +123,17 @@ test("Smart Filipino punctuation honors periods, commas, ?, and ! with expressiv
   );
 });
 
-test("Mastering filter builder includes dynamic deesser & respects raw bypass", () => {
+test("Mastering filter builder includes surgical Studio Condenser EQ, gentle deesser & respects raw bypass", () => {
   const broadcast = resolveMasteringSettings({ preset: "broadcast_warm" });
   const filter = buildMasteringFilter(broadcast);
   assert.ok(filter, "Expected non-null filter");
-  assert.match(filter, /deesser=i=0\.55/);
-  assert.match(filter, /equalizer=f=6800:t=q:w=1\.1:g=-4\.5/);
-  assert.match(filter, /loudnorm=I=-16/);
+  assert.match(filter, /highpass=f=85:poles=2,highpass=f=85:poles=2/);
+  assert.match(filter, /equalizer=f=300:t=q:w=1\.05:g=-3\.2/);
+  assert.match(filter, /equalizer=f=3250:t=q:w=0\.9:g=1\.8/);
+  assert.match(filter, /deesser=i=0\.20:m=0\.30:f=0\.72:s=o/);
+  assert.match(filter, /equalizer=f=7300:t=q:w=2\.2:g=-2\.4/);
+  assert.match(filter, /highshelf=f=12000:g=2\.8/);
+  assert.match(filter, /loudnorm=I=-15/);
 
   const raw = resolveMasteringSettings({ preset: "raw" });
   assert.equal(buildMasteringFilter(raw), null);
@@ -170,7 +174,7 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
     assert.match(voiceAudioRes.headers.get("content-type") || "", /audio\/mpeg|audio\/wav/);
     assert.ok(Number(voiceAudioRes.headers.get("content-length") || 0) > 10000);
     await voiceAudioRes.body?.cancel();
-    assert.ok(voices.filter((v) => v.builtin).every((v) => v.audioUrl.includes("?v=3")), "All 13 built-in voices should serve upgraded expressive previews");
+    assert.ok(voices.filter((v) => v.builtin).every((v) => v.audioUrl.includes("?v=4")), "All 13 built-in voices should serve upgraded Studio Booth previews");
 
     const avatarRes = await fetch(`${srv.url}/api/voices/jomar/avatar`);
     assert.equal(avatarRes.status, 200);
