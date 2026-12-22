@@ -502,7 +502,7 @@ export const DirectorStudio: React.FC<Props> = ({
                           subtitle: primaryVoice.subtitle,
                           audioUrl: primaryVoice.audioUrl,
                           filePath: primaryVoice.audioPath,
-                          badge: "48kHz",
+                          badge: "Studio HD",
                         },
                         true,
                       )

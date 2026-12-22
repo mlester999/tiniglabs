@@ -117,7 +117,7 @@ export const SettingsView: React.FC<Props> = ({
             <StatusCard
               title="VoxCPM2 Model"
               ok={health.model.found}
-              detail={health.model.found ? `${health.model.sizeMb} MB GGUF` : "Missing"}
+              detail={health.model.found ? `${health.model.sizeMb} MB · Ready` : "Missing"}
             />
             <StatusCard
               title="Audio Codec"
@@ -234,12 +234,12 @@ export const SettingsView: React.FC<Props> = ({
             onChange={(v) => setForm({ ...form, llamaTtsPath: v })}
           />
           <PathInput
-            label="VoxCPM2 Backbone GGUF"
+            label="AI Voice Model File (VoxCPM2)"
             value={form.modelPath || ""}
             onChange={(v) => setForm({ ...form, modelPath: v })}
           />
           <PathInput
-            label="VoxCPM2 mmproj GGUF"
+            label="Audio Quality Codec File"
             value={form.mmprojPath || ""}
             onChange={(v) => setForm({ ...form, mmprojPath: v })}
           />

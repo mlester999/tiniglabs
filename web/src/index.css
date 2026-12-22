@@ -130,13 +130,100 @@
   animation: radarPing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
+/* Studio Motion Kit: Directional Carousel, Editorial Page & Tab Reveals, Tactile Lift */
+@keyframes slideInRight {
+  0% { opacity: 0; transform: translateX(28px) scale(0.985); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+@keyframes slideInLeft {
+  0% { opacity: 0; transform: translateX(-28px) scale(0.985); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.slide-next {
+  animation: slideInRight 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.slide-prev {
+  animation: slideInLeft 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pageReveal {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.page-enter {
+  animation: pageReveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tabFadeSlide {
+  0% { opacity: 0; transform: translateY(8px) scale(0.992); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.tab-enter {
+  animation: tabFadeSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cardRise {
+  0% { opacity: 0; transform: translateY(12px) scale(0.985); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+.card-rise {
+  animation: cardRise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes eqBounce {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+.eq-bar {
+  transform-origin: bottom center;
+  animation: eqBounce 0.72s ease-in-out infinite;
+}
+
+.card-lift {
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.card-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -16px rgba(23, 22, 20, 0.24);
+}
+.card-lift:active {
+  transform: translateY(0) scale(0.992);
+}
+
+.btn-press {
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.btn-press:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .modal-enter,
   .scan-beam,
   .check-pop,
   .radar-ring,
-  .tally-live {
+  .tally-live,
+  .slide-next,
+  .slide-prev,
+  .page-enter,
+  .tab-enter,
+  .card-rise,
+  .eq-bar {
     animation: none !important;
+  }
+  .card-lift:hover,
+  .card-lift:active,
+  .btn-press:active {
+    transform: none !important;
   }
 }
 

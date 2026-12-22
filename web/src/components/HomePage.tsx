@@ -23,6 +23,7 @@ import {
   AgentBrandLogo,
   DeEsserCurveSvg,
   GitHubLogo,
+  LiveEqBars,
   PhFlagBadge,
   PlatformEmblem,
   VoicePlate,
@@ -30,8 +31,8 @@ import {
 import type {
   HardwareHealth,
   IntegrationSnippets,
-  JobProgressEvent,
   MasteringPresetId,
+  RenderProgressEvent,
   RenderRecord,
   ScriptTemplate,
   VoiceProfile,
@@ -143,11 +144,13 @@ export const HomePage: React.FC<Props> = ({
   const [homeAgent, setHomeAgent] = useState<HomeAgentId>("codex");
   const [selectedId, setSelectedId] = useState<string>("jomar");
   const [pageIdx, setPageIdx] = useState<number>(0);
+  const [slideDir, setSlideDir] = useState<"next" | "prev">("next");
+  const [slideNonce, setSlideNonce] = useState<number>(0);
   const [text, setText] = useState<string>(
     "Alam mo ba, noong 1521, bago pa dumating ang mga Kastila, may mga datu na sa Pilipinas na literal na balot sa ginto mula ulo hanggang paa? Parang teleserye lang diba?",
   );
   const [rendering, setRendering] = useState(false);
-  const [progress, setProgress] = useState<JobProgressEvent | null>(null);
+  const [progress, setProgress] = useState<RenderProgressEvent | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [installTab, setInstallTab] = useState<"npx" | "mcp" | "skills" | "github">("npx");
@@ -217,7 +220,7 @@ export const HomePage: React.FC<Props> = ({
         subtitle: `${v.subtitle} · Voice Sample`,
         audioUrl: v.audioUrl,
         filePath: v.audioPath,
-        badge: "HD",
+        badge: "Studio HD",
       },
       true,
     );
@@ -242,7 +245,7 @@ export const HomePage: React.FC<Props> = ({
         title: `Quick Take: ${selectedVoice.name}`,
         voiceId: selectedVoice.id,
         script: text.trim(),
-        masteringPreset: selectedVoice.defaultMastering,
+        mastering: { preset: selectedVoice.defaultMastering },
         format: "wav",
       });
       activeJobRef.current = jobId;
@@ -507,7 +510,7 @@ export const HomePage: React.FC<Props> = ({
 
           {/* MODE 01: SPACIOUS 3-CARD VOICE SHOWCASE + SCRIPT & GENERATE DECK */}
           {consoleMode === "audition" && (
-            <div>
+            <div key="mode-audition" className="tab-enter">
               {/* Upper Voice Selection Showcase (3 generous portrait cards with full names & bios!) */}
               <div className="p-4 sm:p-5 bg-[#F7F4ED] border-b border-[#E3DDD2] space-y-3.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -520,44 +523,86 @@ export const HomePage: React.FC<Props> = ({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-2">
                     <button
                       onClick={() => onOpenPage("voices")}
-                      className="hidden sm:inline-flex text-xs font-medium text-stone-600 hover:text-[#C84B31] mr-2 transition cursor-pointer"
+                      className="hidden sm:inline-flex text-xs font-medium text-stone-600 hover:text-[#C84B31] mr-1 transition cursor-pointer"
                     >
                       Browse all 13 voices →
                     </button>
-                    <button
-                      onClick={() => setPageIdx((p) => (p - 1 + totalPages) % totalPages)}
-                      aria-label="Previous voices"
-                      className="w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] flex items-center justify-center text-stone-700 transition cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      onClick={() => setPageIdx((p) => (p + 1) % totalPages)}
-                      aria-label="Next voices"
-                      className="w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] flex items-center justify-center text-stone-700 transition cursor-pointer"
-                    >
-                      <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
+
+                    {/* Animated Clickable Page Dots */}
+                    <div className="hidden sm:flex items-center gap-1 mr-1" aria-label="Voice pages">
+                      {Array.from({ length: totalPages }, (_, i) => {
+                        const isCur = i === safePage;
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            onClick={() => {
+                              if (i === safePage) return;
+                              setSlideDir(i > safePage ? "next" : "prev");
+                              setPageIdx(i);
+                              setSlideNonce((n) => n + 1);
+                            }}
+                            aria-label={`Go to voice page ${i + 1}`}
+                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                              isCur
+                                ? "w-5 bg-[#C84B31]"
+                                : "w-1.5 bg-[#D5CCB9] hover:bg-stone-500"
+                            }`}
+                          />
+                        );
+                      })}
+                    </div>
+
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSlideDir("prev");
+                          setPageIdx((p) => (p - 1 + totalPages) % totalPages);
+                          setSlideNonce((n) => n + 1);
+                        }}
+                        aria-label="Previous voices"
+                        className="group btn-press w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] hover:bg-[#FAF8F4] flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSlideDir("next");
+                          setPageIdx((p) => (p + 1) % totalPages);
+                          setSlideNonce((n) => n + 1);
+                        }}
+                        aria-label="Next voices"
+                        className="group btn-press w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] hover:bg-[#FAF8F4] flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 <div
-                  className="grid grid-cols-1 md:grid-cols-3 gap-3.5"
+                  key={`voices-page-${safePage}-${slideNonce}`}
+                  className="grid grid-cols-1 md:grid-cols-3 gap-3.5 overflow-hidden py-0.5"
                   role="radiogroup"
                   aria-label="Choose a Filipino Voice"
                 >
-                  {visibleVoices.map((v) => {
+                  {visibleVoices.map((v, cardIdx) => {
                     const active = v.id === selectedVoice?.id;
                     const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
+                    const slideClass =
+                      slideNonce > 0 ? (slideDir === "next" ? "slide-next" : "slide-prev") : "";
                     return (
                       <div
                         key={v.id}
                         role="radio"
                         aria-checked={active}
                         tabIndex={0}
+                        style={slideNonce > 0 ? { animationDelay: `${cardIdx * 45}ms` } : undefined}
                         onClick={() => {
                           setSelectedId(v.id);
                           if (v.sampleText) setText(v.sampleText);
@@ -568,12 +613,12 @@ export const HomePage: React.FC<Props> = ({
                             if (v.sampleText) setText(v.sampleText);
                           }
                         }}
-                        className={`relative p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-3.5 overflow-hidden ${
+                        className={`card-lift relative p-4 rounded-xl border cursor-pointer flex flex-col justify-between gap-3.5 overflow-hidden ${slideClass} ${
                           isThisPlaying
                             ? "bg-white border-[#C84B31] shadow-sm"
                             : active
                               ? "bg-white border-[#171614] shadow-sm"
-                              : "bg-white/80 border-[#E3DDD2] hover:bg-white hover:border-[#C7BEB0]"
+                              : "bg-white/85 border-[#E3DDD2] hover:bg-white hover:border-[#C7BEB0]"
                         }`}
                       >
                         {(active || isThisPlaying) && (
@@ -607,8 +652,8 @@ export const HomePage: React.FC<Props> = ({
                         <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFEAE0]">
                           {isThisPlaying ? (
                             <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 text-[#C84B31] font-mono text-[10px] font-semibold inline-flex items-center gap-1.5">
-                              <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
-                              Playing sample
+                              <LiveEqBars colorClass="bg-[#C84B31]" />
+                              <span>Playing sample</span>
                             </span>
                           ) : (
                             <span className="px-2 py-0.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 truncate">
@@ -845,7 +890,7 @@ export const HomePage: React.FC<Props> = ({
 
           {/* MODE 02: READY-TO-USE STORY SCRIPTS */}
           {consoleMode === "director" && (
-            <div className="p-5 sm:p-7 bg-white space-y-5">
+            <div key="mode-director" className="tab-enter p-5 sm:p-7 bg-white space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h3 className="font-editorial text-2xl sm:text-3xl text-[#171614]">
@@ -902,7 +947,7 @@ export const HomePage: React.FC<Props> = ({
               `Set up TinigLabs in ${activeHomeAgent.name} using the guide at ${integrations?.installMdGithub || "https://github.com/mlester999/tiniglabs/blob/master/INSTALL.md"}. Register the local TinigLabs MCP server, install the tiniglabs skill, and list my 13 Filipino voices.`;
 
             return (
-              <div className="p-5 sm:p-7 bg-white grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div key="mode-mcp" className="tab-enter p-5 sm:p-7 bg-white grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                 {/* Left 5 Cols: Pick Your AI Agent */}
                 <div className="lg:col-span-5 space-y-4">
                   <div className="space-y-1.5">
@@ -957,7 +1002,10 @@ export const HomePage: React.FC<Props> = ({
                 </div>
 
                 {/* Right 7 Cols: Live Tailored 1-2-3 Steps for the Selected Agent */}
-                <div className="lg:col-span-7 rounded-2xl bg-[#FAF8F4] border border-[#E3DDD2] p-4 sm:p-5 space-y-4">
+                <div
+                  key={`home-agent-${homeAgent}`}
+                  className="tab-enter lg:col-span-7 rounded-2xl bg-[#FAF8F4] border border-[#E3DDD2] p-4 sm:p-5 space-y-4"
+                >
                   {/* Step 01 */}
                   <div className="flex items-start gap-3">
                     <span className="w-6 h-6 rounded-md bg-[#171614] text-[#FAF8F4] font-mono text-[10.5px] font-semibold flex items-center justify-center shrink-0 mt-0.5">

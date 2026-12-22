@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Check, Mic, Pause, Play, Plus, ShieldCheck, Trash2, Upload, Wand2 } from "lucide-react";
 import { api } from "../api";
 import { VoiceSignatureWave } from "./HardwareMeter";
-import { VoicePlate } from "./StudioVisualizer";
+import { LiveEqBars, VoicePlate } from "./StudioVisualizer";
 import type {
   MasteringPresetId,
   RenderProgressEvent,
@@ -87,7 +87,7 @@ export const VoiceLibrary: React.FC<Props> = ({
             {
               id: ev.record.id,
               title: "Voice Design Audition",
-              subtitle: `${ev.record.durationSec}s · 48 kHz`,
+              subtitle: `${ev.record.durationSec}s · Studio HD`,
               audioUrl: ev.record.audioUrl,
               filePath: ev.record.filePath,
               peaks: ev.record.peaks,
@@ -137,7 +137,7 @@ export const VoiceLibrary: React.FC<Props> = ({
       fd.append("subtitle", uploadSubtitle.trim());
       fd.append("consent", "true");
       const saved = await api.uploadVoice(fd);
-      setSavedMsg(`Saved "${saved.name}" (${saved.id}) as 48 kHz WAV.`);
+      setSavedMsg(`Saved "${saved.name}" (${saved.id}) in Studio HD quality.`);
       setUploadFile(null);
       setUploadName("");
       setUploadConsent(false);
@@ -237,13 +237,17 @@ export const VoiceLibrary: React.FC<Props> = ({
               ))}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map((v) => {
+            <div
+              key={`cast-${filterCat}`}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+            >
+              {filtered.map((v, idx) => {
                 const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
                 return (
                   <div
                     key={v.id}
-                    className={`relative rounded-2xl surface-card hover:border-[#171614] p-5 flex flex-col justify-between gap-4 transition overflow-hidden ${
+                    style={{ animationDelay: `${Math.min(idx, 6) * 35}ms` }}
+                    className={`card-rise card-lift relative rounded-2xl surface-card hover:border-[#171614] p-5 flex flex-col justify-between gap-4 overflow-hidden ${
                       isThisPlaying
                         ? "border-[#C84B31] ring-1 ring-[#C84B31]/30"
                         : v.pinned
@@ -267,8 +271,9 @@ export const VoiceLibrary: React.FC<Props> = ({
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center gap-1.5">
                             {isThisPlaying ? (
-                              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10px] font-mono text-[#C84B31] font-semibold">
-                                ● Playing
+                              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10px] font-mono text-[#C84B31] font-semibold inline-flex items-center gap-1.5">
+                                <LiveEqBars colorClass="bg-[#C84B31]" />
+                                <span>Playing</span>
                               </span>
                             ) : v.pinned ? (
                               <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[10px] font-semibold text-[#8A6320]">
@@ -314,7 +319,7 @@ export const VoiceLibrary: React.FC<Props> = ({
                               subtitle: v.subtitle,
                               audioUrl: v.audioUrl,
                               filePath: v.audioPath,
-                              badge: "REF",
+                              badge: "Studio HD",
                             },
                             true,
                           )
@@ -473,7 +478,7 @@ export const VoiceLibrary: React.FC<Props> = ({
             <div>
               <h2 className="font-editorial text-2xl text-[#171614]">Clone Your Own Voice (5–30s WAV / MP3)</h2>
               <p className="text-xs text-stone-600 mt-1">
-                No transcript required. Converted automatically to clean 48 kHz mono WAV.
+                No transcript required. Converted automatically to clean Studio HD voice audio.
               </p>
             </div>
 

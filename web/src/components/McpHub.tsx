@@ -262,7 +262,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
 
       {/* Right Crisp Paper Guided 01-02-03 Stepper */}
       <div className="flex-1 overflow-y-auto px-4 sm:px-8 py-7 bg-white">
-        <div className="max-w-2xl space-y-8">
+        <div key={`${selectedAgent}-${setupMode}`} className="tab-enter max-w-2xl space-y-8">
           {!agentListOpen && (
             <button
               onClick={() => setAgentListOpen(true)}

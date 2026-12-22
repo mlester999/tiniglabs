@@ -583,3 +583,23 @@ export const AgentBrandLogo: React.FC<{
     </span>
   );
 };
+
+/**
+ * Tiny live animated equalizer bars shown while a voice sample or render is playing
+ */
+export const LiveEqBars: React.FC<{ colorClass?: string }> = ({ colorClass = "bg-current" }) => (
+  <span className="inline-flex items-end gap-[2px] h-3 shrink-0" aria-hidden="true">
+    <span
+      className={`w-[2px] h-full rounded-full eq-bar ${colorClass}`}
+      style={{ animationDelay: "0ms" }}
+    />
+    <span
+      className={`w-[2px] h-full rounded-full eq-bar ${colorClass}`}
+      style={{ animationDelay: "180ms" }}
+    />
+    <span
+      className={`w-[2px] h-full rounded-full eq-bar ${colorClass}`}
+      style={{ animationDelay: "340ms" }}
+    />
+  </span>
+);

@@ -14,6 +14,7 @@ import {
   RotateCcw,
   Volume2,
 } from "lucide-react";
+import { LiveEqBars } from "./StudioVisualizer";
 
 export interface PlayerTrack {
   id: string;
@@ -214,7 +215,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
               disabled={!track}
               title={playing ? "Pause" : "Play"}
               aria-label={playing ? "Pause audio" : "Play audio"}
-              className={`w-9 h-9 rounded-lg flex items-center justify-center transition cursor-pointer shrink-0 disabled:cursor-not-allowed shadow-2xs ${
+              className={`btn-press w-9 h-9 rounded-lg flex items-center justify-center cursor-pointer shrink-0 disabled:cursor-not-allowed shadow-2xs ${
                 playing
                   ? "bg-[#C84B31] text-white"
                   : "bg-[#171614] hover:bg-[#C84B31] disabled:bg-stone-200 disabled:text-stone-400 text-white"
@@ -249,8 +250,15 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
                       {track.title}
                     </span>
                     {track.badge && (
-                      <span className="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#F3EFE7] text-[#C84B31] border border-[#E3DDD2] shrink-0 font-semibold">
-                        {track.badge}
+                      <span
+                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border shrink-0 inline-flex items-center gap-1 whitespace-nowrap ${
+                          playing
+                            ? "bg-[#C84B31]/10 text-[#C84B31] border-[#C84B31]/25"
+                            : "bg-emerald-50 text-emerald-800 border-emerald-200"
+                        }`}
+                      >
+                        {playing && <LiveEqBars colorClass="bg-[#C84B31]" />}
+                        <span>{track.badge}</span>
                       </span>
                     )}
                   </div>

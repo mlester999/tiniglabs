@@ -188,7 +188,7 @@ export const StudioOnboardingModal: React.FC<{
                               subtitle: v.subtitle,
                               audioUrl: v.audioUrl,
                               filePath: v.audioPath,
-                              badge: "48kHz",
+                              badge: "Studio HD",
                             },
                             true,
                           );

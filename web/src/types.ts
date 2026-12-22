@@ -175,6 +175,7 @@ export interface RenderProgressEvent {
 export interface ScriptTemplate {
   id: string;
   name: string;
+  description?: string;
   channel: string;
   defaultVoice: string;
   defaultMastering: MasteringPresetId;

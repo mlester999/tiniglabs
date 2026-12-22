@@ -186,7 +186,7 @@ export const App: React.FC = () => {
             subtitle: jomar.subtitle,
             audioUrl: jomar.audioUrl,
             filePath: jomar.audioPath,
-            badge: "48kHz",
+            badge: "Studio HD",
           });
         }
       })
@@ -564,82 +564,84 @@ export const App: React.FC = () => {
           )}
 
           <main className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
-            {page === "home" && (
-              <HomePage
-                voices={voices}
-                templates={templates}
-                health={health}
-                integrations={integrations}
-                onOpenStudio={handleOpenStudioWith}
-                onLoadTemplate={(tpl) => {
-                  setPrimaryVoiceId(tpl.defaultVoice);
-                  setBeats(scriptToBeats(tpl.script, tpl.defaultVoice));
-                  if (masteringPresets[tpl.defaultMastering]) {
-                    setMastering({ ...masteringPresets[tpl.defaultMastering] });
-                  }
-                  navigate("studio");
-                }}
-                onOpenPage={(p) => navigate(p)}
-                onOpenHardwareCheck={openHardwareModal}
-                playback={playback}
-                onPlayTrack={handlePlayTrack}
-                onRenderComplete={handleRenderComplete}
-              />
-            )}
+            <div key={page} className="page-enter flex-1 flex min-w-0 min-h-0 overflow-hidden">
+              {page === "home" && (
+                <HomePage
+                  voices={voices}
+                  templates={templates}
+                  health={health}
+                  integrations={integrations}
+                  onOpenStudio={handleOpenStudioWith}
+                  onLoadTemplate={(tpl) => {
+                    setPrimaryVoiceId(tpl.defaultVoice);
+                    setBeats(scriptToBeats(tpl.script, tpl.defaultVoice));
+                    if (masteringPresets[tpl.defaultMastering]) {
+                      setMastering({ ...masteringPresets[tpl.defaultMastering] });
+                    }
+                    navigate("studio");
+                  }}
+                  onOpenPage={(p) => navigate(p)}
+                  onOpenHardwareCheck={openHardwareModal}
+                  playback={playback}
+                  onPlayTrack={handlePlayTrack}
+                  onRenderComplete={handleRenderComplete}
+                />
+              )}
 
-            {page === "studio" && (
-              <DirectorStudio
-                voices={voices}
-                emotions={emotions}
-                masteringPresets={masteringPresets}
-                templates={templates}
-                health={health}
-                primaryVoiceId={primaryVoiceId}
-                onChangePrimaryVoice={setPrimaryVoiceId}
-                beats={beats}
-                onChangeBeats={setBeats}
-                mastering={mastering}
-                onChangeMastering={setMastering}
-                activeRender={activeRender}
-                playback={playback}
-                onRenderComplete={handleRenderComplete}
-                onPlayTrack={handlePlayTrack}
-              />
-            )}
+              {page === "studio" && (
+                <DirectorStudio
+                  voices={voices}
+                  emotions={emotions}
+                  masteringPresets={masteringPresets}
+                  templates={templates}
+                  health={health}
+                  primaryVoiceId={primaryVoiceId}
+                  onChangePrimaryVoice={setPrimaryVoiceId}
+                  beats={beats}
+                  onChangeBeats={setBeats}
+                  mastering={mastering}
+                  onChangeMastering={setMastering}
+                  activeRender={activeRender}
+                  playback={playback}
+                  onRenderComplete={handleRenderComplete}
+                  onPlayTrack={handlePlayTrack}
+                />
+              )}
 
-            {page === "voices" && (
-              <VoiceLibrary
-                voices={voices}
-                playback={playback}
-                onVoicesChanged={loadVoices}
-                onUseVoice={(id) => handleOpenStudioWith(id)}
-                onPlayTrack={handlePlayTrack}
-              />
-            )}
+              {page === "voices" && (
+                <VoiceLibrary
+                  voices={voices}
+                  playback={playback}
+                  onVoicesChanged={loadVoices}
+                  onUseVoice={(id) => handleOpenStudioWith(id)}
+                  onPlayTrack={handlePlayTrack}
+                />
+              )}
 
-            {page === "history" && (
-              <RenderHistory
-                renders={renders}
-                playback={playback}
-                onRefresh={loadRenders}
-                onReloadToStudio={handleReloadToStudio}
-                onPlayTrack={handlePlayTrack}
-              />
-            )}
+              {page === "history" && (
+                <RenderHistory
+                  renders={renders}
+                  playback={playback}
+                  onRefresh={loadRenders}
+                  onReloadToStudio={handleReloadToStudio}
+                  onPlayTrack={handlePlayTrack}
+                />
+              )}
 
-            {page === "mcp" && <McpHub integrations={integrations} />}
+              {page === "mcp" && <McpHub integrations={integrations} />}
 
-            {page === "settings" && (
-              <SettingsView
-                health={health}
-                config={config}
-                onRunHardwareCheck={openHardwareModal}
-                onUpdated={({ health: h, config: c }) => {
-                  setHealth(h);
-                  setConfig(c);
-                }}
-              />
-            )}
+              {page === "settings" && (
+                <SettingsView
+                  health={health}
+                  config={config}
+                  onRunHardwareCheck={openHardwareModal}
+                  onUpdated={({ health: h, config: c }) => {
+                    setHealth(h);
+                    setConfig(c);
+                  }}
+                />
+              )}
+            </div>
           </main>
         </div>
       </div>
