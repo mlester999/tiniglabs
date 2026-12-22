@@ -14,6 +14,8 @@ import {
 import { api } from "../api";
 import { HardwareBenchmarkDeck } from "./HardwareMeter";
 import { GitHubStarPill } from "./GitHubStarWidget";
+import { SetupDownloaderCard } from "./SetupDownloaderCard";
+import { PronunciationGlossaryCard } from "./PronunciationGlossaryCard";
 import type { AppConfig, GitHubRepoStats, HardwareHealth } from "../types";
 
 interface Props {
@@ -129,7 +131,7 @@ export const SettingsView: React.FC<Props> = ({
             <StatusCard
               title="Voice Engine"
               ok={health.llamaTts.found}
-              detail={health.llamaTts.found ? "llama.cpp · Ready" : "Missing (run setup)"}
+              detail={health.llamaTts.found ? "llama.cpp · Ready" : "Missing (click Download)"}
             />
             <StatusCard
               title="VoxCPM2 Model"
@@ -148,6 +150,18 @@ export const SettingsView: React.FC<Props> = ({
             />
           </div>
         )}
+
+        <SetupDownloaderCard
+          health={health}
+          variant="panel"
+          onSetupComplete={(next) => {
+            onUpdated(next);
+            setForm(next.config);
+            setMsg("Voice engine and VoxCPM2 models are ready on your PC!");
+          }}
+        />
+
+        <PronunciationGlossaryCard />
 
         <div className="rounded-2xl surface-card p-5 space-y-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">

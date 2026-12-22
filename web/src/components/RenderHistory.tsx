@@ -6,6 +6,7 @@ import {
   Copy,
   Download,
   FileAudio,
+  FileText,
   FolderOpen,
   Mic,
   Pause,
@@ -211,8 +212,10 @@ export const RenderHistory: React.FC<Props> = ({
                               title: r.title,
                               subtitle: `${r.voiceName} · ${durStr}`,
                               audioUrl: r.audioUrl,
+                              srtUrl: r.srtUrl || `/api/renders/${encodeURIComponent(r.id)}/srt`,
                               filePath: r.filePath,
                               fileName: r.fileName,
+                              srtFileName: r.srtFileName,
                               durationSec: r.durationSec,
                               peaks: r.peaks,
                               badge: `Studio HD · ${r.format.toUpperCase()}`,
@@ -304,6 +307,16 @@ export const RenderHistory: React.FC<Props> = ({
                       >
                         <Download className="w-3.5 h-3.5 shrink-0" />
                         <span>Download</span>
+                      </a>
+
+                      <a
+                        href={`${r.srtUrl || `/api/renders/${encodeURIComponent(r.id)}/srt`}?download=1`}
+                        download={r.srtFileName || r.fileName.replace(/\.(wav|mp3)$/i, ".srt")}
+                        className="btn-press h-8 px-2.5 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-semibold text-[#171614] inline-flex items-center gap-1.5 whitespace-nowrap"
+                        title="Download CapCut / Premiere .srt captions"
+                      >
+                        <FileText className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
+                        <span>SRT</span>
                       </a>
 
                       <button

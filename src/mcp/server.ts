@@ -8,6 +8,8 @@ import { EMOTIONS, parseDirectorScript } from "../core/director.js";
 import { MASTERING_PRESETS } from "../core/audio.js";
 import { listVoices } from "../core/voices.js";
 import { listRenders } from "../core/history.js";
+import { loadGlossary, saveGlossary } from "../core/glossary.js";
+import { enqueueBatchItems, getBatchSnapshot } from "../core/batch.js";
 import {
   designAndMaybeSaveVoice,
   remasterExistingRender,
@@ -40,7 +42,7 @@ function recordMcpActivity(tool: string): void {
 export function createMcpServer(): McpServer {
   const server = new McpServer({
     name: "tiniglabs",
-    version: "1.0.0",
+    version: "1.1.0",
   });
 
   // 1. Hardware & GPU/CPU compatibility health check
@@ -210,6 +212,7 @@ export function createMcpServer(): McpServer {
                 ok: true,
                 renderId: record.id,
                 filePath: record.filePath,
+                srtPath: record.srtPath || null,
                 format: record.format,
                 durationSec: record.durationSec,
                 sampleRate: record.sampleRate,
@@ -335,11 +338,88 @@ export function createMcpServer(): McpServer {
           durationSec: r.durationSec,
           format: r.format,
           filePath: r.filePath,
+          srtPath: r.srtPath || null,
           beatCount: r.beatCount,
         }));
       return {
         content: [{ type: "text", text: JSON.stringify(renders, null, 2) }],
       };
+    },
+  );
+
+  // 9. Batch Script Queue
+  server.tool(
+    "tinig_batch_queue",
+    "Queue multiple Filipino/Taglish scripts for sequential local rendering (audio + CapCut .srt captions), or inspect the current batch queue status.",
+    {
+      action: z.enum(["status", "enqueue"]).default("status").describe("Inspect queue or enqueue new scripts"),
+      items: z
+        .array(
+          z.object({
+            title: z.string().optional(),
+            script: z.string().min(1),
+            voice_id: z.string().optional(),
+            format: z.enum(["wav", "mp3"]).optional(),
+            mastering_preset: MASTERING_ENUM.optional(),
+            smart_intonation: z.boolean().optional(),
+          }),
+        )
+        .optional()
+        .describe("Scripts to enqueue when action='enqueue'"),
+      auto_start: z.boolean().optional().describe("Start rendering immediately after enqueuing (default true)"),
+    },
+    async (args) => {
+      recordMcpActivity("tinig_batch_queue");
+      if (args.action === "enqueue" && args.items && args.items.length > 0) {
+        const added = enqueueBatchItems(
+          args.items.map((x) => ({
+            title: x.title,
+            script: x.script,
+            voiceId: x.voice_id,
+            format: x.format as OutputFormat | undefined,
+            masteringPreset: x.mastering_preset as MasteringPresetId | undefined,
+            smartIntonation: x.smart_intonation ?? true,
+          })),
+          { autoStart: args.auto_start ?? true },
+        );
+        return {
+          content: [{ type: "text", text: JSON.stringify({ ok: true, addedCount: added.length, snapshot: getBatchSnapshot() }, null, 2) }],
+        };
+      }
+      return {
+        content: [{ type: "text", text: JSON.stringify(getBatchSnapshot(), null, 2) }],
+      };
+    },
+  );
+
+  // 10. Custom Filipino Pronunciation Glossary
+  server.tool(
+    "tinig_manage_glossary",
+    "List or add custom Filipino/Taglish pronunciation overrides (e.g. DOTr -> 'D O T R', DPWH -> 'D P W H') applied automatically during voice synthesis while keeping .srt captions clean.",
+    {
+      action: z.enum(["list", "upsert", "remove"]).default("list"),
+      term: z.string().optional().describe("Written term to match (e.g. 'DOTr')"),
+      spoken: z.string().optional().describe("Phonetic / spoken replacement (e.g. 'D O T R')"),
+      note: z.string().optional(),
+    },
+    async (args) => {
+      recordMcpActivity("tinig_manage_glossary");
+      const current = loadGlossary();
+      if (args.action === "upsert" && args.term && args.spoken) {
+        const filtered = current.filter((e) => e.term.toLowerCase() !== args.term!.trim().toLowerCase());
+        const saved = saveGlossary([
+          { term: args.term, spoken: args.spoken, note: args.note, enabled: true, wholeWord: true },
+          ...filtered,
+        ]);
+        return { content: [{ type: "text", text: JSON.stringify({ ok: true, entries: saved }, null, 2) }] };
+      }
+      if (args.action === "remove" && args.term) {
+        const saved = saveGlossary(
+          current.filter((e) => e.term.toLowerCase() !== args.term!.trim().toLowerCase()),
+        );
+        return { content: [{ type: "text", text: JSON.stringify({ ok: true, entries: saved }, null, 2) }] };
+      }
+      return { content: [{ type: "text", text: JSON.stringify({ entries: current }, null, 2) }] };
     },
   );
 

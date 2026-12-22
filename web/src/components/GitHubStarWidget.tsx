@@ -4,7 +4,8 @@ import { GitHubLogo } from "./StudioVisualizer";
 import type { GitHubRepoStats } from "../types";
 
 export const GITHUB_REPO_URL = "https://github.com/mlester999/tiniglabs";
-export const GITHUB_ISSUES_URL = "https://github.com/mlester999/tiniglabs/issues/new";
+export const GITHUB_ISSUES_URL =
+  "https://github.com/mlester999/tiniglabs/issues/new?template=voice-request.yml";
 
 export function formatRepoCount(count: number | null | undefined): string | null {
   if (typeof count !== "number" || count <= 0) return null;

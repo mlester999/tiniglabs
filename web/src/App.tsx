@@ -5,6 +5,7 @@ import {
   Clapperboard,
   History,
   Home,
+  ListChecks,
   Menu,
   MessageSquarePlus,
   Mic,
@@ -18,6 +19,7 @@ import { HomePage } from "./components/HomePage";
 import { DirectorStudio, scriptToBeats } from "./components/DirectorStudio";
 import { HardwareCheckModal } from "./components/HardwareCheckModal";
 import { VoiceLibrary } from "./components/VoiceLibrary";
+import { BatchQueueView } from "./components/BatchQueueView";
 import { RenderHistory } from "./components/RenderHistory";
 import { McpHub } from "./components/McpHub";
 import { SettingsView } from "./components/SettingsView";
@@ -34,6 +36,7 @@ import {
 } from "./components/WaveformPlayer";
 import type {
   AppConfig,
+  BatchQueueSnapshot,
   BeatCardData,
   EmotionPreset,
   GitHubRepoStats,
@@ -46,12 +49,13 @@ import type {
   VoiceProfile,
 } from "./types";
 
-type NavPage = "home" | "studio" | "voices" | "history" | "mcp" | "settings";
+type NavPage = "home" | "studio" | "voices" | "batch" | "history" | "mcp" | "settings";
 
 const PAGE_PATHS: Record<NavPage, string> = {
   home: "/",
   studio: "/director-studio",
   voices: "/voice-cast",
+  batch: "/batch-queue",
   history: "/history",
   mcp: "/connect-agents",
   settings: "/hardware-and-gpu",
@@ -61,6 +65,7 @@ const PAGE_TITLES: Record<NavPage, string> = {
   home: "TinigLabs | Open-Source Filipino & Taglish Voice Studio",
   studio: "Director Studio | TinigLabs",
   voices: "Voice Cast | TinigLabs",
+  batch: "Batch Queue | TinigLabs",
   history: "Render History | TinigLabs",
   mcp: "Connect Agents (MCP) | TinigLabs",
   settings: "Hardware & GPU | TinigLabs",
@@ -70,11 +75,20 @@ function pathToPage(pathname: string): NavPage {
   const clean = pathname.replace(/\/+$/, "").toLowerCase() || "/";
   if (clean === "/director-studio" || clean === "/studio") return "studio";
   if (clean === "/voice-cast" || clean === "/voices") return "voices";
+  if (clean === "/batch-queue" || clean === "/batch" || clean === "/queue") return "batch";
   if (clean === "/history" || clean === "/render-history") return "history";
   if (clean === "/connect-agents" || clean === "/mcp" || clean === "/agents") return "mcp";
   if (clean === "/hardware-and-gpu" || clean === "/hardware" || clean === "/settings") return "settings";
   return "home";
 }
+
+const EMPTY_BATCH_SNAPSHOT: BatchQueueSnapshot = {
+  running: false,
+  paused: false,
+  activeItemId: null,
+  counts: { total: 0, queued: 0, running: 0, completed: 0, failed: 0, cancelled: 0 },
+  items: [],
+};
 
 const DEFAULT_MASTERING: MasteringSettings = {
   preset: "story_warm",
@@ -136,8 +150,10 @@ export const App: React.FC = () => {
   >({} as Record<MasteringPresetId, MasteringSettings>);
   const [templates, setTemplates] = useState<ScriptTemplate[]>([]);
   const [renders, setRenders] = useState<RenderRecord[]>([]);
+  const [batchSnapshot, setBatchSnapshot] = useState<BatchQueueSnapshot>(EMPTY_BATCH_SNAPSHOT);
   const [integrations, setIntegrations] = useState<IntegrationSnippets | null>(null);
   const [githubStats, setGithubStats] = useState<GitHubRepoStats | null>(null);
+  const prevBatchCompletedRef = useRef<number>(0);
 
   const [primaryVoiceId, setPrimaryVoiceId] = useState<string>("jomar");
   const [beats, setBeats] = useState<BeatCardData[]>([]);
@@ -200,8 +216,10 @@ export const App: React.FC = () => {
             title: r[0].title,
             subtitle: `${r[0].voiceName} · ${r[0].durationSec}s`,
             audioUrl: r[0].audioUrl,
+            srtUrl: r[0].srtUrl || `/api/renders/${encodeURIComponent(r[0].id)}/srt`,
             filePath: r[0].filePath,
             fileName: r[0].fileName,
+            srtFileName: r[0].srtFileName,
             durationSec: r[0].durationSec,
             peaks: r[0].peaks,
             badge: r[0].format.toUpperCase(),
@@ -234,6 +252,19 @@ export const App: React.FC = () => {
       .getGitHubStats()
       .then((stats) => setGithubStats(stats))
       .catch(() => {});
+
+    // Subscribe to Batch Queue SSE for live sidebar badge & history sync
+    const unsubBatch = api.subscribeBatch((snap) => {
+      setBatchSnapshot(snap);
+      if (snap.counts.completed > prevBatchCompletedRef.current) {
+        api
+          .getRenders()
+          .then((r) => setRenders(r))
+          .catch(() => {});
+      }
+      prevBatchCompletedRef.current = snap.counts.completed;
+    });
+    return () => unsubBatch();
   }, []);
 
   const toggleDesktopSidebar = useCallback(() => {
@@ -397,10 +428,17 @@ export const App: React.FC = () => {
     navigate("studio");
   };
 
+  const activeBatchCount = batchSnapshot.counts.queued + batchSnapshot.counts.running;
   const navItems: Array<{ id: NavPage; label: string; icon: React.ElementType; badge?: string }> = [
     { id: "home", label: "Home", icon: Home },
     { id: "studio", label: "Director Studio", icon: Clapperboard },
     { id: "voices", label: "Voice Cast", icon: Mic, badge: voices.length ? String(voices.length) : undefined },
+    {
+      id: "batch",
+      label: "Batch Queue",
+      icon: ListChecks,
+      badge: activeBatchCount > 0 ? String(activeBatchCount) : undefined,
+    },
     { id: "history", label: "History", icon: History, badge: renders.length ? String(renders.length) : undefined },
     { id: "mcp", label: "Connect Agents", icon: Bot, badge: "MCP" },
     { id: "settings", label: "Hardware & GPU", icon: Settings },
@@ -495,7 +533,7 @@ export const App: React.FC = () => {
         <div className="flex items-center justify-between gap-2 pt-0.5">
           <span
             className="px-2 py-1 rounded-md bg-[#EAE4D8]/80 border border-[#DFD8CA] text-[9.5px] font-mono text-stone-600 whitespace-nowrap"
-            title="TinigLabs v1.0 · Apache-2.0 Open-Source License"
+            title="TinigLabs v1.1 · Apache-2.0 Open-Source License"
           >
             Apache-2.0
           </span>
@@ -635,6 +673,10 @@ export const App: React.FC = () => {
                   playback={playback}
                   onPlayTrack={handlePlayTrack}
                   onRenderComplete={handleRenderComplete}
+                  onSetupComplete={({ health: h, config: c }) => {
+                    setHealth(h);
+                    setConfig(c);
+                  }}
                 />
               )}
 
@@ -664,6 +706,16 @@ export const App: React.FC = () => {
                   playback={playback}
                   onVoicesChanged={loadVoices}
                   onUseVoice={(id) => handleOpenStudioWith(id)}
+                  onPlayTrack={handlePlayTrack}
+                />
+              )}
+
+              {page === "batch" && (
+                <BatchQueueView
+                  snapshot={batchSnapshot}
+                  voices={voices}
+                  playback={playback}
+                  onSnapshotChange={setBatchSnapshot}
                   onPlayTrack={handlePlayTrack}
                 />
               )}

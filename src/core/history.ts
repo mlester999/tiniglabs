@@ -29,7 +29,7 @@ export function deleteRender(id: string): boolean {
   if (!target) return false;
   const next = all.filter((r) => r.id !== id);
   fs.writeFileSync(getHistoryPath(), JSON.stringify(next, null, 2), "utf8");
-  for (const fp of [target.filePath, target.rawFilePath]) {
+  for (const fp of [target.filePath, target.rawFilePath, target.srtPath]) {
     if (fp && fs.existsSync(fp)) {
       try {
         fs.unlinkSync(fp);

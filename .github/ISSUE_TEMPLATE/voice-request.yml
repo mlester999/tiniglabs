@@ -1,0 +1,64 @@
+name: Request a Filipino Voice
+description: Suggest a new commercial-safe synthetic Filipino or Taglish voice persona for TinigLabs.
+title: "[Voice Request]: "
+labels: ["voice-request", "enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Suggest a brand-new **original synthetic Filipino voice** (Apache-2.0 commercial-safe).
+        *Note: TinigLabs never clones real celebrities or living people without consent. Describe the persona style instead!*
+
+  - type: input
+    id: persona-name
+    attributes:
+      label: Suggested Filipino Name & Role
+      description: Give the voice a natural Filipino name and role.
+      placeholder: "e.g. Kuya Jun (Late-Night AM Radio Host) or Ate Marga (Cooking Vlog Host)"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - News & Commentary
+        - Storytelling & Comedy
+        - Documentary & Mystery
+        - Female Hosts
+        - Regional Accent / Dialect (Bisaya, Ilocano, etc.)
+        - Commercial / Promo
+    validations:
+      required: true
+
+  - type: dropdown
+    id: gender-age
+    attributes:
+      label: Gender & Age Feel
+      options:
+        - Male (20s - 30s)
+        - Male (40s - 60s)
+        - Female (20s - 30s)
+        - Female (40s - 60s)
+        - Youthful / Gen-Z
+    validations:
+      required: true
+
+  - type: textarea
+    id: tone-description
+    attributes:
+      label: Tone, Energy & Pacing Description
+      description: Describe how this voice should sound (warm, witty, calm, energetic, fast, deep, conversational).
+      placeholder: "Warm, relatable 30s Filipina food vlogger with friendly smiling pacing, never shouting..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: sample-script
+    attributes:
+      label: Sample Tagalog or Taglish Line
+      description: Write 1 to 2 sentences you would use this voice to read.
+      placeholder: "Mga ka-kusina, alam nyo ba na tatlong sangkap lang ang kailangan para sa crispy sisig na ito?"
+    validations:
+      required: false

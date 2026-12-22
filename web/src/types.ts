@@ -146,6 +146,8 @@ export interface RenderRecord {
   format: OutputFormat;
   filePath: string;
   fileName: string;
+  srtPath?: string;
+  srtFileName?: string;
   sizeBytes: number;
   mastering: MasteringSettings;
   seed: number;
@@ -153,6 +155,85 @@ export interface RenderRecord {
   elapsedSec: number;
   peaks: number[];
   audioUrl: string;
+  srtUrl?: string;
+}
+
+export interface GlossaryEntry {
+  id: string;
+  term: string;
+  spoken: string;
+  matchCase?: boolean;
+  wholeWord?: boolean;
+  enabled: boolean;
+  note?: string;
+}
+
+export type SetupStage =
+  | "idle"
+  | "engine"
+  | "extracting"
+  | "model"
+  | "mmproj"
+  | "configuring"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export interface SetupProgressEvent {
+  jobId: string;
+  stage: SetupStage;
+  stepIndex: number;
+  stepTotal: number;
+  percent: number;
+  fileName?: string;
+  downloadedMb?: number;
+  totalMb?: number;
+  message: string;
+  error?: string;
+  health?: HardwareHealth;
+  config?: AppConfig;
+}
+
+export type BatchItemStatus = "queued" | "running" | "completed" | "failed" | "cancelled";
+
+export interface BatchQueueItem {
+  id: string;
+  title: string;
+  script: string;
+  voiceId: string;
+  format: OutputFormat;
+  masteringPreset?: MasteringPresetId;
+  smartIntonation: boolean;
+  status: BatchItemStatus;
+  percent: number;
+  message: string;
+  createdAt: string;
+  startedAt?: string;
+  completedAt?: string;
+  renderId?: string;
+  filePath?: string;
+  fileName?: string;
+  srtPath?: string;
+  srtFileName?: string;
+  durationSec?: number;
+  audioUrl?: string;
+  srtUrl?: string;
+  error?: string;
+}
+
+export interface BatchQueueSnapshot {
+  running: boolean;
+  paused: boolean;
+  activeItemId: string | null;
+  counts: {
+    total: number;
+    queued: number;
+    running: number;
+    completed: number;
+    failed: number;
+    cancelled: number;
+  };
+  items: BatchQueueItem[];
 }
 
 export interface RenderProgressEvent {

@@ -32,7 +32,11 @@ Most AI voice tools charge expensive monthly subscriptions, mispronounce Tagalog
 - **13 Named Filipino Voices with 3D Portraits:** Meet **Jomar Villanueva**, **Arturo Reyes**, **Marco Soriano**, **Clarisse Dizon**, **Lito Mercado**, **Trixie Bautista**, and 7 more original commercial-safe voices with instant studio preview samples (plus custom **Voice Design** and **Voice Cloning** in **Voice Cast**).
 - **Director Studio with Beat-by-Beat Control:** Break scripts into visual cards with 11 moods (`Curious`, `Suspense`, `Amused`, `Kwela`, `Serious`, `Warm`, etc.), exact silence pauses, live `? Question Tone` / `! Exclamation` badges, and two-host Tagalog dialogues.
 - **Built-In PC Compatibility Check & Clean Routes:** Animated GPU/VRAM/RAM checker with **CPU Fallback Mode**, live generation progress & ETA, clean bookmarkable URLs (`/director-studio`, `/voice-cast`, `/history`, `/connect-agents`, `/hardware-and-gpu`), and 1-click **Open in Folder** / **Copy Path** buttons in **Render History**.
-- **ElevenLabs-Style 1-Prompt Agent Setup:** Copy a single prompt to connect **Claude Code, OpenAI Codex, Antigravity, or Cursor** via native MCP (8 tools) or install the agent skill with `npx skills add`.
+- **1-Click In-App Setup Downloader:** First-time users can download the free Apache-2.0 voice engine and VoxCPM2 model (3.6 GB) directly inside the Web UI with a live progress bar, no terminal commands required.
+- **Auto `.srt` Subtitles for CapCut & Premiere:** Every rendered `.wav` or `.mp3` automatically exports a timed `.srt` captions sidecar ready to drop straight into CapCut, Premiere Pro, or DaVinci Resolve.
+- **Custom Filipino Pronunciation Glossary:** Define reusable spoken overrides in **Hardware & GPU** (such as `DOTr` -> `D O T R`, `DPWH` -> `D P W H`, `PAGASA`, or custom names) plus automatic `₱1.5B` / `PHP` shorthand expansion while keeping `.srt` captions clean.
+- **Batch Script Queue (`/batch-queue`):** Paste 5 to 10 Reels scripts separated by `---` (or send scripts from Director Studio) to render clips sequentially on your local GPU/CPU with automatic audio + `.srt` export.
+- **ElevenLabs-Style 1-Prompt Agent Setup:** Copy a single prompt to connect **Claude Code, OpenAI Codex, Antigravity, or Cursor** via native MCP (10 tools) or install the agent skill with `npx skills add`.
 
 ![TinigLabs 3D Filipino Voice Showcase and Quick Script Composer](docs/showcase.png)
 
@@ -157,7 +161,7 @@ All built-in voices are **100% synthetic Apache-2.0 personas** with 3D studio po
 ### Easiest Way: Copy-Paste 1 Prompt
 Open **Connect Agents** (`http://127.0.0.1:4800/connect-agents`), choose **Claude Code**, **Codex**, **Antigravity**, or **Cursor**, and follow the tailored **01 -> 02 -> 03** guide.
 
-### Manual MCP Setup (8 Built-In Tools)
+### Manual MCP Setup (10 Built-In Tools)
 
 - **Claude Code:**
   ```bash
@@ -246,7 +250,7 @@ See [SECURITY.md](SECURITY.md) for our full security policy and responsible disc
 
 ## Support Open-Source Filipino AI
 
-If TinigLabs helps your Reels, YouTube channel, podcasts, or AI workflows, please consider leaving a **Star on GitHub** (`https://github.com/mlester999/tiniglabs`) or requesting a new Filipino voice in [GitHub Issues](https://github.com/mlester999/tiniglabs/issues/new)!
+If TinigLabs helps your Reels, YouTube channel, podcasts, or AI workflows, please consider leaving a **Star on GitHub** (`https://github.com/mlester999/tiniglabs`) or requesting a new Filipino voice in [GitHub Issues](https://github.com/mlester999/tiniglabs/issues/new?template=voice-request.yml)!
 
 ## License & Credits
 

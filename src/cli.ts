@@ -18,7 +18,7 @@ program
   .description(
     "TinigLabs: Open-source, 100% free local Filipino & Taglish AI Voice Studio (VoxCPM2 Vulkan + Web Studio + CLI + MCP)",
   )
-  .version("1.0.0");
+  .version("1.1.0");
 
 program
   .command("serve", { isDefault: true })
@@ -114,6 +114,9 @@ program
 
     const record = await job.promise;
     console.log(`\nSaved ${record.format.toUpperCase()} (${record.durationSec}s @ ${record.sampleRate} Hz): ${record.filePath}`);
+    if (record.srtPath) {
+      console.log(`Saved Captions (.srt): ${record.srtPath}`);
+    }
   });
 
 program

@@ -12,6 +12,7 @@ import {
   Gauge,
   HelpCircle,
   Layers,
+  ListPlus,
   Mic,
   PanelRightClose,
   PanelRightOpen,
@@ -69,6 +70,7 @@ interface Props {
   playback: ActivePlayback;
   onRenderComplete: (record: RenderRecord) => void;
   onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
+  onQueueAdded?: () => void;
 }
 
 export function uid(): string {
@@ -180,6 +182,7 @@ export const DirectorStudio: React.FC<Props> = ({
   playback,
   onRenderComplete,
   onPlayTrack,
+  onQueueAdded,
 }) => {
   const [editorMode, setEditorMode] = useState<"visual" | "code">("visual");
   const [inspectorTab, setInspectorTab] = useState<"voice" | "mastering" | "hardware">("voice");
@@ -216,6 +219,7 @@ export const DirectorStudio: React.FC<Props> = ({
   const [jobProgress, setJobProgress] = useState<RenderProgressEvent | null>(null);
   const [rendering, setRendering] = useState(false);
   const [remastering, setRemastering] = useState(false);
+  const [queuedNotice, setQueuedNotice] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
   const activeJobIdRef = useRef<string | null>(null);
@@ -373,8 +377,10 @@ export const DirectorStudio: React.FC<Props> = ({
               title: ev.record.title,
               subtitle: `${ev.record.voiceName} · ${ev.record.durationSec}s`,
               audioUrl: ev.record.audioUrl,
+              srtUrl: ev.record.srtUrl || `/api/renders/${encodeURIComponent(ev.record.id)}/srt`,
               filePath: ev.record.filePath,
               fileName: ev.record.fileName,
+              srtFileName: ev.record.srtFileName,
               durationSec: ev.record.durationSec,
               peaks: ev.record.peaks,
               badge: ev.record.format.toUpperCase(),
@@ -411,8 +417,10 @@ export const DirectorStudio: React.FC<Props> = ({
           title: updated.title,
           subtitle: `${updated.voiceName} · Re-Mastered`,
           audioUrl: updated.audioUrl,
+          srtUrl: updated.srtUrl || `/api/renders/${encodeURIComponent(updated.id)}/srt`,
           filePath: updated.filePath,
           fileName: updated.fileName,
+          srtFileName: updated.srtFileName,
           durationSec: updated.durationSec,
           peaks: updated.peaks,
           badge: updated.format.toUpperCase(),
@@ -424,6 +432,35 @@ export const DirectorStudio: React.FC<Props> = ({
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setRemastering(false);
+    }
+  };
+
+  const handleSendToQueue = async () => {
+    setError(null);
+    const scriptText =
+      editorMode === "code" ? rawCode : beatsToScript(beats, primaryVoiceId);
+    if (!scriptText.trim()) {
+      setError("Add at least one spoken line before queuing.");
+      return;
+    }
+    try {
+      await api.enqueueBatch({
+        items: [
+          {
+            title: title.trim() || undefined,
+            script: scriptText,
+            voiceId: primaryVoiceId,
+            format,
+            masteringPreset: mastering.preset,
+            smartIntonation,
+          },
+        ],
+      });
+      setQueuedNotice(true);
+      onQueueAdded?.();
+      window.setTimeout(() => setQueuedNotice(false), 2200);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Failed to add script to queue.");
     }
   };
 
@@ -1291,6 +1328,26 @@ export const DirectorStudio: React.FC<Props> = ({
                   </button>
                 ))}
               </div>
+
+              <button
+                type="button"
+                onClick={handleSendToQueue}
+                className="btn-press h-9 px-3 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-semibold text-[#171614] flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                title="Add this script to the overnight Batch Queue"
+              >
+                {queuedNotice ? (
+                  <>
+                    <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                    <span className="text-emerald-800">Queued!</span>
+                  </>
+                ) : (
+                  <>
+                    <ListPlus className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
+                    <span className="hidden sm:inline">Add to Queue</span>
+                    <span className="sm:hidden">Queue</span>
+                  </>
+                )}
+              </button>
 
               {rendering ? (
                 <button

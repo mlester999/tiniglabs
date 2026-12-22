@@ -1,4 +1,5 @@
-import type { PunctuationTone } from "./types.js";
+import type { GlossaryEntry, PunctuationTone } from "./types.js";
+import { applyGlossary } from "./glossary.js";
 
 export interface PunctuatedSentence {
   text: string;
@@ -69,18 +70,37 @@ export function yearToSpokenEnglish(year: number): string {
 
 /**
  * Normalizes Tagalog/Taglish script text right before TTS synthesis so VoxCPM2
- * pronounces years, currency/percents, and Filipino question tags naturally
- * without ever modifying the user's saved/displayed script.
+ * pronounces custom Filipino glossary terms, years, currency/percents, and
+ * Filipino question tags naturally without ever modifying the saved script or .srt captions.
  */
-export function normalizeFilipinoSpeechText(raw: string): string {
+export function normalizeFilipinoSpeechText(
+  raw: string,
+  glossaryEntries?: GlossaryEntry[],
+): string {
   let text = raw
     .replace(/[\u2018\u2019]/g, "'")
     .replace(/[\u201C\u201D]/g, '"')
     .replace(/\s+/g, " ")
     .trim();
 
-  // Currency & percentage clarity for Taglish scripts
-  text = text.replace(/₱\s*(\d[\d,]*(?:\.\d+)?)/g, "$1 pesos");
+  // Apply custom user Filipino/Taglish pronunciation glossary first so explicit overrides always win
+  if (glossaryEntries && glossaryEntries.length > 0) {
+    text = applyGlossary(text, glossaryEntries);
+  }
+
+  // Currency shorthand & percentage clarity for Taglish Reels scripts
+  // e.g. "₱1.5B" -> "1.5 billion pesos", "₱500M" -> "500 million pesos", "PHP 250" -> "250 pesos"
+  const magMap: Record<string, string> = {
+    k: "thousand",
+    m: "million",
+    b: "billion",
+    t: "trillion",
+  };
+  text = text.replace(
+    /(?:₱|php\.?\s*)(\d[\d,]*(?:\.\d+)?)\s*([kmbt])\b/gi,
+    (_m, num: string, unit: string) => `${num} ${magMap[unit.toLowerCase()] || unit} pesos`,
+  );
+  text = text.replace(/(?:₱|php\.?\s*)(\d[\d,]*(?:\.\d+)?)/gi, "$1 pesos");
   text = text.replace(/(\d+(?:\.\d+)?)\s*%/g, "$1 percent");
 
   // Natural English pronunciation for standalone 4-digit historical/modern years (1100-2099)

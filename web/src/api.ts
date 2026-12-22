@@ -1,7 +1,10 @@
 import type {
   AppConfig,
+  BatchQueueItem,
+  BatchQueueSnapshot,
   EmotionPreset,
   GitHubRepoStats,
+  GlossaryEntry,
   HardwareHealth,
   IntegrationSnippets,
   MasteringPresetId,
@@ -10,6 +13,7 @@ import type {
   RenderProgressEvent,
   RenderRecord,
   ScriptTemplate,
+  SetupProgressEvent,
   VoiceProfile,
 } from "./types";
 
@@ -123,6 +127,109 @@ export const api = {
     };
     es.onerror = () => {
       es.close();
+    };
+    return () => es.close();
+  },
+  // --- 1-Click In-App Setup Downloader ---
+  getSetupStatus: () =>
+    jsonFetch<{ active: boolean; jobId: string | null; event: SetupProgressEvent | null }>(
+      "/api/setup/status",
+    ),
+  startSetup: (force = false) =>
+    jsonFetch<{ jobId: string; event: SetupProgressEvent }>("/api/setup/start", {
+      method: "POST",
+      body: JSON.stringify({ force }),
+    }),
+  cancelSetup: (jobId: string) =>
+    jsonFetch<{ ok: boolean }>(`/api/setup/${encodeURIComponent(jobId)}/cancel`, {
+      method: "POST",
+    }),
+  subscribeSetup: (jobId: string, onEvent: (ev: SetupProgressEvent) => void): (() => void) => {
+    const es = new EventSource(`/api/setup/${encodeURIComponent(jobId)}/stream`);
+    es.onmessage = (msg) => {
+      try {
+        const ev = JSON.parse(msg.data) as SetupProgressEvent;
+        onEvent(ev);
+        if (["completed", "failed", "cancelled"].includes(ev.stage)) {
+          es.close();
+        }
+      } catch {
+        // ignore
+      }
+    };
+    es.onerror = () => {
+      es.close();
+    };
+    return () => es.close();
+  },
+  // --- Filipino / Taglish Pronunciation Glossary ---
+  getGlossary: () =>
+    jsonFetch<{ entries: GlossaryEntry[]; presets: Array<Omit<GlossaryEntry, "id">> }>(
+      "/api/glossary",
+    ),
+  saveGlossary: (entries: Array<Partial<GlossaryEntry>>) =>
+    jsonFetch<{ entries: GlossaryEntry[] }>("/api/glossary", {
+      method: "PUT",
+      body: JSON.stringify({ entries }),
+    }),
+  previewGlossary: (text: string, entries?: GlossaryEntry[]) =>
+    jsonFetch<{ original: string; spoken: string }>("/api/glossary/preview", {
+      method: "POST",
+      body: JSON.stringify({ text, entries }),
+    }),
+  // --- Batch Script Queue ---
+  getBatch: () => jsonFetch<BatchQueueSnapshot>("/api/batch"),
+  enqueueBatch: (payload: {
+    items?: Array<{
+      title?: string;
+      script: string;
+      voiceId?: string;
+      format?: OutputFormat;
+      masteringPreset?: MasteringPresetId;
+      smartIntonation?: boolean;
+    }>;
+    bulkText?: string;
+    voiceId?: string;
+    format?: OutputFormat;
+    masteringPreset?: MasteringPresetId;
+    smartIntonation?: boolean;
+    autoStart?: boolean;
+  }) =>
+    jsonFetch<{ added: BatchQueueItem[]; snapshot: BatchQueueSnapshot }>("/api/batch/enqueue", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  startBatch: () => jsonFetch<BatchQueueSnapshot>("/api/batch/start", { method: "POST" }),
+  pauseBatch: () => jsonFetch<BatchQueueSnapshot>("/api/batch/pause", { method: "POST" }),
+  cancelBatchCurrent: () =>
+    jsonFetch<{ ok: boolean; snapshot: BatchQueueSnapshot }>("/api/batch/cancel-current", {
+      method: "POST",
+    }),
+  clearCompletedBatch: () =>
+    jsonFetch<{ removed: number; snapshot: BatchQueueSnapshot }>("/api/batch/clear-completed", {
+      method: "POST",
+    }),
+  retryBatchItem: (id: string) =>
+    jsonFetch<{ ok: boolean; snapshot: BatchQueueSnapshot }>(
+      `/api/batch/${encodeURIComponent(id)}/retry`,
+      { method: "POST" },
+    ),
+  removeBatchItem: (id: string) =>
+    jsonFetch<{ ok: boolean; snapshot: BatchQueueSnapshot }>(
+      `/api/batch/${encodeURIComponent(id)}`,
+      { method: "DELETE" },
+    ),
+  subscribeBatch: (onSnapshot: (snap: BatchQueueSnapshot) => void): (() => void) => {
+    const es = new EventSource("/api/batch/stream");
+    es.onmessage = (msg) => {
+      try {
+        onSnapshot(JSON.parse(msg.data) as BatchQueueSnapshot);
+      } catch {
+        // ignore
+      }
+    };
+    es.onerror = () => {
+      // EventSource retries automatically on transient disconnects
     };
     return () => es.close();
   },

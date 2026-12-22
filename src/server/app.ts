@@ -19,6 +19,30 @@ import {
 import { EMOTIONS, parseDirectorScript, serializeDirectorItems } from "../core/director.js";
 import { MASTERING_PRESETS } from "../core/audio.js";
 import {
+  FILIPINO_GLOSSARY_PRESETS,
+  loadGlossary,
+  saveGlossary,
+} from "../core/glossary.js";
+import { normalizeFilipinoSpeechText } from "../core/prosody.js";
+import { buildFallbackSrtFromScript } from "../core/subtitles.js";
+import {
+  batchEmitter,
+  cancelCurrentBatchItem,
+  clearCompletedBatchItems,
+  enqueueBatchItems,
+  getBatchSnapshot,
+  parseBulkScriptsText,
+  pauseBatchQueue,
+  removeBatchItem,
+  retryBatchItem,
+  startBatchQueue,
+} from "../core/batch.js";
+import {
+  cancelSetupJob,
+  getActiveSetupJob,
+  startSetupJob,
+} from "../core/setup.js";
+import {
   addCustomVoice,
   deleteCustomVoice,
   getVoice,
@@ -32,7 +56,13 @@ import {
   remasterExistingRender,
   startRenderJob,
 } from "../core/engine.js";
-import type { MasteringPresetId, OutputFormat, RenderProgressEvent } from "../core/types.js";
+import type {
+  GlossaryEntry,
+  MasteringPresetId,
+  OutputFormat,
+  RenderProgressEvent,
+  SetupProgressEvent,
+} from "../core/types.js";
 
 const upload = multer({
   dest: path.join(os.tmpdir(), "tinig-uploads"),
@@ -313,13 +343,15 @@ export function buildIntegrationSnippets() {
     skillsAddGithub: `npx skills add mlester999/tiniglabs --skill tiniglabs`,
     skillsAddLocal: `npx skills add . --skill tiniglabs`,
     tools: [
-      { name: "tinig_generate_speech", desc: "Render 48 kHz Tagalog/Taglish WAV/MP3 with Director Mode beats, emotions & pauses" },
+      { name: "tinig_generate_speech", desc: "Render Studio HD Tagalog/Taglish WAV/MP3 + CapCut .srt captions with Director Mode beats, emotions & pauses" },
       { name: "tinig_list_voices", desc: "List all 13 named Filipino commercial-safe & custom voices (Arturo, Jomar, Clarisse...)" },
       { name: "tinig_list_emotions", desc: "List all acting/emotion cues & Director Mode syntax" },
       { name: "tinig_preview_script", desc: "Dry-run parse a Director script into beats & duration" },
       { name: "tinig_design_voice", desc: "Create & save a new named Filipino Apache-2.0 voice from text" },
       { name: "tinig_remaster_audio", desc: "Instant (<0.5s) EQ, de-esser & LUFS remaster without GPU" },
-      { name: "tinig_list_renders", desc: "Browse past rendered audio files and paths" },
+      { name: "tinig_list_renders", desc: "Browse past rendered audio files, .srt captions, and local paths" },
+      { name: "tinig_batch_queue", desc: "Queue multiple Reels/Shorts scripts for sequential overnight rendering" },
+      { name: "tinig_manage_glossary", desc: "Read or update custom Filipino/Taglish pronunciation rules (e.g. DOTr, DPWH)" },
       { name: "tinig_health", desc: "Check GPU/CPU compatibility score, Vulkan GPU, VoxCPM2 weights & FFmpeg" },
     ],
   };
@@ -414,6 +446,204 @@ export function createApp(options: { allowRemoteHost?: boolean } = {}) {
       vkDevice,
     });
     res.json({ config, health: getHardwareHealth() });
+  });
+
+  // --- 1-Click In-App Setup Downloader (SSE) ---
+  app.get("/api/setup/status", (_req: Request, res: Response) => {
+    const active = getActiveSetupJob();
+    res.json({
+      active: Boolean(
+        active && !["completed", "failed", "cancelled"].includes(active.lastEvent.stage),
+      ),
+      jobId: active?.id ?? null,
+      event: active?.lastEvent ?? null,
+    });
+  });
+
+  app.post("/api/setup/start", (req: Request, res: Response) => {
+    const force = Boolean(req.body?.force);
+    const job = startSetupJob({ force });
+    res.json({ jobId: job.id, event: job.lastEvent });
+  });
+
+  app.post("/api/setup/:jobId/cancel", (req: Request, res: Response) => {
+    const ok = cancelSetupJob(String(req.params.jobId));
+    res.json({ ok });
+  });
+
+  app.get("/api/setup/:jobId/stream", (req: Request, res: Response) => {
+    const jobId = String(req.params.jobId);
+    const job = getActiveSetupJob(jobId);
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+
+    const send = (ev: SetupProgressEvent) => {
+      const payload =
+        ev.stage === "completed"
+          ? { ...ev, health: getHardwareHealth(), config: loadConfig() }
+          : ev;
+      res.write(`data: ${JSON.stringify(payload)}\n\n`);
+    };
+
+    if (!job) {
+      send({
+        jobId,
+        stage: "failed",
+        stepIndex: 0,
+        stepTotal: 4,
+        percent: 0,
+        message: "Setup job not found or expired.",
+        error: "Setup job not found",
+      });
+      res.end();
+      return;
+    }
+
+    send(job.lastEvent);
+    if (["completed", "failed", "cancelled"].includes(job.lastEvent.stage)) {
+      res.end();
+      return;
+    }
+
+    const onProgress = (ev: SetupProgressEvent) => {
+      send(ev);
+      if (["completed", "failed", "cancelled"].includes(ev.stage)) {
+        job.emitter.off("progress", onProgress);
+        res.end();
+      }
+    };
+
+    job.emitter.on("progress", onProgress);
+    req.on("close", () => {
+      job.emitter.off("progress", onProgress);
+    });
+  });
+
+  // --- Custom Filipino / Taglish Pronunciation Glossary ---
+  app.get("/api/glossary", (_req: Request, res: Response) => {
+    res.json({
+      entries: loadGlossary(),
+      presets: FILIPINO_GLOSSARY_PRESETS,
+    });
+  });
+
+  app.put("/api/glossary", (req: Request, res: Response) => {
+    const incoming = req.body?.entries;
+    if (!Array.isArray(incoming)) {
+      res.status(400).json({ error: "entries must be an array" });
+      return;
+    }
+    const entries = saveGlossary(incoming as Array<Partial<GlossaryEntry>>);
+    res.json({ entries });
+  });
+
+  app.post("/api/glossary/preview", (req: Request, res: Response) => {
+    const text = String(req.body?.text || "");
+    const entries = Array.isArray(req.body?.entries)
+      ? (req.body.entries as GlossaryEntry[])
+      : loadGlossary();
+    const spoken = normalizeFilipinoSpeechText(text, entries);
+    res.json({ original: text, spoken });
+  });
+
+  // --- Batch Script Queue / Multi-Clip Export ---
+  app.get("/api/batch", (_req: Request, res: Response) => {
+    res.json(getBatchSnapshot());
+  });
+
+  app.get("/api/batch/stream", (req: Request, res: Response) => {
+    res.setHeader("Content-Type", "text/event-stream");
+    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Connection", "keep-alive");
+    res.flushHeaders?.();
+
+    const send = (snap: ReturnType<typeof getBatchSnapshot>) => {
+      res.write(`data: ${JSON.stringify(snap)}\n\n`);
+    };
+
+    send(getBatchSnapshot());
+    batchEmitter.on("update", send);
+    req.on("close", () => {
+      batchEmitter.off("update", send);
+    });
+  });
+
+  app.post("/api/batch/enqueue", (req: Request, res: Response) => {
+    const autoStart = req.body?.autoStart !== false;
+    let inputs: Array<{
+      title?: string;
+      script: string;
+      voiceId?: string;
+      format?: OutputFormat;
+      masteringPreset?: MasteringPresetId;
+      smartIntonation?: boolean;
+      pauseSec?: number;
+      seed?: number;
+      temp?: number;
+    }> = [];
+
+    if (typeof req.body?.bulkText === "string" && req.body.bulkText.trim()) {
+      const blocks = parseBulkScriptsText(req.body.bulkText);
+      inputs = blocks.map((b) => ({
+        title: b.title,
+        script: b.script,
+        voiceId: req.body.voiceId ? String(req.body.voiceId) : undefined,
+        format: req.body.format === "mp3" ? "mp3" : "wav",
+        masteringPreset: req.body.masteringPreset as MasteringPresetId | undefined,
+        smartIntonation: req.body.smartIntonation !== false,
+      }));
+    } else if (Array.isArray(req.body?.items)) {
+      inputs = req.body.items
+        .filter((x: unknown) => x && typeof x === "object")
+        .map((x: Record<string, unknown>) => ({
+          title: x.title ? String(x.title) : undefined,
+          script: String(x.script || ""),
+          voiceId: x.voiceId ? String(x.voiceId) : undefined,
+          format: x.format === "mp3" ? "mp3" : "wav",
+          masteringPreset: x.masteringPreset as MasteringPresetId | undefined,
+          smartIntonation: x.smartIntonation !== false,
+          pauseSec: typeof x.pauseSec === "number" ? x.pauseSec : undefined,
+          seed: typeof x.seed === "number" ? x.seed : undefined,
+          temp: typeof x.temp === "number" ? x.temp : undefined,
+        }));
+    }
+
+    if (inputs.length === 0) {
+      res.status(400).json({ error: "Provide at least one script in items or bulkText." });
+      return;
+    }
+
+    const added = enqueueBatchItems(inputs, { autoStart });
+    res.json({ added, snapshot: getBatchSnapshot() });
+  });
+
+  app.post("/api/batch/start", (_req: Request, res: Response) => {
+    res.json(startBatchQueue());
+  });
+
+  app.post("/api/batch/pause", (_req: Request, res: Response) => {
+    res.json(pauseBatchQueue());
+  });
+
+  app.post("/api/batch/cancel-current", (_req: Request, res: Response) => {
+    res.json({ ok: cancelCurrentBatchItem(), snapshot: getBatchSnapshot() });
+  });
+
+  app.post("/api/batch/clear-completed", (_req: Request, res: Response) => {
+    const removed = clearCompletedBatchItems();
+    res.json({ removed, snapshot: getBatchSnapshot() });
+  });
+
+  app.post("/api/batch/:id/retry", (req: Request, res: Response) => {
+    const ok = retryBatchItem(String(req.params.id));
+    res.json({ ok, snapshot: getBatchSnapshot() });
+  });
+
+  app.delete("/api/batch/:id", (req: Request, res: Response) => {
+    const ok = removeBatchItem(String(req.params.id));
+    res.json({ ok, snapshot: getBatchSnapshot() });
   });
 
   // --- Metadata ---
@@ -633,6 +863,7 @@ export function createApp(options: { allowRemoteHost?: boolean } = {}) {
             record: {
               ...ev.record,
               audioUrl: `/api/renders/${encodeURIComponent(ev.record.id)}/audio?v=${Date.now()}`,
+              srtUrl: `/api/renders/${encodeURIComponent(ev.record.id)}/srt`,
             },
           }
         : ev;
@@ -683,8 +914,30 @@ export function createApp(options: { allowRemoteHost?: boolean } = {}) {
     const renders = listRenders().map((r) => ({
       ...r,
       audioUrl: `/api/renders/${encodeURIComponent(r.id)}/audio?v=${encodeURIComponent(r.sizeBytes)}`,
+      srtUrl: `/api/renders/${encodeURIComponent(r.id)}/srt`,
     }));
     res.json(renders);
+  });
+
+  app.get("/api/renders/:id/srt", (req: Request, res: Response) => {
+    const rec = getRender(String(req.params.id));
+    if (!rec) {
+      res.status(404).json({ error: "Render not found" });
+      return;
+    }
+    const baseName = sanitizeDownloadFilename(
+      rec.srtFileName || rec.fileName.replace(/\.(wav|mp3)$/i, ".srt"),
+    );
+    const srtName = baseName.toLowerCase().endsWith(".srt") ? baseName : `${baseName}.srt`;
+    if (req.query.download === "1") {
+      res.setHeader("Content-Disposition", `attachment; filename="${srtName}"`);
+    }
+    if (rec.srtPath && fs.existsSync(rec.srtPath)) {
+      res.type("application/x-subrip; charset=utf-8").sendFile(path.resolve(rec.srtPath), { dotfiles: "allow" });
+      return;
+    }
+    const generated = buildFallbackSrtFromScript(rec.script, rec.durationSec);
+    res.type("application/x-subrip; charset=utf-8").send(generated);
   });
 
   app.get("/api/renders/:id/audio", (req: Request, res: Response) => {
@@ -711,6 +964,7 @@ export function createApp(options: { allowRemoteHost?: boolean } = {}) {
       res.json({
         ...updated,
         audioUrl: `/api/renders/${encodeURIComponent(String(req.params.id))}/audio?v=${Date.now()}`,
+        srtUrl: `/api/renders/${encodeURIComponent(String(req.params.id))}/srt`,
       });
     } catch (err: unknown) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });

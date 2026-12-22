@@ -15,11 +15,17 @@ import {
 } from "./audio.js";
 import { getOutputsDir, loadConfig, saveConfig } from "./config.js";
 import { parseDirectorScript } from "./director.js";
+import { applyGlossary, loadGlossary } from "./glossary.js";
 import {
   buildProsodyCue,
   classifyPunctuationTone,
   normalizeFilipinoSpeechText,
 } from "./prosody.js";
+import {
+  buildSrtFromSegments,
+  writeSrtSidecar,
+  type SubtitleSegmentInput,
+} from "./subtitles.js";
 import { getRender, saveRender } from "./history.js";
 import { addCustomVoice, getVoice } from "./voices.js";
 import type {
@@ -256,6 +262,9 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "tinig-"));
     try {
       const concatFiles: string[] = [];
+      const subtitleSegments: SubtitleSegmentInput[] = [];
+      let timelineCursorSec = 0;
+      const glossaryEntries = loadGlossary();
       let beatIdx = 0;
       let silIdx = 0;
       const speakItems = parsed.items.filter((x) => x.kind === "speak");
@@ -273,6 +282,7 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
           const silWav = path.join(tmpDir, `sil_${String(silIdx).padStart(3, "0")}.wav`);
           await generateSilence(item.seconds, silWav);
           concatFiles.push(silWav);
+          timelineCursorSec += item.seconds;
           continue;
         }
 
@@ -284,8 +294,8 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
         }
 
         const spokenText = smartIntonation
-          ? normalizeFilipinoSpeechText(item.text)
-          : item.text;
+          ? normalizeFilipinoSpeechText(item.text, glossaryEntries)
+          : applyGlossary(item.text, glossaryEntries);
         const tone = item.punctuationTone || classifyPunctuationTone(spokenText);
         const prosodyCue = buildProsodyCue({
           baseCue: item.cue,
@@ -433,12 +443,21 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
 
         completedEstFrames += estFrames;
 
+        let beatFinalFile = rawBeat;
         if (parsed.beatCount > 1) {
           await trimAndFadeBeat(rawBeat, cleanBeat);
+          beatFinalFile = cleanBeat;
           concatFiles.push(cleanBeat);
         } else {
           concatFiles.push(rawBeat);
         }
+        const beatDur = probeAudio(beatFinalFile).durationSec || Math.max(0.4, item.text.length / 14.5);
+        subtitleSegments.push({
+          text: item.text,
+          startSec: timelineCursorSec,
+          endSec: timelineCursorSec + beatDur,
+        });
+        timelineCursorSec += beatDur;
       }
 
       // Self-calibrate measured speed so future ETA estimates match this user's exact GPU/CPU
@@ -477,6 +496,20 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
       const peaks = await computeWaveformPeaks(finalPath, 120);
       const elapsedSec = Math.round(((Date.now() - t0) / 1000) * 10) / 10;
 
+      // Write matching CapCut / Premiere .srt captions sidecar using exact measured beat durations
+      let srtPath: string | undefined;
+      let srtFileName: string | undefined;
+      try {
+        const srtContent = buildSrtFromSegments(subtitleSegments);
+        if (srtContent.trim()) {
+          const savedSrt = writeSrtSidecar(finalPath, srtContent);
+          srtPath = savedSrt.srtPath;
+          srtFileName = savedSrt.srtFileName;
+        }
+      } catch {
+        // non-fatal if srt sidecar write fails
+      }
+
       const record: RenderRecord = {
         id: jobId,
         title: makeTitle(request.script, request.title),
@@ -492,6 +525,8 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
         filePath: finalPath,
         rawFilePath: rawBackupPath,
         fileName: path.basename(finalPath),
+        srtPath,
+        srtFileName,
         sizeBytes: probe.sizeBytes,
         mastering,
         seed: baseSeed,

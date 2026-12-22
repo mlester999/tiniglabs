@@ -9,6 +9,7 @@ import {
   Check,
   Copy,
   Download,
+  FileText,
   Pause,
   Play,
   RotateCcw,
@@ -21,8 +22,10 @@ export interface PlayerTrack {
   title: string;
   subtitle: string;
   audioUrl: string;
+  srtUrl?: string;
   filePath?: string;
   fileName?: string;
+  srtFileName?: string;
   durationSec?: number;
   peaks?: number[];
   badge?: string;
@@ -331,6 +334,21 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
               )}
               <span>{copied ? "Copied" : "Path"}</span>
             </button>
+          )}
+
+          {track?.srtUrl && (
+            <a
+              href={`${track.srtUrl}${track.srtUrl.includes("?") ? "&" : "?"}download=1`}
+              download={
+                track.srtFileName ||
+                (track.fileName ? track.fileName.replace(/\.(wav|mp3)$/i, ".srt") : "tiniglabs.srt")
+              }
+              className="px-2.5 py-1.5 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] text-xs font-semibold text-[#171614] flex items-center gap-1 transition"
+              title="Download CapCut / Premiere .srt subtitles"
+            >
+              <FileText className="w-3.5 h-3.5 text-[#C84B31]" />
+              <span>SRT</span>
+            </a>
           )}
 
           {track && (
