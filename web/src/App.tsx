@@ -550,15 +550,6 @@ export const App: React.FC = () => {
 
         <div className="flex items-center gap-1.5 shrink-0">
           <GitHubStarPill stats={githubStats} compact />
-          {!hardwareScanning && health?.performance && (
-            <button
-              onClick={() => navigate("settings")}
-              className="modal-enter h-7 text-[10.5px] font-mono text-[#171614] bg-[#F3EFE7] border border-[#DDD5C7] rounded-lg px-2 flex items-center gap-1.5 shrink-0 cursor-pointer"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-              <span>{health.performance.score}/100</span>
-            </button>
-          )}
         </div>
       </header>
 
