@@ -16,6 +16,7 @@ import {
   Sliders,
   Square,
   Terminal,
+  Timer,
 } from "lucide-react";
 import { api } from "../api";
 import { DeEsserCurveSvg, PhFlagBadge, PlatformEmblem, VoicePlate } from "./StudioVisualizer";
@@ -80,6 +81,44 @@ const FRIENDLY_STYLE_LABELS: Record<MasteringPresetId, string> = {
 
 const PAGE_SIZE = 3;
 
+const QUICK_SAMPLE_SCRIPTS: Array<{ id: string; label: string; text: string }> = [
+  {
+    id: "history",
+    label: "History Hook",
+    text: "[curious] Alam mo ba, noong 1521, bago pa dumating ang mga Kastila, may mga datu na sa Pilipinas na literal na balot sa ginto mula ulo hanggang paa? [pause 0.6] [amused] Parang teleserye lang diba?",
+  },
+  {
+    id: "news",
+    label: "News Intro",
+    text: "[serious] Sa pinakahuling ulat ngayong araw, masusing binabantayan ng publiko ang bagong panukala sa Senado. [pause 0.6] Alamin natin ang buong detalye at kung paano ito makakaapekto sa bawat Pilipino.",
+  },
+];
+
+type HomeAgentId = "claude" | "codex" | "antigravity" | "cursor";
+
+const HOME_AGENTS: Array<{ id: HomeAgentId; name: string; hint: string }> = [
+  {
+    id: "claude",
+    name: "Claude Code",
+    hint: "Open Claude Code in your terminal, paste this prompt, and press Enter:",
+  },
+  {
+    id: "codex",
+    name: "Codex",
+    hint: "Open a new Codex chat, paste this prompt, and press Enter:",
+  },
+  {
+    id: "antigravity",
+    name: "Antigravity",
+    hint: "Open a chat in Antigravity, paste this prompt, and press Enter:",
+  },
+  {
+    id: "cursor",
+    name: "Cursor",
+    hint: "Open Cursor Chat (Ctrl+L), paste this prompt, and press Enter:",
+  },
+];
+
 export const HomePage: React.FC<Props> = ({
   voices,
   templates,
@@ -94,6 +133,7 @@ export const HomePage: React.FC<Props> = ({
   onRenderComplete,
 }) => {
   const [consoleMode, setConsoleMode] = useState<"audition" | "director" | "mcp">("audition");
+  const [homeAgent, setHomeAgent] = useState<HomeAgentId>("codex");
   const [selectedId, setSelectedId] = useState<string>("jomar");
   const [pageIdx, setPageIdx] = useState<number>(0);
   const [text, setText] = useState<string>(
@@ -606,47 +646,85 @@ export const HomePage: React.FC<Props> = ({
 
               {/* Lower Two-Zone Script & Beginner-Friendly Generate Deck */}
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E3DDD2]">
-                {/* Left 7 Cols: Script Editor */}
-                <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-white">
-                  <div className="space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-[#171614]">
-                        Your Tagalog or Taglish Script
+                {/* Left 7 Cols: Full-Height Script Composer (Zero Empty Void!) */}
+                <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col gap-3.5 bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#171614]">
+                      Your Tagalog or Taglish Script
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+                        {formatShortSec(estAudioSec)} audio
                       </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
-                          {formatShortSec(estAudioSec)} audio
-                        </span>
-                        <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCD5C8] text-[10.5px] font-mono font-semibold text-[#171614]">
-                          Est. {formatShortSec(estRenderSec)} on {perf?.accelerator === "cpu" ? "CPU" : "GPU"}
-                        </span>
-                      </div>
+                      <span className="px-2 py-0.5 rounded-md bg-white border border-[#DCD5C8] text-[10.5px] font-mono font-semibold text-[#171614]">
+                        Est. {formatShortSec(estRenderSec)} on {perf?.accelerator === "cpu" ? "CPU" : "GPU"}
+                      </span>
                     </div>
+                  </div>
 
+                  {/* Flex-Grow Studio Script Box with Built-In Word Count & 1-Click Samples */}
+                  <div className="flex-1 flex flex-col min-h-[208px] rounded-xl bg-[#FAF8F4] border border-[#E3DDD2] focus-within:border-[#171614] overflow-hidden transition">
                     <textarea
                       value={text}
                       onChange={(e) => setText(e.target.value)}
-                      rows={4}
                       placeholder="Type your Tagalog or Taglish lines here. Click a mood or pause button below to make it sound natural..."
-                      className="w-full bg-[#FAF8F4] border border-[#E3DDD2] focus:border-[#171614] rounded-xl p-3.5 text-[15px] leading-relaxed text-[#171614] placeholder:text-stone-400 focus:outline-none resize-none transition"
+                      className="flex-1 w-full bg-transparent px-4 pt-3.5 pb-3 text-[15px] leading-relaxed text-[#171614] placeholder:text-stone-400 focus:outline-none resize-none"
                     />
+                    <div className="px-3.5 py-2 border-t border-[#ECE7DD] bg-[#F4EFE6]/85 flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[10.5px] font-mono text-stone-500">
+                        {text.trim() ? text.trim().split(/\s+/).length : 0} words · {text.length} chars
+                      </span>
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10.5px] text-stone-400 hidden sm:inline">Samples:</span>
+                        {QUICK_SAMPLE_SCRIPTS.map((s) => (
+                          <button
+                            key={s.id}
+                            type="button"
+                            onClick={() => setText(s.text)}
+                            className="px-2 py-0.5 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[10.5px] font-medium text-stone-700 transition cursor-pointer whitespace-nowrap"
+                          >
+                            {s.label}
+                          </button>
+                        ))}
+                        {text.trim().length > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => setText("")}
+                            className="px-2 py-0.5 rounded-md hover:bg-white text-[10.5px] font-medium text-stone-500 hover:text-[#C84B31] transition cursor-pointer"
+                          >
+                            Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Friendly Emotion & Pause Buttons */}
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[11px] font-medium text-stone-500 mr-1">
-                      Add emotion or pause:
-                    </span>
-                    {QUICK_MOODS.map((mood) => (
-                      <button
-                        key={mood.tag}
-                        onClick={() => appendCue(mood.tag)}
-                        title={`Insert ${mood.tag}`}
-                        className="px-2.5 py-1 rounded-md bg-[#F3EFE7] hover:bg-[#171614] hover:text-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700 transition cursor-pointer"
-                      >
-                        {mood.label}
-                      </button>
-                    ))}
+                  {/* Friendly Single-Row Mood & Pause Bar */}
+                  <div className="space-y-1.5">
+                    <div className="text-[10.5px] font-mono uppercase tracking-[0.08em] text-stone-500 font-medium">
+                      Add emotion or pause
+                    </div>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {QUICK_MOODS.map((mood) => {
+                        const isPause = mood.tag.startsWith("[pause");
+                        return (
+                          <button
+                            key={mood.tag}
+                            type="button"
+                            onClick={() => appendCue(mood.tag)}
+                            title={`Insert ${mood.tag}`}
+                            className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap transition cursor-pointer ${
+                              isPause
+                                ? "bg-[#C84B31]/8 hover:bg-[#C84B31] border-[#C84B31]/25 text-[#C84B31] hover:text-white font-semibold"
+                                : "bg-[#F3EFE7] hover:bg-[#171614] hover:text-white border-[#E3DDD2] text-stone-700"
+                            }`}
+                          >
+                            {isPause && <Timer className="w-3 h-3 shrink-0" />}
+                            <span>{mood.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 </div>
 
@@ -809,59 +887,127 @@ export const HomePage: React.FC<Props> = ({
             </div>
           )}
 
-          {/* MODE 03: AGENT MCP BRIDGE */}
-          {consoleMode === "mcp" && (
-            <div className="p-5 sm:p-7 bg-white grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-6 space-y-3">
-                <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.1em] text-[#C84B31] font-semibold">
-                  <Bot className="w-3.5 h-3.5" />
-                  <span>Works with AI Coding Agents</span>
-                </div>
-                <h3 className="font-editorial text-2xl sm:text-3xl text-[#171614]">
-                  Connect Claude Code, Codex &amp; Antigravity
-                </h3>
-                <p className="text-sm text-stone-600 leading-relaxed">
-                  Let your AI coding agent write scripts and generate Filipino voiceovers directly
-                  using all 13 local voices with zero cloud fees.
-                </p>
-                <div className="pt-1 flex flex-wrap gap-2">
+          {/* MODE 03: INTERACTIVE AGENT MCP STEP-BY-STEP GUIDE */}
+          {consoleMode === "mcp" && (() => {
+            const activeHomeAgent = HOME_AGENTS.find((a) => a.id === homeAgent) || HOME_AGENTS[1];
+            const activePrompt =
+              integrations?.prompts?.[homeAgent]?.github ||
+              `Set up TinigLabs in ${activeHomeAgent.name} using the guide at ${integrations?.installMdGithub || "https://github.com/mlester999/tiniglabs/blob/master/INSTALL.md"}. Register the local TinigLabs MCP server, install the tiniglabs skill, and list my 13 Filipino voices.`;
+
+            return (
+              <div className="p-5 sm:p-7 bg-white grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Left 5 Cols: Pick Your AI Agent */}
+                <div className="lg:col-span-5 space-y-4">
+                  <div className="space-y-1.5">
+                    <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.1em] text-[#C84B31] font-semibold">
+                      <Bot className="w-3.5 h-3.5" />
+                      <span>Step-by-Step MCP Setup</span>
+                    </div>
+                    <h3 className="font-editorial text-2xl sm:text-3xl text-[#171614] leading-tight">
+                      Connect your coding agent in 1 prompt
+                    </h3>
+                    <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+                      Pick your AI agent below to get exact paste-and-go installation steps. 100% free
+                      and runs locally on your PC.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {HOME_AGENTS.map((ag) => {
+                      const active = homeAgent === ag.id;
+                      return (
+                        <button
+                          key={ag.id}
+                          type="button"
+                          onClick={() => setHomeAgent(ag.id)}
+                          className={`px-3 py-2.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+                            active
+                              ? "bg-[#171614] border-[#171614] text-[#FAF8F4] shadow-2xs"
+                              : "bg-[#FAF8F4] hover:bg-white border-[#E3DDD2] text-[#171614]"
+                          }`}
+                        >
+                          <span className="truncate">{ag.name}</span>
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                              active ? "bg-[#C84B31]" : "bg-stone-300"
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <button
                     onClick={() => onOpenPage("mcp")}
-                    className="h-9 px-4 rounded-lg bg-[#171614] hover:bg-[#2a2824] text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+                    className="w-full h-10 px-4 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
-                    <span>Open 3-Step Setup Wizard</span>
+                    <span>Open Full {activeHomeAgent.name} Setup Guide</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
-                  <button
-                    onClick={() =>
-                      copyText(
-                        "console_mcp",
-                        integrations?.claudeCodeCli || "claude mcp add tiniglabs -- npx -y tiniglabs mcp",
-                      )
-                    }
-                    className="h-9 px-3.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
-                  >
-                    {copiedKey === "console_mcp" ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-700" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5 text-stone-600" />
-                    )}
-                    <span>{copiedKey === "console_mcp" ? "Copied" : "Copy CLI command"}</span>
-                  </button>
                 </div>
-              </div>
 
-              <div className="md:col-span-6 p-4 rounded-xl bg-[#FAF8F4] border border-[#E3DDD2] space-y-3">
-                <div className="flex items-center justify-between text-[11px] font-mono text-stone-500">
-                  <span>PASTE INTO CLAUDE CODE OR CODEX</span>
-                  <span className="text-emerald-700 font-semibold">● READY</span>
+                {/* Right 7 Cols: Live Tailored 1-2-3 Steps for the Selected Agent */}
+                <div className="lg:col-span-7 rounded-2xl bg-[#FAF8F4] border border-[#E3DDD2] p-4 sm:p-5 space-y-4">
+                  {/* Step 01 */}
+                  <div className="flex items-start gap-3">
+                    <span className="w-6 h-6 rounded-md bg-[#171614] text-[#FAF8F4] font-mono text-[10.5px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                      01
+                    </span>
+                    <div className="flex-1 min-w-0 space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold text-[#171614]">
+                          Send this prompt to {activeHomeAgent.name}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => copyText("home_mcp_prompt", activePrompt)}
+                          className="px-2.5 py-1 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[11px] font-semibold text-[#171614] inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                        >
+                          {copiedKey === "home_mcp_prompt" ? (
+                            <Check className="w-3 h-3 text-emerald-600" />
+                          ) : (
+                            <Copy className="w-3 h-3" />
+                          )}
+                          <span>{copiedKey === "home_mcp_prompt" ? "Copied!" : `Copy for ${activeHomeAgent.name}`}</span>
+                        </button>
+                      </div>
+                      <p className="text-[11px] text-stone-500">{activeHomeAgent.hint}</p>
+                      <pre className="p-3 rounded-xl bg-white border border-[#E3DDD2] text-[11.5px] font-mono text-[#171614] whitespace-pre-wrap break-words leading-relaxed">
+                        {activePrompt}
+                      </pre>
+                    </div>
+                  </div>
+
+                  {/* Step 02 & 03 Compact Row */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-[#ECE7DD]">
+                    <div className="flex items-start gap-2.5">
+                      <span className="w-6 h-6 rounded-md bg-[#F3EFE7] border border-[#DFD8CA] text-[#171614] font-mono text-[10.5px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                        02
+                      </span>
+                      <div className="text-[11px] leading-relaxed">
+                        <div className="font-semibold text-[#171614]">Approve local MCP setup</div>
+                        <p className="text-stone-600 mt-0.5">
+                          100% free on your own PC. Zero sign-in or API keys needed.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-2.5">
+                      <span className="w-6 h-6 rounded-md bg-[#F3EFE7] border border-[#DFD8CA] text-[#171614] font-mono text-[10.5px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                        03
+                      </span>
+                      <div className="text-[11px] leading-relaxed">
+                        <div className="font-semibold text-[#171614]">Check it works</div>
+                        <p className="text-stone-600 mt-0.5">
+                          Ask {activeHomeAgent.name} to list your 13 Filipino voices and generate a reel.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <pre className="p-3 rounded-lg bg-white border border-[#E3DDD2] text-xs font-mono text-[#171614] whitespace-pre-wrap leading-relaxed">
-                  {`Set up TinigLabs MCP using ${integrations?.installMdGithub || "https://github.com/mlester999/tiniglabs/blob/master/INSTALL.md"} and list my 13 Filipino voices.`}
-                </pre>
               </div>
-            </div>
-          )}
+            );
+          })()}
         </section>
 
         {/* 100% FREE & COMMERCIAL MONETIZATION GUARANTEE BANNER */}
