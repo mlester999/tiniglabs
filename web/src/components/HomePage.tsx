@@ -486,6 +486,62 @@ export const HomePage: React.FC<Props> = ({
         ref={soundstageRef}
         className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12 sm:space-y-16"
       >
+        {/* FIRST-TIME USER SETUP BANNER (only visible if engine, model weights, or FFmpeg are missing) */}
+        {health && !health.ready && (
+          <div className="rounded-2xl bg-amber-50/95 border border-amber-300/90 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-2xs">
+            <div className="space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#171614] text-[#FAF8F4] font-mono text-[10px] font-semibold uppercase tracking-wider">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                  <span>One-Time Setup Needed</span>
+                </span>
+                {!health.llamaTts.found && (
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[10.5px] font-mono font-medium text-[#8A6320]">
+                    Missing: Voice Engine
+                  </span>
+                )}
+                {(!health.model.found || !health.mmproj.found) && (
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[10.5px] font-mono font-medium text-[#8A6320]">
+                    Missing: VoxCPM2 Model (3.6 GB)
+                  </span>
+                )}
+                {!health.ffmpeg.found && (
+                  <span className="px-2 py-0.5 rounded-md bg-white border border-amber-200 text-[10.5px] font-mono font-medium text-[#8A6320]">
+                    Missing: FFmpeg
+                  </span>
+                )}
+              </div>
+              <p className="text-xs sm:text-sm text-[#171614] leading-relaxed">
+                You can preview all 13 Filipino voice samples right now. To generate custom scripts locally, download the free Apache-2.0 voice engine and model once (3.6 GB):
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => copyText("setup_cmd", "node bin/tiniglabs.js setup")}
+                className="btn-press h-9 px-3.5 rounded-lg bg-[#171614] hover:bg-[#2a2824] text-[#FAF8F4] text-xs font-mono flex items-center gap-2 transition cursor-pointer"
+              >
+                <Terminal className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <span>node bin/tiniglabs.js setup</span>
+                {copiedKey === "setup_cmd" ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-stone-400 shrink-0" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenPage("settings")}
+                className="btn-press h-9 px-3.5 rounded-lg bg-white hover:bg-[#F3EFE7] border border-amber-300 text-xs font-semibold text-[#171614] inline-flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <span>Hardware &amp; GPU</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* SIGNATURE CENTERPIECE: THE TINIGLABS SOUNDSTAGE CONSOLE */}
         <section className="surface-console rounded-2xl overflow-hidden">
           {/* Smoked-Espresso Hardware Console Bezel */}

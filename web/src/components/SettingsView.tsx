@@ -36,6 +36,7 @@ export const SettingsView: React.FC<Props> = ({
   const [detecting, setDetecting] = useState(false);
   const [folderOpened, setFolderOpened] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
     if (config) setForm(config);
@@ -44,10 +45,13 @@ export const SettingsView: React.FC<Props> = ({
   const handleSave = async () => {
     setSaving(true);
     setMsg(null);
+    setErr(null);
     try {
       const res = await api.saveConfig(form);
       onUpdated(res);
       setMsg("Settings saved and applied.");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Failed to save settings.");
     } finally {
       setSaving(false);
     }
@@ -56,11 +60,14 @@ export const SettingsView: React.FC<Props> = ({
   const handleAutodetect = async () => {
     setDetecting(true);
     setMsg(null);
+    setErr(null);
     try {
       const res = await api.autodetectConfig();
       onUpdated(res);
       setForm(res.config);
       setMsg("Auto-detected local llama-tts, VoxCPM2 weights, and best GPU.");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Auto-detection failed.");
     } finally {
       setDetecting(false);
     }
@@ -105,6 +112,11 @@ export const SettingsView: React.FC<Props> = ({
         {msg && (
           <div className="px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
             {msg}
+          </div>
+        )}
+        {err && (
+          <div className="px-4 py-2.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+            {err}
           </div>
         )}
 

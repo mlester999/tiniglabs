@@ -39,6 +39,141 @@ const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
+const ALLOWED_AUDIO_EXTS = new Set([
+  ".wav",
+  ".mp3",
+  ".m4a",
+  ".flac",
+  ".ogg",
+  ".webm",
+  ".aac",
+  ".opus",
+]);
+const LOOPBACK_HOST_RE = /^(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i;
+const LOOPBACK_ORIGIN_RE = /^https?:\/\/(?:127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i;
+const VALID_MASTERING_PRESETS = new Set(Object.keys(MASTERING_PRESETS));
+
+export function isLoopbackHostHeader(hostHeader: string | undefined): boolean {
+  if (!hostHeader) return true;
+  return LOOPBACK_HOST_RE.test(hostHeader.trim());
+}
+
+export function isAllowedLocalOrigin(origin: string | undefined): boolean {
+  if (!origin) return true;
+  return LOOPBACK_ORIGIN_RE.test(origin.trim());
+}
+
+export function validateConfigPatch(
+  body: Record<string, unknown> | undefined,
+): { ok: true; patch: Record<string, unknown> } | { ok: false; error: string } {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { ok: false, error: "Invalid configuration payload." };
+  }
+
+  const patch: Record<string, unknown> = {};
+  const checkCleanString = (val: unknown, label: string, maxLen = 512): string | null => {
+    if (typeof val !== "string") return `${label} must be a string.`;
+    if (val.includes("\0")) return `${label} contains invalid null characters.`;
+    if (val.length > maxLen) return `${label} is too long.`;
+    return null;
+  };
+
+  if (body.llamaTtsPath !== undefined) {
+    const err = checkCleanString(body.llamaTtsPath, "llamaTtsPath");
+    if (err) return { ok: false, error: err };
+    const trimmed = (body.llamaTtsPath as string).trim();
+    if (trimmed) {
+      const base = path.basename(trimmed).toLowerCase();
+      if (base !== "llama-tts" && base !== "llama-tts.exe") {
+        return {
+          ok: false,
+          error: "llamaTtsPath must point to a valid llama-tts or llama-tts.exe binary.",
+        };
+      }
+    }
+    patch.llamaTtsPath = trimmed;
+  }
+
+  for (const key of ["modelPath", "mmprojPath"] as const) {
+    if (body[key] !== undefined) {
+      const err = checkCleanString(body[key], key);
+      if (err) return { ok: false, error: err };
+      const trimmed = (body[key] as string).trim();
+      if (trimmed && !trimmed.toLowerCase().endsWith(".gguf")) {
+        return { ok: false, error: `${key} must point to a .gguf model file.` };
+      }
+      patch[key] = trimmed;
+    }
+  }
+
+  if (body.vkDevice !== undefined) {
+    const err = checkCleanString(body.vkDevice, "vkDevice", 16);
+    if (err) return { ok: false, error: err };
+    const trimmed = (body.vkDevice as string).trim().toLowerCase();
+    if (trimmed && !/^(?:cpu|\d{1,2})$/.test(trimmed)) {
+      return { ok: false, error: "vkDevice must be 'cpu' or a numeric Vulkan device index." };
+    }
+    patch.vkDevice = trimmed;
+  }
+
+  if (body.outputDir !== undefined) {
+    const err = checkCleanString(body.outputDir, "outputDir");
+    if (err) return { ok: false, error: err };
+    patch.outputDir = (body.outputDir as string).trim();
+  }
+
+  if (body.defaultVoice !== undefined) {
+    const err = checkCleanString(body.defaultVoice, "defaultVoice", 64);
+    if (err) return { ok: false, error: err };
+    const trimmed = (body.defaultVoice as string).trim();
+    if (trimmed && !/^[a-zA-Z0-9_-]+$/.test(trimmed)) {
+      return { ok: false, error: "defaultVoice contains invalid characters." };
+    }
+    patch.defaultVoice = trimmed;
+  }
+
+  if (body.defaultMastering !== undefined) {
+    const err = checkCleanString(body.defaultMastering, "defaultMastering", 32);
+    if (err) return { ok: false, error: err };
+    const trimmed = (body.defaultMastering as string).trim();
+    if (!VALID_MASTERING_PRESETS.has(trimmed)) {
+      return { ok: false, error: "Invalid mastering preset." };
+    }
+    patch.defaultMastering = trimmed;
+  }
+
+  if (body.defaultPauseSec !== undefined) {
+    const n = Number(body.defaultPauseSec);
+    if (!Number.isFinite(n) || n < 0 || n > 5) {
+      return { ok: false, error: "defaultPauseSec must be between 0 and 5 seconds." };
+    }
+    patch.defaultPauseSec = n;
+  }
+
+  if (body.defaultTemp !== undefined) {
+    const n = Number(body.defaultTemp);
+    if (!Number.isFinite(n) || n < 0.1 || n > 2.0) {
+      return { ok: false, error: "defaultTemp must be between 0.1 and 2.0." };
+    }
+    patch.defaultTemp = n;
+  }
+
+  if (body.defaultSeed !== undefined) {
+    const n = Number(body.defaultSeed);
+    if (!Number.isInteger(n) || n < 0 || n > 2147483647) {
+      return { ok: false, error: "defaultSeed must be a non-negative 32-bit integer." };
+    }
+    patch.defaultSeed = n;
+  }
+
+  return { ok: true, patch };
+}
+
+function sanitizeDownloadFilename(name: string): string {
+  const cleaned = path.basename(name).replace(/["\r\n\\\/]/g, "_").trim();
+  return cleaned || "tiniglabs_audio.wav";
+}
+
 const GITHUB_REPO = "mlester999/tiniglabs";
 const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
 const GITHUB_CACHE_TTL_MS = 15 * 60 * 1000;
@@ -206,9 +341,48 @@ function revealInFileManager(targetPath: string, isDirectory: boolean): void {
   spawn("xdg-open", [dirToOpen], { detached: true, stdio: "ignore" }).unref();
 }
 
-export function createApp() {
+export function createApp(options: { allowRemoteHost?: boolean } = {}) {
   const app = express();
-  app.use(cors());
+  app.disable("x-powered-by");
+
+  // Localhost hardening: security headers, DNS-rebinding Host guard, and cross-origin CSRF protection
+  app.use((req: Request, res: Response, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "no-referrer");
+
+    if (!options.allowRemoteHost && !isLoopbackHostHeader(req.headers.host)) {
+      res.status(403).json({ error: "Forbidden: invalid Host header for local TinigLabs server." });
+      return;
+    }
+
+    const origin = req.headers.origin;
+    if (!options.allowRemoteHost && origin && !isAllowedLocalOrigin(origin)) {
+      res.status(403).json({ error: "Forbidden: cross-origin requests to local TinigLabs API are blocked." });
+      return;
+    }
+
+    const isWriteMethod = !["GET", "HEAD", "OPTIONS"].includes(req.method.toUpperCase());
+    const secFetchSite = String(req.headers["sec-fetch-site"] || "").toLowerCase();
+    if (!options.allowRemoteHost && isWriteMethod && secFetchSite === "cross-site") {
+      res.status(403).json({ error: "Forbidden: cross-site write requests are blocked." });
+      return;
+    }
+
+    next();
+  });
+
+  app.use(
+    cors({
+      origin(origin, callback) {
+        if (options.allowRemoteHost || isAllowedLocalOrigin(origin)) {
+          callback(null, true);
+        } else {
+          callback(null, false);
+        }
+      },
+    }),
+  );
   app.use(express.json({ limit: "4mb" }));
 
   // --- Health & Settings ---
@@ -220,25 +394,12 @@ export function createApp() {
   });
 
   app.post("/api/config", (req: Request, res: Response) => {
-    const allowed = [
-      "llamaTtsPath",
-      "modelPath",
-      "mmprojPath",
-      "vkDevice",
-      "outputDir",
-      "defaultVoice",
-      "defaultMastering",
-      "defaultPauseSec",
-      "defaultSeed",
-      "defaultTemp",
-    ] as const;
-    const patch: Record<string, unknown> = {};
-    for (const key of allowed) {
-      if (req.body && req.body[key] !== undefined) {
-        patch[key] = req.body[key];
-      }
+    const validated = validateConfigPatch(req.body as Record<string, unknown> | undefined);
+    if (!validated.ok) {
+      res.status(400).json({ error: validated.error });
+      return;
     }
-    const config = saveConfig(patch);
+    const config = saveConfig(validated.patch);
     res.json({ config, health: getHardwareHealth() });
   });
 
@@ -323,9 +484,14 @@ export function createApp() {
       return;
     }
     try {
+      const ext = path.extname(file.originalname || "").toLowerCase();
+      if (ext && !ALLOWED_AUDIO_EXTS.has(ext)) {
+        res.status(400).json({ error: `Unsupported audio file type (${ext}). Use WAV, MP3, M4A, FLAC, OGG, or WEBM.` });
+        return;
+      }
       const name = String(req.body.name || "").trim();
-      if (!name) {
-        res.status(400).json({ error: "Voice name is required" });
+      if (!name || name.length > 80) {
+        res.status(400).json({ error: "Voice name is required (max 80 characters)." });
         return;
       }
       const consent = String(req.body.consent || "false") === "true";
@@ -431,6 +597,10 @@ export function createApp() {
       res.status(400).json({ error: "Script text is required" });
       return;
     }
+    if (script.length > 25000) {
+      res.status(400).json({ error: "Script exceeds 25,000 character limit." });
+      return;
+    }
     const job = startRenderJob({
       script,
       voiceId: req.body.voiceId ? String(req.body.voiceId) : undefined,
@@ -524,7 +694,7 @@ export function createApp() {
       return;
     }
     if (req.query.download === "1") {
-      res.setHeader("Content-Disposition", `attachment; filename="${rec.fileName}"`);
+      res.setHeader("Content-Disposition", `attachment; filename="${sanitizeDownloadFilename(rec.fileName)}"`);
       res.sendFile(path.resolve(rec.filePath), { dotfiles: "allow" });
       return;
     }
@@ -607,7 +777,8 @@ export async function startServer(options: { port?: number; host?: string } = {}
   const cfg = loadConfig();
   const port = options.port ?? cfg.port ?? 4800;
   const host = options.host || "127.0.0.1";
-  const app = createApp();
+  const allowRemoteHost = !["127.0.0.1", "localhost", "::1"].includes(host.toLowerCase());
+  const app = createApp({ allowRemoteHost });
   return new Promise<{ url: string; close: () => Promise<void> }>((resolve, reject) => {
     const server = app.listen(port, host, () => {
       const url = `http://${host}:${port}`;

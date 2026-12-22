@@ -216,10 +216,10 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
     const t0 = Date.now();
     const cfg = loadConfig();
     if (!cfg.llamaTtsPath || !fs.existsSync(cfg.llamaTtsPath)) {
-      throw new Error("llama-tts binary not found. Run `npx tinig setup` or configure paths in Settings.");
+      throw new Error("Voice engine (llama-tts) not found. Run `node bin/tiniglabs.js setup` or configure paths in Hardware & GPU.");
     }
     if (!cfg.modelPath || !fs.existsSync(cfg.modelPath) || !cfg.mmprojPath || !fs.existsSync(cfg.mmprojPath)) {
-      throw new Error("VoxCPM2 GGUF model files not found. Run `npx tinig setup` or configure paths in Settings.");
+      throw new Error("VoxCPM2 AI voice model files not found. Run `node bin/tiniglabs.js setup` or configure paths in Hardware & GPU.");
     }
 
     const smartIntonation = request.smartIntonation !== false;

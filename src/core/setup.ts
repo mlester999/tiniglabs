@@ -9,10 +9,29 @@ const HF_BASE = "https://huggingface.co/ggml-org/VoxCPM2-GGUF/resolve/main";
 const MODEL_FILE = "VoxCPM2-Q8_0.gguf";
 const MMPROJ_FILE = "mmproj-VoxCPM2-BF16.gguf";
 
+function assertTrustedDownloadUrl(rawUrl: string): void {
+  const parsed = new URL(rawUrl);
+  if (parsed.protocol !== "https:") {
+    throw new Error(`Refusing non-HTTPS download URL: ${rawUrl}`);
+  }
+  const trusted =
+    (parsed.hostname === "github.com" && parsed.pathname.startsWith("/ggml-org/llama.cpp/")) ||
+    parsed.hostname === "objects.githubusercontent.com" ||
+    parsed.hostname === "release-assets.githubusercontent.com" ||
+    (parsed.hostname === "huggingface.co" && parsed.pathname.startsWith("/ggml-org/VoxCPM2-GGUF/"));
+  if (!trusted) {
+    throw new Error(`Refusing untrusted download origin: ${parsed.hostname}`);
+  }
+}
+
 async function downloadFile(url: string, dest: string, onProgress?: (msg: string) => void): Promise<void> {
+  assertTrustedDownloadUrl(url);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   const tmp = `${dest}.part`;
-  const res = await fetch(url, { redirect: "follow" });
+  const res = await fetch(url, {
+    redirect: "follow",
+    headers: { "User-Agent": "TinigLabs-Setup/1.0" },
+  });
   if (!res.ok || !res.body) {
     throw new Error(`Download failed (${res.status}) for ${url}`);
   }
@@ -40,35 +59,81 @@ async function downloadFile(url: string, dest: string, onProgress?: (msg: string
       this.push(Buffer.from(value));
     },
   });
-  await pipeline(readable, out);
-  fs.renameSync(tmp, dest);
+  try {
+    await pipeline(readable, out);
+    fs.renameSync(tmp, dest);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmp)) fs.unlinkSync(tmp);
+    } catch {
+      // ignore
+    }
+    throw err;
+  }
 }
 
-interface GithubReleaseAsset {
+export interface GithubReleaseAsset {
   name: string;
   browser_download_url: string;
 }
 
-async function resolveLlamaCppAsset(): Promise<GithubReleaseAsset> {
-  const res = await fetch("https://api.github.com/repos/ggml-org/llama.cpp/releases/latest", {
-    headers: { "User-Agent": "VoxDirector-Setup" },
-  });
-  if (!res.ok) throw new Error(`Failed to fetch llama.cpp release metadata (${res.status})`);
-  const rel = (await res.json()) as { assets?: GithubReleaseAsset[] };
-  const assets = rel.assets || [];
+interface GithubRelease {
+  tag_name?: string;
+  draft?: boolean;
+  assets?: GithubReleaseAsset[];
+}
 
-  const patterns: RegExp[] =
-    process.platform === "win32"
-      ? [/bin-win-vulkan-x64\.zip$/i, /bin-win-cpu-x64\.zip$/i]
-      : process.platform === "darwin"
-        ? [/bin-macos-arm64\.tar\.gz$/i, /bin-macos-arm64\.zip$/i, /bin-macos-x64\.tar\.gz$/i]
+export function selectLlamaCppAsset(
+  assets: GithubReleaseAsset[],
+  platform: NodeJS.Platform = process.platform,
+  arch: string = process.arch,
+): GithubReleaseAsset | undefined {
+  let patterns: RegExp[];
+  if (platform === "win32") {
+    patterns =
+      arch === "arm64"
+        ? [/bin-win-vulkan-arm64\.zip$/i, /bin-win-cpu-arm64\.zip$/i, /bin-win-vulkan-x64\.zip$/i]
+        : [/bin-win-vulkan-x64\.zip$/i, /bin-win-cpu-x64\.zip$/i];
+  } else if (platform === "darwin") {
+    patterns =
+      arch === "x64"
+        ? [/bin-macos-x64\.tar\.gz$/i, /bin-macos-x64\.zip$/i]
+        : [/bin-macos-arm64\.tar\.gz$/i, /bin-macos-arm64\.zip$/i, /bin-macos-x64\.tar\.gz$/i];
+  } else {
+    patterns =
+      arch === "arm64"
+        ? [/bin-ubuntu-vulkan-arm64\.(tar\.gz|zip)$/i, /bin-ubuntu-arm64\.(tar\.gz|zip)$/i]
         : [/bin-ubuntu-vulkan-x64\.(tar\.gz|zip)$/i, /bin-ubuntu-x64\.(tar\.gz|zip)$/i];
+  }
 
   for (const pat of patterns) {
     const found = assets.find((a) => pat.test(a.name));
     if (found) return found;
   }
-  throw new Error(`No compatible llama.cpp prebuilt archive found for ${process.platform}/${process.arch}`);
+  return undefined;
+}
+
+export async function resolveLlamaCppAsset(
+  platform: NodeJS.Platform = process.platform,
+  arch: string = process.arch,
+): Promise<GithubReleaseAsset> {
+  // Query recent releases rather than /releases/latest because non-binary tag releases (e.g. v1.2.0) have 0 assets
+  const res = await fetch("https://api.github.com/repos/ggml-org/llama.cpp/releases?per_page=15", {
+    headers: {
+      Accept: "application/vnd.github+json",
+      "User-Agent": "TinigLabs-Setup/1.0",
+    },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`Failed to fetch llama.cpp release metadata (${res.status})`);
+  const releases = (await res.json()) as GithubRelease[];
+
+  for (const rel of releases) {
+    if (rel.draft || !Array.isArray(rel.assets) || rel.assets.length === 0) continue;
+    const found = selectLlamaCppAsset(rel.assets, platform, arch);
+    if (found) return found;
+  }
+  throw new Error(`No compatible llama.cpp prebuilt archive found for ${platform}/${arch}`);
 }
 
 export async function runSetup(options: {
@@ -91,15 +156,28 @@ export async function runSetup(options: {
   if (!llamaTtsPath || options.force) {
     log("Fetching latest official ggml-org/llama.cpp release...");
     const asset = await resolveLlamaCppAsset();
-    const archivePath = path.join(runtimeDir, asset.name);
+    const safeArchiveName = path.basename(asset.name).replace(/[^a-zA-Z0-9._-]/g, "_");
+    const archivePath = path.join(runtimeDir, safeArchiveName);
     await downloadFile(asset.browser_download_url, archivePath, log);
-    log(`Extracting ${asset.name}...`);
+    log(`Extracting ${safeArchiveName}...`);
     if (archivePath.endsWith(".zip")) {
       if (process.platform === "win32") {
         execFileSync(
           "powershell",
-          ["-NoProfile", "-Command", `Expand-Archive -Path '${archivePath}' -DestinationPath '${binDir}' -Force`],
-          { stdio: "inherit" },
+          [
+            "-NoProfile",
+            "-NonInteractive",
+            "-Command",
+            "Expand-Archive -LiteralPath $env:TINIG_ZIP_SRC -DestinationPath $env:TINIG_ZIP_DST -Force",
+          ],
+          {
+            stdio: "inherit",
+            env: {
+              ...process.env,
+              TINIG_ZIP_SRC: archivePath,
+              TINIG_ZIP_DST: binDir,
+            },
+          },
         );
       } else {
         execFileSync("unzip", ["-o", archivePath, "-d", binDir], { stdio: "inherit" });

@@ -53,6 +53,7 @@
     "templates/",
     "INSTALL.md",
     "README.md",
+    "SECURITY.md",
     "LICENSE",
     "CLAUDE.md",
     "AGENTS.md"
@@ -71,13 +72,13 @@
     "test": "npm run build:server && node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "commander": "^13.1.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
     "multer": "^2.0.0",
     "open": "^10.1.2",
-    "zod": "^3.24.2"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.4",

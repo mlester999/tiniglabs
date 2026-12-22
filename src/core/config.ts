@@ -215,7 +215,7 @@ function parseDeviceList(output: string): GpuDevice[] {
 }
 
 export function pickBestVkDevice(devices: GpuDevice[]): string {
-  if (devices.length === 0) return "0";
+  if (devices.length === 0) return "cpu";
   const discrete = devices.filter((d) => d.isDiscrete);
   if (discrete.length > 0) {
     discrete.sort((a, b) => (b.vramTotalMb || 0) - (a.vramTotalMb || 0));
@@ -438,7 +438,7 @@ export function computePerformanceProfile(params: {
       status: runtimeReady ? "great" : "fail",
       detail: runtimeReady
         ? "48 kHz Q8_0 GGUF + BF16 mmproj + De-Esser ready"
-        : "Missing binary or GGUF weights (run `npx tiniglabs setup`)",
+        : "Missing voice engine, model weights, or FFmpeg (run `node bin/tiniglabs.js setup`)",
       percent: runtimeReady ? 100 : 20,
     },
   ];

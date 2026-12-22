@@ -330,7 +330,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
           highlightGpu: false,
           percent: ready ? 100 : 35,
           minTag: "DISK",
-          minVal: "2.5 GB Free",
+          minVal: "4 GB Free",
           recTag: "COMMERCIAL",
           recVal: "Free to Monetize",
           status: ready ? ("great" as const) : ("warn" as const),

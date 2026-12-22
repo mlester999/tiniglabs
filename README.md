@@ -52,7 +52,7 @@ Every generated voiceover is saved locally on your PC and organized in **Render 
 
 ## Will My Computer Run This?
 
-TinigLabs works on **Windows, macOS, and Linux** and auto-detects local paths on your own machine (nothing is hardcoded). You need about **2.5 GB of free disk space** for the voice engine and VoxCPM2 weights.
+TinigLabs works on **Windows, macOS, and Linux** and auto-detects local paths on your own machine (nothing is hardcoded). You need about **4 GB of free disk space** for the voice engine (`llama.cpp`) and VoxCPM2 weights (3.6 GB total).
 
 | Hardware | Speed Tier | Typical 15s Reel Render | Notes |
 | --- | --- | --- | --- |
@@ -101,7 +101,7 @@ cd tiniglabs
 npm install
 npm run build
 
-# 3. Download the free Apache-2.0 voice engine & VoxCPM2 weights (2.5 GB, one-time)
+# 3. Download the free Apache-2.0 voice engine & VoxCPM2 weights (3.6 GB, one-time)
 node bin/tiniglabs.js setup
 
 # 4. Launch TinigLabs Web Studio in your browser
@@ -233,6 +233,16 @@ Open **Hardware & GPU** (`/hardware-and-gpu`), select **CPU Mode**, and click **
 Open the **Polish** tab on the right panel of **Director Studio**, adjust **Studio Mic Clarity**, **Studio Air**, **Clear Boxy / Kulob Tone**, or **Gentle "S" De-Esser**, and click **Apply Sound Polish (0.5s)** to update your audio instantly without re-running the AI.
 
 ---
+
+## Security & Local Privacy
+
+TinigLabs is designed to run **strictly locally** on `127.0.0.1` with zero telemetry or cloud uploads:
+
+- **Loopback-only API & DNS-Rebinding Protection:** Rejects non-localhost `Host`, `Origin`, and `cross-site` write requests so external websites cannot trigger local voice generation or change settings.
+- **Executable & Model Path Validation:** Config endpoints strictly restrict binary paths to `llama-tts` / `llama-tts.exe` and model files to `.gguf` weights.
+- **Verified Official Downloads:** One-time `setup` downloads only from official HTTPS `ggml-org/llama.cpp` and `ggml-org/VoxCPM2-GGUF` repositories using injection-safe archive extraction.
+
+See [SECURITY.md](SECURITY.md) for our full security policy and responsible disclosure guidelines.
 
 ## Support Open-Source Filipino AI
 

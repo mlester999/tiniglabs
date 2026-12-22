@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import http from "node:http";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -13,11 +14,14 @@ import {
   listVoices,
   normalizeFilipinoSpeechText,
   parseDirectorScript,
+  pickBestVkDevice,
+  resolveLlamaCppAsset,
   resolveMasteringSettings,
+  selectLlamaCppAsset,
   serializeDirectorItems,
   splitTextByPunctuation,
 } from "../dist/index.js";
-import { startServer } from "../dist/server/app.js";
+import { startServer, validateConfigPatch } from "../dist/server/app.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -229,6 +233,127 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
   } finally {
     await srv.close();
   }
+});
+
+test("Localhost security hardening blocks DNS rebinding, cross-origin CSRF, and arbitrary binary config paths", async () => {
+  const srv = await startServer({ port: 4898, host: "127.0.0.1" });
+  try {
+    // 1. Security response headers are present and X-Powered-By is stripped
+    const okHealth = await fetch(`${srv.url}/api/health`);
+    assert.equal(okHealth.status, 200);
+    assert.equal(okHealth.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(okHealth.headers.get("x-frame-options"), "DENY");
+    assert.equal(okHealth.headers.get("referrer-policy"), "no-referrer");
+    assert.equal(okHealth.headers.get("x-powered-by"), null);
+    await okHealth.body?.cancel();
+
+    // 2. Cross-origin Origin header is blocked with 403 on both GET and POST
+    const evilGet = await fetch(`${srv.url}/api/health`, {
+      headers: { Origin: "https://evil.example" },
+    });
+    assert.equal(evilGet.status, 403);
+    await evilGet.body?.cancel();
+
+    const evilPost = await fetch(`${srv.url}/api/config`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Origin: "https://evil.example",
+      },
+      body: JSON.stringify({ vkDevice: "cpu" }),
+    });
+    assert.equal(evilPost.status, 403);
+    await evilPost.body?.cancel();
+
+    // 3. Cross-site Sec-Fetch-Site write request is blocked with 403
+    const csrfWrite = await fetch(`${srv.url}/api/system/open-output-dir`, {
+      method: "POST",
+      headers: { "Sec-Fetch-Site": "cross-site" },
+    });
+    assert.equal(csrfWrite.status, 403);
+    await csrfWrite.body?.cancel();
+
+    // 4. DNS-rebinding Host header is rejected with 403
+    const dnsRebindStatus = await new Promise((resolve, reject) => {
+      const req = http.request(
+        {
+          host: "127.0.0.1",
+          port: 4898,
+          path: "/api/health",
+          method: "GET",
+          headers: { Host: "rebind.evil.example:4898" },
+        },
+        (res) => {
+          res.resume();
+          resolve(res.statusCode);
+        },
+      );
+      req.on("error", reject);
+      req.end();
+    });
+    assert.equal(dnsRebindStatus, 403);
+
+    // 5. POST /api/config blocks arbitrary executables, non-GGUF weights, and invalid vkDevice
+    const badBinary = await fetch(`${srv.url}/api/config`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ llamaTtsPath: "C:\\Windows\\System32\\powershell.exe" }),
+    });
+    assert.equal(badBinary.status, 400);
+    await badBinary.body?.cancel();
+
+    const badModel = await fetch(`${srv.url}/api/config`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ modelPath: "C:\\temp\\not-a-model.exe" }),
+    });
+    assert.equal(badModel.status, 400);
+    await badModel.body?.cancel();
+
+    const badDevice = await fetch(`${srv.url}/api/config`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ vkDevice: "0; calc.exe" }),
+    });
+    assert.equal(badDevice.status, 400);
+    await badDevice.body?.cancel();
+
+    // Valid config patch passes strict validator
+    const goodPatch = validateConfigPatch({
+      llamaTtsPath: "C:\\runtime\\bin\\llama-tts.exe",
+      modelPath: "C:\\runtime\\models\\VoxCPM2-Q8_0.gguf",
+      mmprojPath: "C:\\runtime\\models\\mmproj-VoxCPM2-BF16.gguf",
+      vkDevice: "cpu",
+      defaultPauseSec: 0.45,
+      defaultTemp: 1.0,
+      defaultSeed: 42,
+    });
+    assert.equal(goodPatch.ok, true);
+  } finally {
+    await srv.close();
+  }
+});
+
+test("First-time cold-start helpers default CPU-only machines to cpu and resolve official llama.cpp binary releases", async () => {
+  assert.equal(pickBestVkDevice([]), "cpu", "Machines with 0 detected GPUs must default to safe CPU mode");
+
+  const sampleAssets = [
+    { name: "llama-b9999-bin-win-vulkan-x64.zip", browser_download_url: "https://github.com/ggml-org/llama.cpp/releases/download/b9999/llama-b9999-bin-win-vulkan-x64.zip" },
+    { name: "llama-b9999-bin-win-vulkan-arm64.zip", browser_download_url: "https://github.com/ggml-org/llama.cpp/releases/download/b9999/llama-b9999-bin-win-vulkan-arm64.zip" },
+    { name: "llama-b9999-bin-macos-arm64.tar.gz", browser_download_url: "https://github.com/ggml-org/llama.cpp/releases/download/b9999/llama-b9999-bin-macos-arm64.tar.gz" },
+    { name: "llama-b9999-bin-macos-x64.tar.gz", browser_download_url: "https://github.com/ggml-org/llama.cpp/releases/download/b9999/llama-b9999-bin-macos-x64.tar.gz" },
+    { name: "llama-b9999-bin-ubuntu-vulkan-x64.tar.gz", browser_download_url: "https://github.com/ggml-org/llama.cpp/releases/download/b9999/llama-b9999-bin-ubuntu-vulkan-x64.tar.gz" },
+  ];
+  assert.equal(selectLlamaCppAsset(sampleAssets, "win32", "x64")?.name, "llama-b9999-bin-win-vulkan-x64.zip");
+  assert.equal(selectLlamaCppAsset(sampleAssets, "win32", "arm64")?.name, "llama-b9999-bin-win-vulkan-arm64.zip");
+  assert.equal(selectLlamaCppAsset(sampleAssets, "darwin", "arm64")?.name, "llama-b9999-bin-macos-arm64.tar.gz");
+  assert.equal(selectLlamaCppAsset(sampleAssets, "darwin", "x64")?.name, "llama-b9999-bin-macos-x64.tar.gz");
+  assert.equal(selectLlamaCppAsset(sampleAssets, "linux", "x64")?.name, "llama-b9999-bin-ubuntu-vulkan-x64.tar.gz");
+
+  // Live resolution skips empty tag releases (like v1.2.0) and resolves an official binary archive
+  const liveAsset = await resolveLlamaCppAsset();
+  assert.match(liveAsset.browser_download_url, /^https:\/\/github\.com\/ggml-org\/llama\.cpp\/releases\/download\//);
+  assert.match(liveAsset.name, /llama-.*bin-/i);
 });
 
 test("Stdio MCP server completes JSON-RPC initialize, tools/list, and tools/call cleanly", async () => {

@@ -30,9 +30,12 @@ program
     const port = Number(opts.port) || loadConfig().port || 4800;
     const srv = await startServer({ port, host: opts.host });
     const health = getHardwareHealth();
+    if (!["127.0.0.1", "localhost", "::1"].includes(String(opts.host || "127.0.0.1").toLowerCase())) {
+      console.warn(`\n  [WARNING] Server bound to non-loopback host (${opts.host}). Only use this on a trusted private LAN.`);
+    }
     console.log(`\n  TinigLabs | Filipino & Taglish AI Voice Studio running at ${srv.url}`);
     console.log(`  Hardware   : ${health.performance.tierLabel} (${health.performance.score}/100) · ${health.performance.acceleratorName}`);
-    console.log(`  Engine     : ${health.ready ? "READY (VoxCPM2 48 kHz + FFmpeg De-Esser)" : "SETUP NEEDED (open Settings or run `npx tiniglabs setup`)"}`);
+    console.log(`  Engine     : ${health.ready ? "READY (VoxCPM2 48 kHz + FFmpeg De-Esser)" : "SETUP NEEDED (run `node bin/tiniglabs.js setup`)"}`);
     console.log(`  MCP Server : npx tiniglabs mcp\n`);
     if (opts.open) {
       await open(srv.url);
