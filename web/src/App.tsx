@@ -1,10 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   Bot,
   Clapperboard,
   History,
   Home,
   Menu,
+  MessageSquarePlus,
   Mic,
   PanelLeftClose,
   PanelLeftOpen,
@@ -510,15 +512,23 @@ export const App: React.FC = () => {
 
         <SidebarGitHubCard stats={githubStats} />
 
-        <div className="px-1 flex items-center justify-between text-[10px] font-mono text-stone-500">
-          <span>Apache-2.0 · v1.0</span>
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <span
+            className="px-2 py-1 rounded-md bg-[#EAE4D8]/80 border border-[#DFD8CA] text-[9.5px] font-mono text-stone-600 whitespace-nowrap"
+            title="TinigLabs v1.0 · Apache-2.0 Open-Source License"
+          >
+            Apache-2.0
+          </span>
           <a
             href={GITHUB_ISSUES_URL}
             target="_blank"
             rel="noreferrer"
-            className="text-stone-600 hover:text-[#C84B31] font-medium transition"
+            title="Suggest a new Filipino voice or feature on GitHub"
+            className="group btn-press px-2.5 py-1 rounded-md bg-white hover:bg-[#171614] border border-[#DCD5C8] hover:border-[#171614] text-[10.5px] font-semibold text-[#171614] hover:text-[#FAF8F4] inline-flex items-center gap-1 shadow-2xs transition whitespace-nowrap shrink-0"
           >
-            Request Voice
+            <MessageSquarePlus className="w-3 h-3 text-[#C84B31] group-hover:text-[#F2C57C] shrink-0 transition-colors" />
+            <span>Request Voice</span>
+            <ArrowUpRight className="w-3 h-3 text-stone-400 group-hover:text-stone-300 shrink-0 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </a>
         </div>
       </div>
