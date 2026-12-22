@@ -27,14 +27,14 @@ export const EMOTIONS: EmotionPreset[] = [
     id: "amused",
     label: "Amused",
     shortDesc: "Wry smiling plot-twist banter",
-    prompt: "playful, amused, wry smiling storytelling tone like sharing a funny plot twist with a friend, calm natural indoor speaking volume, never shouting",
+    prompt: "playful, amused, wry smiling storytelling tone like sharing a funny plot twist with a friend, controlled close-mic studio volume, never shouting",
     color: "#F59E0B",
   },
   {
     id: "kwela",
     label: "Kwela",
     shortDesc: "Witty Pinoy humor, smiling, non-OA",
-    prompt: "lighthearted witty Pinoy storyteller, smiling upbeat conversational tone, playful comedic timing at comfortable indoor volume, never shouting",
+    prompt: "lighthearted witty Pinoy storyteller, smiling upbeat conversational tone, playful comedic timing at controlled close-mic studio volume, never shouting",
     color: "#FB923C",
   },
   {

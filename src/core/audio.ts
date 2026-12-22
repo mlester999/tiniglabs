@@ -10,77 +10,77 @@ export const MASTERING_PRESETS: Record<MasteringPresetId, MasteringSettings> = {
   broadcast_warm: {
     preset: "broadcast_warm",
     enabled: true,
-    highpassHz: 85,
-    warmthHz: 135,
-    warmthDb: -0.4,
-    antiMudDb: -3.2,
-    presenceDb: 1.8,
-    deessIntensity: 0.2,
-    deessAmount: 0.3,
-    sibilanceCutDb: -2.4,
-    airDb: 2.8,
-    compRatio: 2.2,
-    lufs: -15,
+    highpassHz: 68,
+    warmthHz: 140,
+    warmthDb: 1.0,
+    antiMudDb: -1.4,
+    presenceDb: 1.0,
+    deessIntensity: 0.16,
+    deessAmount: 0.25,
+    sibilanceCutDb: -1.0,
+    airDb: 1.2,
+    compRatio: 1.9,
+    lufs: -16,
   },
   story_warm: {
     preset: "story_warm",
     enabled: true,
-    highpassHz: 80,
-    warmthHz: 145,
-    warmthDb: 0.4,
-    antiMudDb: -3.0,
-    presenceDb: 3.4,
-    deessIntensity: 0.16,
-    deessAmount: 0.25,
-    sibilanceCutDb: -1.6,
-    airDb: 4.5,
-    compRatio: 2.2,
-    lufs: -15,
+    highpassHz: 65,
+    warmthHz: 155,
+    warmthDb: 1.2,
+    antiMudDb: -1.2,
+    presenceDb: 1.0,
+    deessIntensity: 0.15,
+    deessAmount: 0.24,
+    sibilanceCutDb: -0.8,
+    airDb: 1.2,
+    compRatio: 1.8,
+    lufs: -16,
   },
   kwela_crisp: {
     preset: "kwela_crisp",
     enabled: true,
-    highpassHz: 85,
-    warmthHz: 155,
-    warmthDb: 0.5,
-    antiMudDb: -3.2,
-    presenceDb: 3.8,
-    deessIntensity: 0.16,
-    deessAmount: 0.25,
-    sibilanceCutDb: -1.6,
-    airDb: 4.8,
-    compRatio: 2.3,
-    lufs: -15,
+    highpassHz: 70,
+    warmthHz: 160,
+    warmthDb: 1.2,
+    antiMudDb: -1.2,
+    presenceDb: 1.2,
+    deessIntensity: 0.15,
+    deessAmount: 0.24,
+    sibilanceCutDb: -0.8,
+    airDb: 1.4,
+    compRatio: 1.9,
+    lufs: -16,
   },
   deep_bass: {
     preset: "deep_bass",
     enabled: true,
-    highpassHz: 90,
-    warmthHz: 150,
-    warmthDb: -2.0,
-    antiMudDb: -4.0,
-    presenceDb: 3.6,
-    deessIntensity: 0.2,
-    deessAmount: 0.3,
-    sibilanceCutDb: -2.4,
-    airDb: 4.2,
-    compRatio: 2.2,
-    lufs: -15,
+    highpassHz: 70,
+    warmthHz: 130,
+    warmthDb: 0.0,
+    antiMudDb: -1.8,
+    presenceDb: 1.2,
+    deessIntensity: 0.16,
+    deessAmount: 0.25,
+    sibilanceCutDb: -1.0,
+    airDb: 1.2,
+    compRatio: 1.8,
+    lufs: -16,
   },
   female_smooth: {
     preset: "female_smooth",
     enabled: true,
-    highpassHz: 95,
+    highpassHz: 80,
     warmthHz: 185,
-    warmthDb: 0.4,
-    antiMudDb: -2.8,
-    presenceDb: 2.0,
-    deessIntensity: 0.22,
-    deessAmount: 0.32,
-    sibilanceCutDb: -2.2,
-    airDb: 3.0,
-    compRatio: 2.2,
-    lufs: -15,
+    warmthDb: 1.0,
+    antiMudDb: -1.2,
+    presenceDb: 0.8,
+    deessIntensity: 0.18,
+    deessAmount: 0.26,
+    sibilanceCutDb: -1.2,
+    airDb: 1.0,
+    compRatio: 1.8,
+    lufs: -16,
   },
   raw: {
     preset: "raw",
@@ -95,7 +95,7 @@ export const MASTERING_PRESETS: Record<MasteringPresetId, MasteringSettings> = {
     sibilanceCutDb: 0,
     airDb: 0,
     compRatio: 1,
-    lufs: -15,
+    lufs: -16,
   },
 };
 
@@ -118,41 +118,43 @@ export function buildPreLoudnessFilter(s: MasteringSettings): string | null {
   if (!s.enabled || s.preset === "raw") return null;
   const filters: string[] = [];
 
-  // Steep 4th-order Butterworth sub-rumble filter (clears low boom without thinning chest voice)
+  // Gentle 2nd-order Butterworth sub-rumble filter (preserves rich natural chest warmth)
   if (s.highpassHz > 20) {
-    const hp = Math.round(s.highpassHz);
-    filters.push(`highpass=f=${hp}:poles=2`, `highpass=f=${hp}:poles=2`);
+    filters.push(`highpass=f=${Math.round(s.highpassHz)}:poles=2`);
   }
-  // Controlled low-body warmth or mud trim
+  // Subtle studio vocal-booth noise-floor cleanup (eliminates room hiss & neural fizz without dulling voice)
+  filters.push("afftdn=nr=8:nf=-36:tn=1");
+
+  // Natural close-mic proximity warmth (rich studio body, never thin or tinny)
   if (Math.abs(s.warmthDb) >= 0.1) {
     filters.push(`equalizer=f=${Math.round(s.warmthHz)}:t=q:w=1.0:g=${s.warmthDb.toFixed(1)}`);
   }
-  // Studio booth de-box / anti-kulob filter (300 Hz cardboard-box resonance)
+  // Subtle anti-box trim at 320 Hz (keeps voice dry and natural without hollowing out body)
   if (Math.abs(s.antiMudDb) >= 0.1) {
-    filters.push(`equalizer=f=300:t=q:w=1.05:g=${s.antiMudDb.toFixed(1)}`);
+    filters.push(`equalizer=f=320:t=q:w=1.2:g=${s.antiMudDb.toFixed(1)}`);
   }
-  // Close-mic Neumann studio condenser presence (3.25 kHz forward clarity)
+  // Transparent studio mic clarity at 3 kHz (never harsh phone-speaker boost)
   if (Math.abs(s.presenceDb) >= 0.1) {
-    filters.push(`equalizer=f=3250:t=q:w=0.9:g=${s.presenceDb.toFixed(1)}`);
+    filters.push(`equalizer=f=3000:t=q:w=1.0:g=${s.presenceDb.toFixed(1)}`);
   }
-  // High-targeted surgical de-esser (f=0.72 catches shrill edge ONLY; zero lispy "bulol" S)
+  // Ultra-gentle high-targeted de-esser (f=0.72 catches shrill edge ONLY; zero lispy "bulol" S)
   if (s.deessIntensity > 0.02) {
     const i = Math.min(1, Math.max(0, s.deessIntensity)).toFixed(2);
-    const m = Math.min(1, Math.max(0, s.deessAmount || 0.28)).toFixed(2);
+    const m = Math.min(1, Math.max(0, s.deessAmount || 0.25)).toFixed(2);
     filters.push(`deesser=i=${i}:m=${m}:f=0.72:s=o`);
   }
-  // Narrow surgical sibilance polish at 7.3 kHz (leaves 4.5-6.5 kHz crisp S consonants intact)
+  // Light narrow sibilance polish at 7.3 kHz
   if (Math.abs(s.sibilanceCutDb) >= 0.1) {
-    filters.push(`equalizer=f=7300:t=q:w=2.2:g=${s.sibilanceCutDb.toFixed(1)}`);
+    filters.push(`equalizer=f=7300:t=q:w=2.4:g=${s.sibilanceCutDb.toFixed(1)}`);
   }
-  // Silky studio condenser air sheen above 12 kHz (open, expensive vocal-booth quality)
+  // Subtle silky condenser air above 11 kHz (never amplifies vocoder fizz)
   if (Math.abs(s.airDb) >= 0.1) {
-    filters.push(`highshelf=f=12000:g=${s.airDb.toFixed(1)}`);
+    filters.push(`highshelf=f=11000:g=${s.airDb.toFixed(1)}`);
   }
-  // Smooth LA-2A-style optical compression + transparent true-peak studio limiter
+  // Transparent LA-2A-style gentle optical leveling + soft true-peak limiter
   if (s.compRatio > 1.05) {
     filters.push(
-      `acompressor=threshold=-20dB:ratio=${s.compRatio.toFixed(1)}:attack=12:release=110:makeup=2.0`,
+      `acompressor=threshold=-20dB:ratio=${s.compRatio.toFixed(1)}:attack=15:release=120:makeup=1.5`,
     );
   }
   filters.push("alimiter=limit=0.93:attack=3:release=40");
@@ -162,7 +164,7 @@ export function buildPreLoudnessFilter(s: MasteringSettings): string | null {
 export function buildMasteringFilter(s: MasteringSettings): string | null {
   const pre = buildPreLoudnessFilter(s);
   if (!pre) return null;
-  return `${pre},loudnorm=I=${Math.round(s.lufs)}:TP=-1.2:LRA=9`;
+  return `${pre},loudnorm=I=${Math.round(s.lufs)}:TP=-1.5:LRA=11`;
 }
 
 export async function trimAndFadeBeat(inputWav: string, outputWav: string): Promise<void> {
@@ -218,7 +220,7 @@ export async function applyMastering(
       const { stderr } = await execFileAsync("ffmpeg", [
         "-hide_banner", "-y",
         "-i", inputWav,
-        "-af", `${preFilter},loudnorm=I=${targetI}:TP=-1.2:LRA=9:print_format=json`,
+        "-af", `${preFilter},loudnorm=I=${targetI}:TP=-1.5:LRA=11:print_format=json`,
         "-f", "null", "-",
       ]);
       const jsonMatch = stderr.match(/\{[\s\S]*"input_i"[\s\S]*?\}/);
@@ -232,7 +234,7 @@ export async function applyMastering(
         };
         if (m.input_i && m.input_tp && m.input_lra && m.input_thresh && m.target_offset && m.input_i !== "-inf") {
           finalFilter =
-            `${preFilter},loudnorm=I=${targetI}:TP=-1.2:LRA=9:linear=true` +
+            `${preFilter},loudnorm=I=${targetI}:TP=-1.5:LRA=11:linear=true` +
             `:measured_I=${m.input_i}:measured_TP=${m.input_tp}` +
             `:measured_LRA=${m.input_lra}:measured_thresh=${m.input_thresh}` +
             `:offset=${m.target_offset}`;

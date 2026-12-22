@@ -368,10 +368,13 @@ export function splitTextByPunctuation(
   return finalChunks;
 }
 
+const STUDIO_MIC_ANCHOR = "close-mic studio condenser microphone, soundproof vocal booth";
+
 /**
- * Builds vivid, timbre-safe VoxCPM2 prosody & acting cues (zero age/gender words so
- * reference voice identity stays locked) that give genuine human emotion, rising "?"
- * pitch, lively "!" punch, and deliberate unhurried pauses on "," and ".".
+ * Builds vivid, timbre-safe VoxCPM2 prosody & acting cues anchored in a dry
+ * close-mic studio condenser vocal booth (zero indoor/room-mic drift, zero
+ * age/gender drift) with genuine human emotion, rising "?" pitch, lively "!"
+ * punch, and deliberate unhurried pauses on "," and ".".
  */
 export function buildProsodyCue(params: {
   baseCue?: string;
@@ -385,6 +388,12 @@ export function buildProsodyCue(params: {
   }
 
   const lower = base.toLowerCase();
+  const hasStudioAnchor = /microphone|condenser|vocal booth/i.test(lower);
+  const withStudio = (cue: string) =>
+    hasStudioAnchor || /microphone|condenser|vocal booth/i.test(cue)
+      ? cue
+      : `${STUDIO_MIC_ANCHOR}, ${cue}`;
+
   const isGroundedVoice =
     params.voiceDefaultEmotion === "serious" ||
     params.voiceDefaultEmotion === "suspense" ||
@@ -392,62 +401,86 @@ export function buildProsodyCue(params: {
 
   if (params.tone === "surprised_question") {
     if (base) {
-      return /question|rising/i.test(lower)
-        ? base
-        : `${base}, surprised animated questioning tone, clear rising questioning intonation at the end`;
+      return withStudio(
+        /question|rising/i.test(lower)
+          ? base
+          : `${base}, surprised animated questioning tone, clear rising questioning intonation at the end`,
+      );
     }
-    return "genuinely surprised expressive tone, animated pitch variation, clear rising questioning intonation, natural indoor volume";
+    return withStudio(
+      "genuinely surprised expressive tone, animated pitch variation, clear rising questioning intonation, controlled studio volume",
+    );
   }
 
   if (params.tone === "question") {
     if (base) {
-      return /question|rising/i.test(lower)
-        ? base
-        : `${base}, expressive pacing with natural pauses, clear rising questioning intonation at the end`;
+      return withStudio(
+        /question|rising/i.test(lower)
+          ? base
+          : `${base}, expressive pacing with natural pauses, clear rising questioning intonation at the end`,
+      );
     }
-    return isGroundedVoice
-      ? "serious expressive tone, unhurried pace with clear pauses, asking a direct question with rising questioning intonation"
-      : "expressive animated curious tone, smiling delivery, unhurried pace with natural pauses, clear rising questioning intonation";
+    return withStudio(
+      isGroundedVoice
+        ? "serious expressive tone, unhurried pace with clear pauses, asking a direct question with rising questioning intonation"
+        : "expressive animated curious tone, warm smiling delivery, unhurried pace with natural pauses, clear rising questioning intonation",
+    );
   }
 
   if (params.tone === "exclamation") {
     if (base) {
-      return /exclam|emphat|amazed|excited/i.test(lower)
-        ? base
-        : `${base}, lively expressive exclamation with warm emphasis and natural pauses, never shouting`;
+      return withStudio(
+        /exclam|emphat|amazed|excited/i.test(lower)
+          ? base
+          : `${base}, lively expressive exclamation with warm emphasis and natural pauses, controlled studio volume`,
+      );
     }
-    return isGroundedVoice
-      ? "firm emphatic expressive exclamation, deliberate punchy emphasis and warmth, clear pauses, never shouting"
-      : "genuinely amazed, expressive enthusiastic exclamation, lively warm pitch variation, natural indoor volume";
+    return withStudio(
+      isGroundedVoice
+        ? "firm emphatic expressive exclamation, deliberate punchy emphasis and warmth, clear pauses, controlled studio volume"
+        : "genuinely amazed expressive enthusiastic exclamation, lively warm pitch variation, controlled studio volume",
+    );
   }
 
   if (params.tone === "continuation") {
     if (base) {
-      return /pause|unhurried/i.test(lower)
-        ? base
-        : `${base}, unhurried pace with clear natural pauses at commas`;
+      return withStudio(
+        /pause|unhurried/i.test(lower)
+          ? base
+          : `${base}, unhurried pace with clear natural pauses at commas`,
+      );
     }
-    return isGroundedVoice
-      ? "authoritative expressive delivery, unhurried deliberate pacing, clear natural pauses at commas"
-      : "expressive engaging storytelling, warm animated pitch variation, unhurried pace with clear natural pauses at commas";
+    return withStudio(
+      isGroundedVoice
+        ? "authoritative warm expressive delivery, unhurried deliberate pacing, clear natural pauses at commas"
+        : "warm expressive engaging storytelling, animated pitch variation, unhurried pace with clear natural pauses at commas",
+    );
   }
 
   if (params.tone === "ellipsis") {
     if (base) {
-      return /pause|slow|trail/i.test(lower)
-        ? base
-        : `${base}, slower deliberate pace with gentle suspenseful trailing pause`;
+      return withStudio(
+        /pause|slow|trail/i.test(lower)
+          ? base
+          : `${base}, slower deliberate pace with gentle suspenseful trailing pause`,
+      );
     }
-    return "expressive thoughtful tone, slower deliberate pace, gentle suspenseful trailing pause";
+    return withStudio(
+      "warm expressive thoughtful tone, slower deliberate pace, gentle suspenseful trailing pause",
+    );
   }
 
-  // Statement ("."): never flat or monotone; give every voice natural emotion and comma/period pacing
+  // Statement ("."): natural studio emotion and comma/period pacing
   if (base) {
-    return /pause|unhurried|deliberate/i.test(lower)
-      ? base
-      : `${base}, expressive natural intonation, unhurried pace with clear pauses at commas`;
+    return withStudio(
+      /pause|unhurried|deliberate/i.test(lower)
+        ? base
+        : `${base}, expressive natural intonation, unhurried pace with clear pauses at commas`,
+    );
   }
-  return isGroundedVoice
-    ? "authoritative expressive broadcast delivery, unhurried deliberate pacing, clear emphasis and natural pauses at commas"
-    : "expressive engaging storytelling, warm animated pitch variation, unhurried pace with clear natural pauses at commas";
+  return withStudio(
+    isGroundedVoice
+      ? "authoritative warm expressive broadcast delivery, unhurried deliberate pacing, clear emphasis and natural pauses at commas"
+      : "warm expressive engaging storytelling, animated pitch variation, unhurried pace with clear natural pauses at commas",
+  );
 }

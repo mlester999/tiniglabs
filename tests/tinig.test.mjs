@@ -92,26 +92,30 @@ test("Smart Filipino punctuation honors periods, commas, ?, and ! with expressiv
   assert.equal(normalizeFilipinoSpeechText("Noong 2005 at 1900."), "Noong two thousand five at nineteen hundred.");
   assert.equal(classifyPunctuationTone("Wait lang, seryoso?!"), "surprised_question");
 
-  // Vivid expressive timbre-safe prosody cues for EVERY punctuation type including "." statements
+  // Vivid expressive timbre-safe prosody cues anchored in dry studio vocal-booth acoustics (zero indoor room drift)
   assert.match(
     buildProsodyCue({ tone: "question", voiceDefaultEmotion: "serious" }) || "",
-    /serious expressive.*rising questioning intonation/i,
+    /close-mic studio condenser microphone.*serious expressive.*rising questioning intonation/i,
   );
   assert.match(
     buildProsodyCue({ tone: "question", voiceDefaultEmotion: "kwela" }) || "",
-    /expressive animated curious.*rising questioning intonation/i,
+    /close-mic studio condenser microphone.*expressive animated curious.*rising questioning intonation/i,
   );
   assert.match(
     buildProsodyCue({ tone: "exclamation", voiceDefaultEmotion: "kwela" }) || "",
-    /genuinely amazed.*expressive enthusiastic exclamation/i,
+    /close-mic studio condenser microphone.*genuinely amazed expressive enthusiastic exclamation/i,
+  );
+  assert.ok(
+    !/indoor/i.test(buildProsodyCue({ tone: "exclamation", voiceDefaultEmotion: "kwela" }) || ""),
+    "Prosody cues must never include 'indoor' room-mic wording",
   );
   assert.match(
     buildProsodyCue({ tone: "statement", voiceDefaultEmotion: "kwela" }) || "",
-    /expressive engaging storytelling.*natural pauses at commas/i,
+    /warm expressive engaging storytelling.*natural pauses at commas/i,
   );
   assert.match(
     buildProsodyCue({ tone: "statement", voiceDefaultEmotion: "serious" }) || "",
-    /authoritative expressive.*natural pauses at commas/i,
+    /authoritative warm expressive.*natural pauses at commas/i,
   );
   assert.match(
     buildProsodyCue({ baseCue: "calm serious tone", tone: "question" }) || "",
@@ -123,17 +127,18 @@ test("Smart Filipino punctuation honors periods, commas, ?, and ! with expressiv
   );
 });
 
-test("Mastering filter builder includes surgical Studio Condenser EQ, gentle deesser & respects raw bypass", () => {
+test("Mastering filter builder includes transparent Studio Booth noise floor, warm EQ, gentle deesser & respects raw bypass", () => {
   const broadcast = resolveMasteringSettings({ preset: "broadcast_warm" });
   const filter = buildMasteringFilter(broadcast);
   assert.ok(filter, "Expected non-null filter");
-  assert.match(filter, /highpass=f=85:poles=2,highpass=f=85:poles=2/);
-  assert.match(filter, /equalizer=f=300:t=q:w=1\.05:g=-3\.2/);
-  assert.match(filter, /equalizer=f=3250:t=q:w=0\.9:g=1\.8/);
-  assert.match(filter, /deesser=i=0\.20:m=0\.30:f=0\.72:s=o/);
-  assert.match(filter, /equalizer=f=7300:t=q:w=2\.2:g=-2\.4/);
-  assert.match(filter, /highshelf=f=12000:g=2\.8/);
-  assert.match(filter, /loudnorm=I=-15/);
+  assert.match(filter, /highpass=f=68:poles=2/);
+  assert.match(filter, /afftdn=nr=8:nf=-36:tn=1/);
+  assert.match(filter, /equalizer=f=320:t=q:w=1\.2:g=-1\.4/);
+  assert.match(filter, /equalizer=f=3000:t=q:w=1\.0:g=1\.0/);
+  assert.match(filter, /deesser=i=0\.16:m=0\.25:f=0\.72:s=o/);
+  assert.match(filter, /equalizer=f=7300:t=q:w=2\.4:g=-1\.0/);
+  assert.match(filter, /highshelf=f=11000:g=1\.2/);
+  assert.match(filter, /loudnorm=I=-16/);
 
   const raw = resolveMasteringSettings({ preset: "raw" });
   assert.equal(buildMasteringFilter(raw), null);
@@ -174,7 +179,7 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
     assert.match(voiceAudioRes.headers.get("content-type") || "", /audio\/mpeg|audio\/wav/);
     assert.ok(Number(voiceAudioRes.headers.get("content-length") || 0) > 10000);
     await voiceAudioRes.body?.cancel();
-    assert.ok(voices.filter((v) => v.builtin).every((v) => v.audioUrl.includes("?v=4")), "All 13 built-in voices should serve upgraded Studio Booth previews");
+    assert.ok(voices.filter((v) => v.builtin).every((v) => v.audioUrl.includes("?v=5")), "All 13 built-in voices should serve transparent Studio Booth previews");
 
     const avatarRes = await fetch(`${srv.url}/api/voices/jomar/avatar`);
     assert.equal(avatarRes.status, 200);
