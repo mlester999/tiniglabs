@@ -227,7 +227,7 @@ export const VoiceLibrary: React.FC<Props> = ({
                 return (
                   <div
                     key={v.id}
-                    className={`relative rounded-2xl surface-card hover:border-[#171614] p-4 flex flex-col justify-between gap-3.5 transition overflow-hidden ${
+                    className={`relative rounded-2xl surface-card hover:border-[#171614] p-5 flex flex-col justify-between gap-4 transition overflow-hidden ${
                       isThisPlaying
                         ? "border-[#C84B31] ring-1 ring-[#C84B31]/30"
                         : v.pinned

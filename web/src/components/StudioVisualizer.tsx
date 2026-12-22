@@ -63,7 +63,7 @@ export const VoicePlate: React.FC<{
   const key = id.toLowerCase().split(" ")[0];
   const meta = plateMetaFor(id);
   const resolvedAvatar =
-    avatarUrl || (meta.hasBuiltinAvatar ? `/api/voices/${encodeURIComponent(key)}/avatar` : undefined);
+    avatarUrl || (meta.hasBuiltinAvatar ? `/api/voices/${encodeURIComponent(key)}/avatar?v=2` : undefined);
   const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export const VoicePlate: React.FC<{
             loading="lazy"
             decoding="async"
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover object-[50%_20%] scale-[1.16] block select-none"
+            className="w-full h-full object-cover object-bottom block select-none"
           />
           <span
             className="pointer-events-none absolute inset-0"

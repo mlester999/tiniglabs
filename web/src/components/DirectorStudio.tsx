@@ -556,7 +556,7 @@ export const DirectorStudio: React.FC<Props> = ({
                       <button
                         key={v.id}
                         onClick={() => handleVoicePick(v.id)}
-                        className={`relative w-full text-left px-3 py-2.5 rounded-xl border flex items-center gap-2.5 transition cursor-pointer overflow-hidden ${
+                        className={`relative w-full text-left p-3 rounded-xl border flex items-center gap-3 transition cursor-pointer overflow-hidden ${
                           active
                             ? "bg-white border-[#171614] shadow-2xs"
                             : "bg-white/75 border-[#E3DDD2] hover:bg-white"
@@ -783,10 +783,10 @@ export const DirectorStudio: React.FC<Props> = ({
             <button
               onClick={handleInstantRemaster}
               disabled={!activeRender || remastering}
-              className="w-full py-2.5 px-3 rounded-lg bg-white hover:bg-[#171614] hover:text-white disabled:opacity-40 border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed"
+              className="w-full px-4 py-2.5 rounded-lg bg-white hover:bg-[#171614] hover:text-white disabled:opacity-40 border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer disabled:cursor-not-allowed"
             >
-              <Zap className="w-3.5 h-3.5 text-[#C84B31]" />
-              {remastering ? "Applying polish..." : "Apply Sound Polish (0.5s, No AI Wait)"}
+              <Zap className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
+              <span>{remastering ? "Applying polish..." : "Apply Sound Polish (0.5s)"}</span>
             </button>
           </section>
         )}
@@ -1055,7 +1055,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               <select
                                 value={beat.emotionId}
                                 onChange={(e) => updateBeat(idx, { emotionId: e.target.value })}
-                                className="bg-white border border-[#DCD5C8] rounded-md px-2 py-1 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-full sm:max-w-[220px] min-w-0"
+                                className="h-7 bg-white border border-[#DCD5C8] rounded-md px-2 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-[205px] truncate min-w-0"
                               >
                                 {emotions.map((em) => (
                                   <option key={em.id} value={em.id}>
@@ -1073,7 +1073,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               <select
                                 value={beat.voiceId}
                                 onChange={(e) => updateBeat(idx, { voiceId: e.target.value })}
-                                className="bg-white border border-[#DCD5C8] rounded-md px-2 py-1 text-[11px] text-stone-700 outline-none cursor-pointer max-w-full sm:max-w-[175px] min-w-0"
+                                className="h-7 bg-white border border-[#DCD5C8] rounded-md px-2 text-[11px] text-stone-700 outline-none cursor-pointer max-w-[175px] truncate min-w-0"
                               >
                                 <option value="">{primaryVoice?.name || primaryVoiceId} (default)</option>
                                 {voices.map((v) => (

@@ -468,7 +468,7 @@ export const HomePage: React.FC<Props> = ({
                             if (v.sampleText) setText(v.sampleText);
                           }
                         }}
-                        className={`relative p-3.5 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-3 overflow-hidden ${
+                        className={`relative p-4 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-3.5 overflow-hidden ${
                           isThisPlaying
                             ? "bg-white border-[#C84B31] shadow-sm"
                             : active
@@ -480,8 +480,8 @@ export const HomePage: React.FC<Props> = ({
                           <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
                         )}
 
-                        <div className="space-y-2.5">
-                          <div className="flex items-center gap-3 min-w-0">
+                        <div className="space-y-3">
+                          <div className="flex items-center gap-3.5 min-w-0">
                             <VoicePlate
                               id={v.id}
                               avatarUrl={v.avatarUrl}
@@ -524,7 +524,7 @@ export const HomePage: React.FC<Props> = ({
                             title={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} sample`}
                             aria-label={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} sample`}
                             aria-pressed={isThisPlaying}
-                            className={`h-7 px-2.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
+                            className={`h-7 px-3 rounded-md text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer shrink-0 ${
                               isThisPlaying
                                 ? "bg-[#C84B31] text-white hover:bg-[#B23F27]"
                                 : active
@@ -553,8 +553,8 @@ export const HomePage: React.FC<Props> = ({
 
               {/* Lower Two-Zone Script & Beginner-Friendly Generate Deck */}
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E3DDD2]">
-                {/* Left 8 Cols: Script Editor */}
-                <div className="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-4 bg-white">
+                {/* Left 7 Cols: Script Editor */}
+                <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-4 bg-white">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#171614]">
@@ -597,11 +597,11 @@ export const HomePage: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {/* Right 4 Cols: Selected Voice Summary & Generate Button (Zero Jargon!) */}
-                <div className="lg:col-span-4 p-4 sm:p-6 bg-[#FAF8F4] flex flex-col justify-between gap-4">
+                {/* Right 5 Cols: Selected Voice Summary & Generate Button (Crisp Uniform Alignment) */}
+                <div className="lg:col-span-5 p-5 sm:p-6 bg-[#FAF8F4] flex flex-col justify-between gap-4">
                   {selectedVoice && (
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-3">
+                    <div className="space-y-3.5">
+                      <div className="flex items-center gap-3.5">
                         <VoicePlate
                           id={selectedVoice.id}
                           avatarUrl={selectedVoice.avatarUrl}
@@ -609,32 +609,32 @@ export const HomePage: React.FC<Props> = ({
                           selected
                         />
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-[#171614]">
+                          <div className="text-[15px] font-semibold text-[#171614] leading-snug">
                             {selectedVoice.name}
                           </div>
-                          <div className="text-xs text-stone-500">
+                          <div className="text-xs text-stone-500 leading-snug mt-0.5">
                             {selectedVoice.subtitle}
                           </div>
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-white border border-[#E3DDD2] space-y-2 text-xs">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-stone-500">Voice Style</span>
-                          <span className="px-2 py-0.5 rounded bg-[#F3EFE7] text-[11px] font-semibold text-[#171614]">
+                      <div className="px-4 py-2 rounded-xl bg-white border border-[#E3DDD2] divide-y divide-[#F1ECE2] text-xs">
+                        <div className="py-2 flex items-center justify-between gap-3">
+                          <span className="text-stone-500 whitespace-nowrap">Voice Style</span>
+                          <span className="h-6 px-2.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[11px] font-semibold text-[#171614] inline-flex items-center whitespace-nowrap shrink-0">
                             {FRIENDLY_STYLE_LABELS[selectedVoice.defaultMastering]}
                           </span>
                         </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-stone-500">Sound Polish</span>
-                          <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 inline-flex items-center gap-1">
-                            <Check className="w-3 h-3" />
-                            Smooth &ldquo;S&rdquo; ON
+                        <div className="py-2 flex items-center justify-between gap-3">
+                          <span className="text-stone-500 whitespace-nowrap">Sound Polish</span>
+                          <span className="h-6 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 inline-flex items-center gap-1 whitespace-nowrap shrink-0">
+                            <Check className="w-3 h-3 shrink-0" />
+                            <span>Smooth &ldquo;S&rdquo; ON</span>
                           </span>
                         </div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-stone-500">Audio Quality</span>
-                          <span className="px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#E3DDD2] text-[11px] font-medium text-[#171614]">
+                        <div className="py-2 flex items-center justify-between gap-3">
+                          <span className="text-stone-500 whitespace-nowrap">Audio Quality</span>
+                          <span className="h-6 px-2.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[11px] font-semibold text-[#171614] inline-flex items-center whitespace-nowrap shrink-0">
                             Studio HD (WAV)
                           </span>
                         </div>
@@ -663,25 +663,25 @@ export const HomePage: React.FC<Props> = ({
                     </div>
                   )}
 
-                  <div className="space-y-2">
+                  <div className="space-y-2.5">
                     {rendering ? (
                       <button
                         onClick={() => activeJobRef.current && api.cancelJob(activeJobRef.current)}
-                        className="w-full h-10 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer"
+                        className="w-full min-h-[42px] px-4 py-2.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer"
                       >
-                        <Square className="w-3.5 h-3.5 fill-current" />
+                        <Square className="w-3.5 h-3.5 fill-current shrink-0" />
                         <span>Cancel Generation</span>
                       </button>
                     ) : (
                       <button
                         onClick={handleQuickRender}
                         disabled={!selectedVoice || !text.trim()}
-                        className="w-full h-10 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:bg-stone-300 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-xs transition cursor-pointer"
+                        className="w-full min-h-[42px] px-4 py-2.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:bg-stone-300 text-white text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap shadow-xs transition cursor-pointer"
                       >
                         {rendering ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                         ) : (
-                          <span className="w-2 h-2 rounded-full bg-white" />
+                          <span className="w-2 h-2 rounded-full bg-white shrink-0" />
                         )}
                         <span>Generate Voiceover</span>
                       </button>
@@ -689,10 +689,10 @@ export const HomePage: React.FC<Props> = ({
 
                     <button
                       onClick={() => onOpenStudio(selectedVoice?.id, text)}
-                      className="w-full h-9 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DFD8CA] text-xs font-medium text-[#171614] flex items-center justify-center gap-1.5 transition cursor-pointer"
+                      className="w-full min-h-[40px] px-4 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DFD8CA] text-xs font-medium text-[#171614] flex items-center justify-center gap-2 whitespace-nowrap transition cursor-pointer"
                     >
-                      <Clapperboard className="w-3.5 h-3.5 text-[#C84B31]" />
-                      <span>Customize pauses &amp; moods in Studio</span>
+                      <Clapperboard className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
+                      <span>Open Full Director Studio</span>
                     </button>
                   </div>
                 </div>

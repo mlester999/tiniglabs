@@ -200,7 +200,7 @@ export function createApp() {
     const voices = listVoices().map((v) => ({
       ...v,
       audioUrl: `/api/voices/${encodeURIComponent(v.id)}/audio`,
-      avatarUrl: v.avatarPath ? `/api/voices/${encodeURIComponent(v.id)}/avatar` : undefined,
+      avatarUrl: v.avatarPath ? `/api/voices/${encodeURIComponent(v.id)}/avatar?v=2` : undefined,
     }));
     res.json(voices);
   });
