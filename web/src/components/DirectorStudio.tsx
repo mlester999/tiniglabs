@@ -209,8 +209,9 @@ export const DirectorStudio: React.FC<Props> = ({
   });
   const [rawCode, setRawCode] = useState<string>(() => beatsToScript(beats, primaryVoiceId));
   const [format, setFormat] = useState<OutputFormat>("wav");
+  const [smartIntonation, setSmartIntonation] = useState(true);
   const [seed, setSeed] = useState(42);
-  const [temp, setTemp] = useState(1.0);
+  const [temp, setTemp] = useState(0.9);
   const [title, setTitle] = useState("");
   const [jobProgress, setJobProgress] = useState<RenderProgressEvent | null>(null);
   const [rendering, setRendering] = useState(false);
@@ -353,6 +354,7 @@ export const DirectorStudio: React.FC<Props> = ({
         voiceId: primaryVoiceId,
         mastering,
         format,
+        smartIntonation,
         seed,
         temp,
         title: overrideTitle || title || undefined,
@@ -598,6 +600,29 @@ export const DirectorStudio: React.FC<Props> = ({
             <div className="h-px bg-[#E3DDD2]" />
 
             <section className="space-y-3">
+              <div className="rounded-xl bg-white border border-[#E3DDD2] p-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#171614]">
+                    Smart ? &amp; ! Intonation
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSmartIntonation((v) => !v)}
+                    className={`h-6 px-2.5 rounded-md border text-[10.5px] font-semibold inline-flex items-center gap-1 transition cursor-pointer shrink-0 ${
+                      smartIntonation
+                        ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                        : "bg-[#F3EFE7] border-[#DFD8CA] text-stone-600"
+                    }`}
+                  >
+                    {smartIntonation && <Check className="w-3 h-3 shrink-0" />}
+                    <span>{smartIntonation ? "ON" : "OFF"}</span>
+                  </button>
+                </div>
+                <p className="text-[11px] text-stone-500 leading-relaxed">
+                  Automatically voices questions (?) with rising pitch, adds lively punch to (!), inserts natural pauses, and reads years like 1521 or 1987 cleanly.
+                </p>
+              </div>
+
               <div className="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-stone-500">
                 Export Format
               </div>
@@ -872,7 +897,7 @@ export const DirectorStudio: React.FC<Props> = ({
 
             <div className="hidden md:flex items-center gap-1.5">
               <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
-                {stats.beatCount} {stats.beatCount === 1 ? "beat" : "beats"}
+                {stats.beatCount} {stats.beatCount === 1 ? "line" : "lines"}
               </span>
               <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
                 {Math.round(stats.estSec)}s audio
@@ -1132,6 +1157,25 @@ export const DirectorStudio: React.FC<Props> = ({
                               >
                                 + comma (,)
                               </button>
+                              {smartIntonation && /(?:\?!|!\?)+["')\]]*\s*$/.test(beat.text) && (
+                                <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-[#8A6016]">
+                                  ?! Surprised Question
+                                </span>
+                              )}
+                              {smartIntonation &&
+                                !/(?:\?!|!\?)+["')\]]*\s*$/.test(beat.text) &&
+                                /\?+["')\]]*\s*$/.test(beat.text) && (
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800">
+                                    ? Question Tone
+                                  </span>
+                                )}
+                              {smartIntonation &&
+                                !/(?:\?!|!\?)+["')\]]*\s*$/.test(beat.text) &&
+                                /!+["')\]]*\s*$/.test(beat.text) && (
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#C84B31]/10 border border-[#C84B31]/25 text-[#C84B31]">
+                                    ! Exclamation
+                                  </span>
+                                )}
                             </div>
                             <span className={`text-[10px] font-mono ${beat.text.length > 300 ? "text-[#C84B31]" : "text-stone-400"}`}>
                               {beat.text.length}

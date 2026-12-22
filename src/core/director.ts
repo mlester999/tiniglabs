@@ -1,4 +1,5 @@
 import type { DirectorItem, EmotionPreset, ParsedScriptPreview } from "./types.js";
+import { splitTextByPunctuation } from "./prosody.js";
 
 export const EMOTIONS: EmotionPreset[] = [
   {
@@ -127,10 +128,12 @@ export function parseDirectorScript(
     defaultEmotion?: string;
     defaultPauseSec?: number;
     maxChars?: number;
+    smartIntonation?: boolean;
   } = {},
 ): ParsedScriptPreview {
   const defaultPause = options.defaultPauseSec ?? 0.45;
   const maxChars = options.maxChars ?? 320;
+  const smartIntonation = options.smartIntonation !== false;
   const defaultResolved = resolveEmotionCue(options.defaultEmotion);
 
   const items: DirectorItem[] = [];
@@ -213,7 +216,11 @@ export function parseDirectorScript(
 
       if (!seg) continue;
 
-      const subChunks = splitLongSegment(seg, maxChars);
+      const subChunks = splitTextByPunctuation(seg, {
+        maxChars,
+        defaultPauseSec: defaultPause,
+        smartIntonation,
+      });
       for (let i = 0; i < subChunks.length; i++) {
         if (items.length > 0 && items[items.length - 1].kind === "speak") {
           items.push({ kind: "pause", seconds: defaultPause });
@@ -223,10 +230,11 @@ export function parseDirectorScript(
           voiceId: beatVoice,
           emotionId,
           cue,
-          text: subChunks[i],
+          text: subChunks[i].text,
+          punctuationTone: subChunks[i].tone,
         });
         if (i < subChunks.length - 1) {
-          items.push({ kind: "pause", seconds: defaultPause });
+          items.push({ kind: "pause", seconds: subChunks[i].pauseAfter });
         }
       }
     }

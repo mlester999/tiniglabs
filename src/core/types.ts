@@ -53,12 +53,20 @@ export interface EmotionPreset {
   color: string;
 }
 
+export type PunctuationTone =
+  | "statement"
+  | "question"
+  | "surprised_question"
+  | "exclamation"
+  | "ellipsis";
+
 export interface DirectorSpeakBeat {
   kind: "speak";
   voiceId?: string;
   emotionId?: string;
   cue?: string;
   text: string;
+  punctuationTone?: PunctuationTone;
 }
 
 export interface DirectorPauseBeat {
@@ -160,6 +168,7 @@ export interface RenderRequest {
   seed?: number;
   temp?: number;
   maxChars?: number;
+  smartIntonation?: boolean;
   outputPath?: string;
   title?: string;
 }

@@ -6,12 +6,16 @@ import { fileURLToPath } from "node:url";
 
 import {
   buildMasteringFilter,
+  buildProsodyCue,
+  classifyPunctuationTone,
   getHardwareHealth,
   getVoice,
   listVoices,
+  normalizeFilipinoSpeechText,
   parseDirectorScript,
   resolveMasteringSettings,
   serializeDirectorItems,
+  splitTextByPunctuation,
 } from "../dist/index.js";
 import { startServer } from "../dist/server/app.js";
 
@@ -41,6 +45,67 @@ test("Director Mode parser handles emotions, pauses, custom [act:], and multi-vo
   assert.match(serialized, /\[voice: jomar\]/);
   assert.match(serialized, /\[pause 0\.8\]/);
   assert.match(serialized, /\[act: chuckling softly\]/);
+});
+
+test("Smart Filipino punctuation splits ? and ! with natural pauses, builds timbre-safe cues, and speaks years cleanly", () => {
+  const userScript =
+    "Alam mo ba, noong 1521, bago pa dumating ang mga Kastila, may mga datu na sa Pilipinas na literal na balot sa ginto mula ulo hanggang paa? Parang teleserye lang diba?";
+  const parsed = parseDirectorScript(userScript, { defaultVoiceId: "jomar" });
+  assert.equal(parsed.beatCount, 2, "Two question sentences must split into 2 expressive beats");
+  const pauses = parsed.items.filter((i) => i.kind === "pause").map((i) => i.seconds);
+  assert.deepEqual(pauses, [0.45], "Question boundary inserts a 0.45s breath pause");
+  const speaks = parsed.items.filter((i) => i.kind === "speak");
+  assert.equal(speaks[0].punctuationTone, "question");
+  assert.equal(speaks[1].punctuationTone, "question");
+
+  // Mixed statement + question + exclamation + abbreviations/decimals
+  const mixed =
+    "Ayon kay Dr. Jose Rizal noong 1896, malinaw ang 3.14 na datos. Totoo ba talaga ito? Grabe, purong ginto pala lahat!";
+  const chunks = splitTextByPunctuation(mixed);
+  assert.equal(chunks.length, 3, "Must NOT split inside Dr. or 3.14, but MUST isolate ? and !");
+  assert.equal(chunks[0].tone, "statement");
+  assert.equal(chunks[1].tone, "question");
+  assert.equal(chunks[1].pauseAfter, 0.45);
+  assert.equal(chunks[2].tone, "exclamation");
+
+  // Short declarative statements stay merged for fast news pacing
+  const news = "Magandang gabi, Pilipinas. Hihimayin natin ang bagong panukalang batas.";
+  assert.equal(splitTextByPunctuation(news).length, 1);
+
+  // Spoken text normalizer for years (including with trailing comma/period), currency, percent, and Tagalog question tags
+  assert.equal(
+    normalizeFilipinoSpeechText("Noong 1521, at 1987 hanggang 2026, may ₱500 at 50%."),
+    "Noong fifteen twenty-one, at nineteen eighty-seven hanggang twenty twenty-six, may 500 pesos at 50 percent.",
+  );
+  assert.equal(normalizeFilipinoSpeechText("Presyo ay 2026.5 o ₱1987."), "Presyo ay 2026.5 o 1987 pesos.");
+  assert.equal(
+    normalizeFilipinoSpeechText("Parang teleserye lang diba?"),
+    "Parang teleserye lang, di ba?",
+  );
+  assert.equal(normalizeFilipinoSpeechText("Noong 2005 at 1900."), "Noong two thousand five at nineteen hundred.");
+  assert.equal(classifyPunctuationTone("Wait lang, seryoso?!"), "surprised_question");
+
+  // Timbre-safe prosody cues preserve grounded voices vs playful voices
+  assert.equal(
+    buildProsodyCue({ tone: "question", voiceDefaultEmotion: "serious" }),
+    "serious, questioning tone",
+  );
+  assert.equal(
+    buildProsodyCue({ tone: "question", voiceDefaultEmotion: "kwela" }),
+    "curious, questioning tone",
+  );
+  assert.equal(
+    buildProsodyCue({ tone: "exclamation", voiceDefaultEmotion: "kwela" }),
+    "amazed, expressive",
+  );
+  assert.equal(
+    buildProsodyCue({ baseCue: "calm serious tone", tone: "question" }),
+    "calm serious tone, questioning tone",
+  );
+  assert.equal(
+    buildProsodyCue({ tone: "question", smartIntonation: false }),
+    undefined,
+  );
 });
 
 test("Mastering filter builder includes dynamic deesser & respects raw bypass", () => {

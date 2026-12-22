@@ -15,6 +15,11 @@ import {
 } from "./audio.js";
 import { getOutputsDir, loadConfig, saveConfig } from "./config.js";
 import { parseDirectorScript } from "./director.js";
+import {
+  buildProsodyCue,
+  classifyPunctuationTone,
+  normalizeFilipinoSpeechText,
+} from "./prosody.js";
 import { getRender, saveRender } from "./history.js";
 import { addCustomVoice, getVoice } from "./voices.js";
 import type {
@@ -188,6 +193,7 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
       throw new Error("VoxCPM2 GGUF model files not found. Run `npx tinig setup` or configure paths in Settings.");
     }
 
+    const smartIntonation = request.smartIntonation !== false;
     const defaultVoiceId = request.voiceId || cfg.defaultVoice || "jomar";
     const defaultVoice = getVoice(defaultVoiceId);
     const parsed = parseDirectorScript(request.script, {
@@ -195,6 +201,7 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
       defaultEmotion: request.emotion,
       defaultPauseSec: request.pauseSec ?? cfg.defaultPauseSec,
       maxChars: request.maxChars ?? 320,
+      smartIntonation,
     });
 
     if (parsed.beatCount === 0) {
@@ -247,13 +254,32 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
           throw new Error(`Voice '${item.voiceId || defaultVoiceId}' not found.`);
         }
 
-        let prompt = item.text;
+        const spokenText = smartIntonation
+          ? normalizeFilipinoSpeechText(item.text)
+          : item.text;
+        const tone = item.punctuationTone || classifyPunctuationTone(spokenText);
+        const prosodyCue = buildProsodyCue({
+          baseCue: item.cue,
+          tone,
+          voiceDefaultEmotion: beatVoice?.defaultEmotion,
+          smartIntonation,
+        });
+
+        let prompt = spokenText;
         if (request.voiceDesign) {
-          const combinedCue = item.cue ? `${request.voiceDesign}, ${item.cue}` : request.voiceDesign;
-          prompt = `(${combinedCue})${item.text}`;
-        } else if (item.cue) {
-          prompt = `(${item.cue})${item.text}`;
+          const combinedCue = prosodyCue
+            ? `${request.voiceDesign}, ${prosodyCue}`
+            : request.voiceDesign;
+          prompt = `(${combinedCue})${spokenText}`;
+        } else if (prosodyCue) {
+          prompt = `(${prosodyCue})${spokenText}`;
         }
+
+        // Slightly tighter default temp (0.9) on punctuated ?/! beats improves articulation & intonation clarity
+        const beatTemp =
+          request.temp === undefined && smartIntonation && tone !== "statement"
+            ? Math.min(temp, 0.9)
+            : temp;
 
         const rawBeat = path.join(tmpDir, `raw_${String(beatIdx).padStart(3, "0")}.wav`);
         const cleanBeat = path.join(tmpDir, `clean_${String(beatIdx).padStart(3, "0")}.wav`);
@@ -331,7 +357,7 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
             prompt,
             speakerFile,
             seed: baseSeed + beatIdx - 1,
-            temp,
+            temp: beatTemp,
             outputWav: rawBeat,
             signal: ac.signal,
             onFrame: (frames, fps) => {

@@ -95,6 +95,7 @@ export const api = {
     mastering?: Partial<MasteringSettings>;
     format?: OutputFormat;
     pauseSec?: number;
+    smartIntonation?: boolean;
     seed?: number;
     temp?: number;
     title?: string;

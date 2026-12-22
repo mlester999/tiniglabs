@@ -1,5 +1,6 @@
 export * from "./core/types.js";
 export * from "./core/config.js";
+export * from "./core/prosody.js";
 export * from "./core/director.js";
 export * from "./core/audio.js";
 export * from "./core/voices.js";

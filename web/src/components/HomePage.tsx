@@ -155,6 +155,7 @@ export const HomePage: React.FC<Props> = ({
     "Alam mo ba, noong 1521, bago pa dumating ang mga Kastila, may mga datu na sa Pilipinas na literal na balot sa ginto mula ulo hanggang paa? Parang teleserye lang diba?",
   );
   const [hasCustomScript, setHasCustomScript] = useState(false);
+  const [smartIntonation, setSmartIntonation] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [progress, setProgress] = useState<RenderProgressEvent | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -259,6 +260,7 @@ export const HomePage: React.FC<Props> = ({
         script: text.trim(),
         mastering: { preset: selectedVoice.defaultMastering },
         format: "wav",
+        smartIntonation,
       });
       activeJobRef.current = jobId;
       unsubRef.current?.();
@@ -842,6 +844,22 @@ export const HomePage: React.FC<Props> = ({
                             <Check className="w-3 h-3 shrink-0" />
                             <span>Smooth &ldquo;S&rdquo; ON</span>
                           </span>
+                        </div>
+                        <div className="py-2 flex items-center justify-between gap-3">
+                          <span className="text-stone-500 whitespace-nowrap">Smart ? &amp; ! Tone</span>
+                          <button
+                            type="button"
+                            onClick={() => setSmartIntonation((v) => !v)}
+                            title="Automatically adds rising question tone on ?, punchy energy on !, natural pauses, and English years like 1521 or 1987"
+                            className={`h-6 px-2.5 rounded-md border text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer ${
+                              smartIntonation
+                                ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800"
+                                : "bg-[#F3EFE7] hover:bg-[#EAE4D8] border-[#DFD8CA] text-stone-600"
+                            }`}
+                          >
+                            {smartIntonation && <Check className="w-3 h-3 shrink-0" />}
+                            <span>{smartIntonation ? "Auto Intonation ON" : "Auto Intonation OFF"}</span>
+                          </button>
                         </div>
                         <div className="py-2 flex items-center justify-between gap-3">
                           <span className="text-stone-500 whitespace-nowrap">Audio Quality</span>

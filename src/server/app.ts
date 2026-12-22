@@ -409,6 +409,7 @@ export function createApp() {
       defaultEmotion: req.body.emotion ? String(req.body.emotion) : undefined,
       defaultPauseSec: typeof req.body.pauseSec === "number" ? req.body.pauseSec : 0.45,
       maxChars: typeof req.body.maxChars === "number" ? req.body.maxChars : 320,
+      smartIntonation: req.body.smartIntonation !== false,
     });
     res.json(parsed);
   });
@@ -437,6 +438,7 @@ export function createApp() {
       seed: typeof req.body.seed === "number" ? req.body.seed : undefined,
       temp: typeof req.body.temp === "number" ? req.body.temp : undefined,
       maxChars: typeof req.body.maxChars === "number" ? req.body.maxChars : undefined,
+      smartIntonation: typeof req.body.smartIntonation === "boolean" ? req.body.smartIntonation : true,
       title: req.body.title ? String(req.body.title) : undefined,
     });
     res.json({ jobId: job.id });
