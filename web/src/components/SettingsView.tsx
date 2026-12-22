@@ -217,11 +217,21 @@ export const SettingsView: React.FC<Props> = ({ health, config, onUpdated }) => 
           </button>
         </div>
 
-        <div className="rounded-2xl surface-linen p-4 flex items-start gap-3">
-          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-          <p className="text-xs text-stone-700 leading-relaxed">
-            <strong className="text-[#171614]">Commercial-Safe Apache-2.0 Stack:</strong> TinigLabs bundles only synthetic pure-VoxCPM2 voices running on official ggml-org/VoxCPM2-GGUF (Apache-2.0) and llama.cpp (MIT). Safe for monetized Facebook Reels, YouTube, TikTok, and client work.
-          </p>
+        <div className="rounded-2xl surface-linen p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+            <p className="text-xs text-stone-700 leading-relaxed">
+              <strong className="text-[#171614]">Commercial-Safe Apache-2.0 Stack:</strong> TinigLabs bundles only synthetic pure-VoxCPM2 voices running on official ggml-org/VoxCPM2-GGUF (Apache-2.0) and llama.cpp (MIT). Safe for monetized Facebook Reels, YouTube, TikTok, and client work.
+            </p>
+          </div>
+          <a
+            href="https://github.com/mlester999/tiniglabs"
+            target="_blank"
+            rel="noreferrer"
+            className="text-xs font-mono font-semibold text-[#171614] hover:text-[#C84B31] shrink-0 underline underline-offset-2 transition self-start sm:self-center"
+          >
+            GitHub ↗
+          </a>
         </div>
       </div>
     </div>

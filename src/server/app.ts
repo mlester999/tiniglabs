@@ -50,7 +50,7 @@ function readMcpActivity(): { lastTool: string; timestamp: string } | null {
 export function buildIntegrationSnippets() {
   const cliBinRel = "./bin/tiniglabs.js";
   const installMdLocal = "http://127.0.0.1:4800/INSTALL.md";
-  const installMdGithub = "https://github.com/<your-github-username>/tiniglabs/blob/main/INSTALL.md";
+  const installMdGithub = "https://github.com/mlester999/tiniglabs/blob/master/INSTALL.md";
   const makePrompt = (agentName: string, mode: "local" | "github") =>
     mode === "local"
       ? `Set up TinigLabs (100% free local Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdLocal} (or ./INSTALL.md in the cloned repo). Register the TinigLabs MCP server using "node ./bin/tiniglabs.js mcp" and install the tiniglabs agent skill, then verify by calling tinig_list_voices.`
@@ -105,7 +105,7 @@ export function buildIntegrationSnippets() {
     codexToml: `[mcp_servers.tiniglabs]\ncommand = "npx"\nargs = ["-y", "tiniglabs", "mcp"]`,
     antigravityJson: portableMcpJson,
     cursorJson: portableMcpJson,
-    skillsAddGithub: `npx skills add <your-github-username>/tiniglabs --skill tiniglabs`,
+    skillsAddGithub: `npx skills add mlester999/tiniglabs --skill tiniglabs`,
     skillsAddLocal: `npx skills add . --skill tiniglabs`,
     tools: [
       { name: "tinig_generate_speech", desc: "Render 48 kHz Tagalog/Taglish WAV/MP3 with Director Mode beats, emotions & pauses" },

@@ -79,7 +79,7 @@ Install the `tiniglabs` skill (`skills/tiniglabs/SKILL.md`) so the agent knows D
 npx skills add "<ABSOLUTE_PATH>" --skill tiniglabs
 
 # Or from GitHub:
-npx skills add <your-github-username>/tiniglabs --skill tiniglabs
+npx skills add mlester999/tiniglabs --skill tiniglabs
 ```
 
 ---

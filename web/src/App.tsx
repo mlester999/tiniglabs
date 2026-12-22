@@ -355,17 +355,31 @@ export const App: React.FC = () => {
         </div>
       </div>
 
-      {health?.performance ? (
-        <HardwareReadinessMini
-          perf={health.performance}
-          ready={health.ready}
-          onClick={() => navigate("settings")}
-        />
-      ) : (
-        <div className="p-3 rounded-xl surface-card text-[11px] font-mono text-stone-500">
-          Checking hardware...
+      <div className="space-y-2.5">
+        {health?.performance ? (
+          <HardwareReadinessMini
+            perf={health.performance}
+            ready={health.ready}
+            onClick={() => navigate("settings")}
+          />
+        ) : (
+          <div className="p-3 rounded-xl surface-card text-[11px] font-mono text-stone-500">
+            Checking hardware...
+          </div>
+        )}
+
+        <div className="px-1 flex items-center justify-between text-[10px] font-mono text-stone-500">
+          <span>Apache-2.0 · v1.0</span>
+          <a
+            href="https://github.com/mlester999/tiniglabs"
+            target="_blank"
+            rel="noreferrer"
+            className="hover:text-[#C84B31] transition"
+          >
+            GitHub ↗
+          </a>
         </div>
-      )}
+      </div>
     </div>
   );
 

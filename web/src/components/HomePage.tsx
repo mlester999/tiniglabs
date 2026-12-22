@@ -218,8 +218,8 @@ export const HomePage: React.FC<Props> = ({
       : installTab === "mcp"
         ? integrations?.claudeCodeCli || "claude mcp add tiniglabs -- npx -y tiniglabs mcp"
         : installTab === "skills"
-          ? integrations?.skillsAddGithub || "npx skills add <your-username>/tiniglabs --skill tiniglabs"
-          : "git clone https://github.com/<your-username>/tiniglabs.git && cd tiniglabs && npm install && npm run build && node bin/tiniglabs.js serve --open";
+          ? integrations?.skillsAddGithub || "npx skills add mlester999/tiniglabs --skill tiniglabs"
+          : "git clone https://github.com/mlester999/tiniglabs.git && cd tiniglabs && npm install && npm run build && node bin/tiniglabs.js serve --open";
 
   return (
     <div className="flex-1 overflow-y-auto bg-[#FAF8F4]">
@@ -944,13 +944,24 @@ export const HomePage: React.FC<Props> = ({
                 ))}
               </div>
 
-              <button
-                onClick={() => onOpenPage("mcp")}
-                className="text-xs font-medium text-stone-600 hover:text-[#C84B31] flex items-center gap-1 transition cursor-pointer"
-              >
-                <span>Agent setup guide</span>
-                <ExternalLink className="w-3 h-3" />
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => onOpenPage("mcp")}
+                  className="text-xs font-medium text-stone-600 hover:text-[#C84B31] flex items-center gap-1 transition cursor-pointer"
+                >
+                  <span>Agent setup</span>
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+                <a
+                  href="https://github.com/mlester999/tiniglabs"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs font-semibold text-[#171614] hover:text-[#C84B31] flex items-center gap-1 transition"
+                >
+                  <span>View on GitHub</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
             </div>
 
             <div className="relative rounded-xl bg-[#171614] text-[#FAF8F4] px-4 py-3 pr-20 font-mono text-xs overflow-x-auto">

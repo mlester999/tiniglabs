@@ -373,7 +373,14 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                         <span className="text-stone-700">Stdio MCP ready · 8 tools</span>
                       )}
                     </div>
-                    <span className="text-[10px] font-mono text-stone-400">INSTALL.md</span>
+                    <a
+                      href={integrations.installMdGithub}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[10px] font-mono text-stone-500 hover:text-[#C84B31] underline underline-offset-2 transition"
+                    >
+                      INSTALL.md ↗
+                    </a>
                   </div>
                 </div>
               </div>
