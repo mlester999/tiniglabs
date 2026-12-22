@@ -880,7 +880,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-[#FAF8F4] hover:bg-[#F3EFE7] border border-[#E3DDD2] transition cursor-pointer shrink-0"
               >
                 <VoicePlate id={primaryVoice.id} avatarUrl={primaryVoice.avatarUrl} size="xs" />
-                <span className="text-xs font-semibold text-[#171614] max-w-[125px] truncate">
+                <span className="text-xs font-semibold text-[#171614] max-w-[140px] truncate">
                   {primaryVoice.name}
                 </span>
               </button>
@@ -892,7 +892,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 const tpl = templates.find((t) => t.id === e.target.value);
                 if (tpl) applyTemplate(tpl);
               }}
-              className="bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-[165px]"
+              className="bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-[175px]"
             >
               <option value="" disabled>
                 Starter Scripts...
@@ -903,19 +903,6 @@ export const DirectorStudio: React.FC<Props> = ({
                 </option>
               ))}
             </select>
-
-            <div className="hidden md:flex items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
-                {stats.beatCount} {stats.beatCount === 1 ? "line" : "lines"}
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
-                {Math.round(stats.estSec)}s audio
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10.5px] font-mono font-semibold text-[#C84B31] inline-flex items-center gap-1">
-                <Timer className="w-3 h-3" />
-                Est. {formatEtaDuration(stats.estRenderSec)}
-              </span>
-            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -949,45 +936,31 @@ export const DirectorStudio: React.FC<Props> = ({
               </button>
             </div>
 
+            <span className="hidden sm:block h-5 w-px bg-[#E3DDD2]" aria-hidden="true" />
+
             <button
               onClick={() => setInspectorOpen(true)}
-              className="xl:hidden px-3 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 cursor-pointer"
+              className="xl:hidden px-3 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+              title="Show right panel"
+              aria-label="Show right panel"
             >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-[#C84B31]" />
-              <span>{primaryVoice?.name.split(" ")[0] || "Voice"} &amp; Sound</span>
+              <PanelRightOpen className="w-3.5 h-3.5 text-[#C84B31]" />
+              <span>Show Panel</span>
             </button>
 
             <button
               onClick={toggleDesktopInspector}
               className="hidden xl:flex px-3 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#F3EFE7] text-xs font-medium text-stone-700 hover:text-[#171614] items-center gap-1.5 transition cursor-pointer"
               title={desktopInspectorOpen ? "Hide right panel" : "Show right panel"}
-              aria-label={desktopInspectorOpen ? "Hide right inspector" : "Show right inspector"}
+              aria-label={desktopInspectorOpen ? "Hide right panel" : "Show right panel"}
             >
               {desktopInspectorOpen ? (
                 <PanelRightClose className="w-3.5 h-3.5" />
               ) : (
                 <PanelRightOpen className="w-3.5 h-3.5" />
               )}
-              <span>{desktopInspectorOpen ? "Hide Panel" : `${primaryVoice?.name.split(" ")[0] || "Voice"} & Sound`}</span>
+              <span>{desktopInspectorOpen ? "Hide Panel" : "Show Panel"}</span>
             </button>
-
-            {rendering ? (
-              <button
-                onClick={handleCancel}
-                className="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer"
-              >
-                <Square className="w-3 h-3 fill-current" />
-                Stop
-              </button>
-            ) : (
-              <button
-                onClick={() => runRender()}
-                className="px-4 py-1.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                Generate ({format.toUpperCase()})
-              </button>
-            )}
           </div>
         </div>
 
@@ -1229,40 +1202,28 @@ export const DirectorStudio: React.FC<Props> = ({
                   );
                 })}
 
-                <div className="pt-5 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="pt-5 flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={() => addBeat("kwela")}
+                    className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-dashed border-[#C7BEB0] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-[#C84B31]" />
+                    Add Next Beat
+                  </button>
+                  {[
+                    { id: "suspense", label: "+ Suspense" },
+                    { id: "amused", label: "+ Amused" },
+                    { id: "amazed", label: "+ Reveal" },
+                    { id: "warm", label: "+ Warm Close" },
+                  ].map((q) => (
                     <button
-                      onClick={() => addBeat("kwela")}
-                      className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#F3EFE7] border border-dashed border-[#C7BEB0] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+                      key={q.id}
+                      onClick={() => addBeat(q.id)}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDD2] hover:border-[#171614] text-[11px] text-stone-600 hover:text-[#171614] transition cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5 text-[#C84B31]" />
-                      Add Next Beat
+                      {q.label}
                     </button>
-                    {[
-                      { id: "suspense", label: "+ Suspense" },
-                      { id: "amused", label: "+ Amused" },
-                      { id: "amazed", label: "+ Reveal" },
-                      { id: "warm", label: "+ Warm Close" },
-                    ].map((q) => (
-                      <button
-                        key={q.id}
-                        onClick={() => addBeat(q.id)}
-                        className="px-3 py-1.5 rounded-lg bg-white border border-[#E3DDD2] hover:border-[#171614] text-[11px] text-stone-600 hover:text-[#171614] transition cursor-pointer"
-                      >
-                        {q.label}
-                      </button>
-                    ))}
-                  </div>
-
-                  {!rendering && (
-                    <button
-                      onClick={() => runRender()}
-                      className="h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                      <span>Generate Full Voiceover ({format.toUpperCase()})</span>
-                    </button>
-                  )}
+                  ))}
                 </div>
               </div>
             ) : (
@@ -1290,6 +1251,65 @@ export const DirectorStudio: React.FC<Props> = ({
                 />
               </div>
             )}
+          </div>
+        </div>
+
+        {/* Docked Bottom Studio Action Bar (always visible in Visual Cards & Text Script modes) */}
+        <div className="shrink-0 border-t border-[#E3DDD2] bg-white/95 backdrop-blur-xs px-4 sm:px-6 py-2.5">
+          <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+                {stats.beatCount} {stats.beatCount === 1 ? "line" : "lines"}
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+                {Math.round(stats.estSec)}s audio
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10.5px] font-mono font-semibold text-[#C84B31] inline-flex items-center gap-1">
+                <Timer className="w-3 h-3 shrink-0" />
+                Est. {formatEtaDuration(stats.estRenderSec)}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 ml-auto">
+              <div
+                className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5"
+                role="group"
+                aria-label="Audio export format"
+              >
+                {(["wav", "mp3"] as OutputFormat[]).map((f) => (
+                  <button
+                    key={f}
+                    type="button"
+                    onClick={() => setFormat(f)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold uppercase transition cursor-pointer ${
+                      format === f
+                        ? "bg-white text-[#171614] shadow-2xs"
+                        : "text-stone-500 hover:text-[#171614]"
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+
+              {rendering ? (
+                <button
+                  onClick={handleCancel}
+                  className="btn-press h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+                >
+                  <Square className="w-3 h-3 fill-current" />
+                  <span>Stop Generation</span>
+                </button>
+              ) : (
+                <button
+                  onClick={() => runRender()}
+                  className="btn-press h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                  <span>Generate Voiceover ({format.toUpperCase()})</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>

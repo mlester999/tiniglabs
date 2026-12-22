@@ -325,9 +325,9 @@ export const StudioOnboardingModal: React.FC<{
                   You&apos;re ready to generate audio
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Click the terracotta <strong>Generate</strong> button at the top or bottom of your
-                  cards. When it finishes, your audio plays automatically in the bottom bar with
-                  one-click <strong>Export</strong> and <strong>Copy Path</strong>.
+                  Click the terracotta <strong>Generate Voiceover</strong> button in the bottom
+                  studio bar. When it finishes, your audio plays automatically in the bottom player
+                  with one-click <strong>Export</strong> and <strong>Copy Path</strong>.
                 </p>
               </div>
 
