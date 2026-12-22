@@ -149,6 +149,7 @@ export const HomePage: React.FC<Props> = ({
   const [text, setText] = useState<string>(
     "Alam mo ba, noong 1521, bago pa dumating ang mga Kastila, may mga datu na sa Pilipinas na literal na balot sa ginto mula ulo hanggang paa? Parang teleserye lang diba?",
   );
+  const [hasCustomScript, setHasCustomScript] = useState(false);
   const [rendering, setRendering] = useState(false);
   const [progress, setProgress] = useState<RenderProgressEvent | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -210,17 +211,23 @@ export const HomePage: React.FC<Props> = ({
     setTimeout(() => setCopiedKey(null), 1800);
   };
 
-  const auditionVoice = (v: VoiceProfile) => {
+  const selectVoiceCard = (v: VoiceProfile) => {
     setSelectedId(v.id);
-    if (v.sampleText) setText(v.sampleText);
+    if (!hasCustomScript && v.sampleText) {
+      setText(v.sampleText);
+    }
+  };
+
+  const auditionVoice = (v: VoiceProfile) => {
+    selectVoiceCard(v);
     onPlayTrack(
       {
         id: `ref_${v.id}`,
         title: v.name,
-        subtitle: `${v.subtitle} · Voice Sample`,
+        subtitle: `${v.subtitle} · Pre-recorded Voice Sample`,
         audioUrl: v.audioUrl,
         filePath: v.audioPath,
-        badge: "Studio HD",
+        badge: "Voice Sample",
       },
       true,
     );
@@ -603,14 +610,10 @@ export const HomePage: React.FC<Props> = ({
                         aria-checked={active}
                         tabIndex={0}
                         style={slideNonce > 0 ? { animationDelay: `${cardIdx * 45}ms` } : undefined}
-                        onClick={() => {
-                          setSelectedId(v.id);
-                          if (v.sampleText) setText(v.sampleText);
-                        }}
+                        onClick={() => selectVoiceCard(v)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
-                            setSelectedId(v.id);
-                            if (v.sampleText) setText(v.sampleText);
+                            selectVoiceCard(v);
                           }
                         }}
                         className={`card-lift relative p-4 rounded-xl border cursor-pointer flex flex-col justify-between gap-3.5 overflow-hidden ${slideClass} ${
@@ -666,10 +669,18 @@ export const HomePage: React.FC<Props> = ({
                               e.stopPropagation();
                               auditionVoice(v);
                             }}
-                            title={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} sample`}
-                            aria-label={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} sample`}
+                            title={
+                              isThisPlaying
+                                ? `Pause ${v.name} sample`
+                                : `Hear a quick pre-recorded voice sample of ${v.name}`
+                            }
+                            aria-label={
+                              isThisPlaying
+                                ? `Pause ${v.name} sample`
+                                : `Hear ${v.name} voice sample`
+                            }
                             aria-pressed={isThisPlaying}
-                            className={`h-7 px-3 rounded-md text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer shrink-0 ${
+                            className={`btn-press h-7 px-3 rounded-md text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer shrink-0 ${
                               isThisPlaying
                                 ? "bg-[#C84B31] text-white hover:bg-[#B23F27]"
                                 : active
@@ -685,7 +696,7 @@ export const HomePage: React.FC<Props> = ({
                             ) : (
                               <>
                                 <Play className="w-3 h-3 fill-current" />
-                                <span>Listen</span>
+                                <span>Sample</span>
                               </>
                             )}
                           </button>
@@ -718,8 +729,11 @@ export const HomePage: React.FC<Props> = ({
                   <div className="flex-1 flex flex-col min-h-[208px] rounded-xl bg-[#FAF8F4] border border-[#E3DDD2] focus-within:border-[#171614] overflow-hidden transition">
                     <textarea
                       value={text}
-                      onChange={(e) => setText(e.target.value)}
-                      placeholder="Type your Tagalog or Taglish lines here. Click a mood or pause button below to make it sound natural..."
+                      onChange={(e) => {
+                        setText(e.target.value);
+                        setHasCustomScript(true);
+                      }}
+                      placeholder="Type your Tagalog or Taglish lines here, then click Generate Voiceover on the right..."
                       className="flex-1 w-full bg-transparent px-4 pt-3.5 pb-3 text-[15px] leading-relaxed text-[#171614] placeholder:text-stone-400 focus:outline-none resize-none"
                     />
                     <div className="px-3.5 py-2 border-t border-[#ECE7DD] bg-[#F4EFE6]/85 flex flex-wrap items-center justify-between gap-2">
@@ -732,7 +746,10 @@ export const HomePage: React.FC<Props> = ({
                           <button
                             key={s.id}
                             type="button"
-                            onClick={() => setText(s.text)}
+                            onClick={() => {
+                              setText(s.text);
+                              setHasCustomScript(true);
+                            }}
                             className="px-2 py-0.5 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[10.5px] font-medium text-stone-700 transition cursor-pointer whitespace-nowrap"
                           >
                             {s.label}
@@ -741,7 +758,10 @@ export const HomePage: React.FC<Props> = ({
                         {text.trim().length > 0 && (
                           <button
                             type="button"
-                            onClick={() => setText("")}
+                            onClick={() => {
+                              setText("");
+                              setHasCustomScript(true);
+                            }}
                             className="px-2 py-0.5 rounded-md hover:bg-white text-[10.5px] font-medium text-stone-500 hover:text-[#C84B31] transition cursor-pointer"
                           >
                             Clear
@@ -859,14 +879,14 @@ export const HomePage: React.FC<Props> = ({
                       <button
                         onClick={handleQuickRender}
                         disabled={!selectedVoice || !text.trim()}
-                        className="w-full min-h-[42px] px-4 py-2.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:bg-stone-300 text-white text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap shadow-xs transition cursor-pointer"
+                        className="btn-press w-full min-h-[42px] px-4 py-2.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:bg-stone-300 text-white text-sm font-semibold flex items-center justify-center gap-2 whitespace-nowrap shadow-xs cursor-pointer"
                       >
                         {rendering ? (
                           <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                         ) : (
                           <span className="w-2 h-2 rounded-full bg-white shrink-0" />
                         )}
-                        <span>Generate Voiceover</span>
+                        <span>Generate My Script</span>
                       </button>
                     )}
 
