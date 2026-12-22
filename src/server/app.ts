@@ -48,17 +48,29 @@ function readMcpActivity(): { lastTool: string; timestamp: string } | null {
 }
 
 export function buildIntegrationSnippets() {
-  const cliBin = path.join(PACKAGE_ROOT, "bin", "tiniglabs.js");
-  const cliBinPosix = cliBin.replace(/\\/g, "/");
-  const installMdLocal = path.join(PACKAGE_ROOT, "INSTALL.md");
+  const cliBinRel = "./bin/tiniglabs.js";
+  const installMdLocal = "http://127.0.0.1:4800/INSTALL.md";
   const installMdGithub = "https://github.com/<your-github-username>/tiniglabs/blob/main/INSTALL.md";
   const makePrompt = (agentName: string, mode: "local" | "github") =>
     mode === "local"
-      ? `Set up TinigLabs (100% free local Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdLocal}. Register the TinigLabs MCP server pointing to "${cliBin}" and install the tiniglabs agent skill, then verify by calling tinig_list_voices.`
-      : `Set up TinigLabs (open-source Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdGithub}. Install the TinigLabs MCP server and the tiniglabs skill, then verify by calling tinig_list_voices.`;
+      ? `Set up TinigLabs (100% free local Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdLocal} (or ./INSTALL.md in the cloned repo). Register the TinigLabs MCP server using "node ./bin/tiniglabs.js mcp" and install the tiniglabs agent skill, then verify by calling tinig_list_voices.`
+      : `Set up TinigLabs (100% free open-source Filipino & Taglish AI Voice Studio) in ${agentName} using the guide at ${installMdGithub}. Register the TinigLabs MCP server with "npx -y tiniglabs mcp" and install the tiniglabs skill, then verify by calling tinig_list_voices.`;
+
+  const portableMcpJson = JSON.stringify(
+    {
+      mcpServers: {
+        tiniglabs: {
+          command: "npx",
+          args: ["-y", "tiniglabs", "mcp"],
+        },
+      },
+    },
+    null,
+    2,
+  );
 
   return {
-    localBinPath: cliBin,
+    localBinPath: cliBinRel,
     installMdLocal,
     installMdGithub,
     lastMcpActivity: readMcpActivity(),
@@ -86,48 +98,15 @@ export function buildIntegrationSnippets() {
     },
     testPrompt:
       "List my TinigLabs Filipino voices, then render a 15-second Taglish FB Reel intro using Jomar Villanueva with [curious] and [amused] beats and a [pause 0.6].",
-    claudeCodeCli: `claude mcp add tiniglabs -- node "${cliBin}" mcp`,
-    claudeCodeNpx: `claude mcp add tiniglabs -- npx -y tiniglabs mcp`,
-    claudeJson: JSON.stringify(
-      {
-        mcpServers: {
-          tiniglabs: {
-            command: "node",
-            args: [cliBin, "mcp"],
-          },
-        },
-      },
-      null,
-      2,
-    ),
-    codexCli: `codex mcp add tiniglabs -- node "${cliBin}" mcp`,
-    codexToml: `[mcp_servers.tiniglabs]\ncommand = "node"\nargs = ["${cliBinPosix}", "mcp"]`,
-    antigravityJson: JSON.stringify(
-      {
-        mcpServers: {
-          tiniglabs: {
-            command: "node",
-            args: [cliBin, "mcp"],
-          },
-        },
-      },
-      null,
-      2,
-    ),
-    cursorJson: JSON.stringify(
-      {
-        mcpServers: {
-          tiniglabs: {
-            command: "npx",
-            args: ["-y", "tiniglabs", "mcp"],
-          },
-        },
-      },
-      null,
-      2,
-    ),
+    claudeCodeCli: `claude mcp add tiniglabs -- npx -y tiniglabs mcp`,
+    claudeCodeNpx: `claude mcp add tiniglabs -- node "${cliBinRel}" mcp`,
+    claudeJson: portableMcpJson,
+    codexCli: `codex mcp add tiniglabs -- npx -y tiniglabs mcp`,
+    codexToml: `[mcp_servers.tiniglabs]\ncommand = "npx"\nargs = ["-y", "tiniglabs", "mcp"]`,
+    antigravityJson: portableMcpJson,
+    cursorJson: portableMcpJson,
     skillsAddGithub: `npx skills add <your-github-username>/tiniglabs --skill tiniglabs`,
-    skillsAddLocal: `npx skills add "${PACKAGE_ROOT}" --skill tiniglabs`,
+    skillsAddLocal: `npx skills add . --skill tiniglabs`,
     tools: [
       { name: "tinig_generate_speech", desc: "Render 48 kHz Tagalog/Taglish WAV/MP3 with Director Mode beats, emotions & pauses" },
       { name: "tinig_list_voices", desc: "List all 13 named Filipino commercial-safe & custom voices (Arturo, Jomar, Clarisse...)" },

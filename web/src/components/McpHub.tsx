@@ -104,7 +104,7 @@ const CopyBox: React.FC<{
 export const McpHub: React.FC<Props> = ({ integrations }) => {
   const [selectedAgent, setSelectedAgent] = useState<AgentId>("codex");
   const [setupMode, setSetupMode] = useState<"prompt" | "manual">("prompt");
-  const [promptSource, setPromptSource] = useState<"local" | "github">("local");
+  const [promptSource, setPromptSource] = useState<"local" | "github">("github");
   const [sidebarMode, setSidebarMode] = useState<"mcp" | "cli">("mcp");
   const [agentListOpen, setAgentListOpen] = useState(true);
 
@@ -270,22 +270,22 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
 
                         <div className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5 text-[11px]">
                           <button
-                            onClick={() => setPromptSource("local")}
-                            className={`px-2.5 py-0.5 rounded-md flex items-center gap-1 transition cursor-pointer ${
-                              promptSource === "local" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-500"
-                            }`}
-                          >
-                            <HardDrive className="w-3 h-3" />
-                            Local
-                          </button>
-                          <button
                             onClick={() => setPromptSource("github")}
                             className={`px-2.5 py-0.5 rounded-md flex items-center gap-1 transition cursor-pointer ${
                               promptSource === "github" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-500"
                             }`}
                           >
                             <Globe className="w-3 h-3" />
-                            GitHub
+                            npx / GitHub
+                          </button>
+                          <button
+                            onClick={() => setPromptSource("local")}
+                            className={`px-2.5 py-0.5 rounded-md flex items-center gap-1 transition cursor-pointer ${
+                              promptSource === "local" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-500"
+                            }`}
+                          >
+                            <HardDrive className="w-3 h-3" />
+                            Local Clone
                           </button>
                         </div>
                       </div>
@@ -296,9 +296,9 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                     <div className="space-y-3">
                       {selectedAgent === "claude" && (
                         <>
-                          <CopyBox label="Claude Code CLI (Local)" text={integrations.claudeCodeCli} />
-                          <CopyBox label="Claude Code CLI (npx)" text={integrations.claudeCodeNpx} />
+                          <CopyBox label="Claude Code CLI (npx)" text={integrations.claudeCodeCli} />
                           <CopyBox label=".mcp.json / ~/.claude.json" text={integrations.claudeJson} />
+                          <CopyBox label="From Local Cloned Repo" text={integrations.claudeCodeNpx} />
                         </>
                       )}
                       {selectedAgent === "codex" && (
@@ -390,11 +390,11 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                 </p>
               </div>
 
-              <CopyBox label="Install Agent Skill Locally" sublabel="skills/tiniglabs/SKILL.md" text={integrations.skillsAddLocal} />
-              <CopyBox label="Install from GitHub" sublabel="npx skills add" text={integrations.skillsAddGithub} />
+              <CopyBox label="Install Agent Skill from GitHub" sublabel="npx skills add" text={integrations.skillsAddGithub} />
+              <CopyBox label="Install from Cloned Repo" sublabel="skills/tiniglabs/SKILL.md" text={integrations.skillsAddLocal} />
               <CopyBox
                 label="Render from CLI"
-                text={`node "${integrations.localBinPath}" render --style jomar -o reel.wav "[curious] Isipin mo ito... [pause 0.6] [amused] Parang teleserye lang diba?"`}
+                text={`npx tiniglabs render --style jomar -o reel.wav "[curious] Isipin mo ito... [pause 0.6] [amused] Parang teleserye lang diba?"`}
               />
             </div>
           )}

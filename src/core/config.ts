@@ -65,14 +65,15 @@ function fileExists(p: string | undefined): boolean {
 
 function candidateRuntimeRoots(): string[] {
   const roots: string[] = [];
+  if (process.env.TINIGLABS_RUNTIME) roots.push(path.resolve(process.env.TINIGLABS_RUNTIME));
   if (process.env.TINIG_RUNTIME) roots.push(path.resolve(process.env.TINIG_RUNTIME));
   if (process.env.VOXDIRECTOR_RUNTIME) roots.push(path.resolve(process.env.VOXDIRECTOR_RUNTIME));
   roots.push(path.join(getDataDir(), "runtime"));
   roots.push(getDataDir());
-  roots.push(path.join(os.homedir(), ".voxdirector", "runtime"));
-  // Sibling voxcpm2-vulkan folder (auto-detect existing setup with zero re-download)
+  roots.push(path.join(os.homedir(), ".tiniglabs", "runtime"));
+  roots.push(path.join(os.homedir(), ".tinig", "runtime"));
+  // Optional sibling voxcpm2-vulkan folder (reuses existing local download if present)
   roots.push(path.resolve(PACKAGE_ROOT, "..", "voxcpm2-vulkan"));
-  roots.push(path.join(os.homedir(), ".gemini", "antigravity", "scratch", "voxcpm2-vulkan"));
   return [...new Set(roots)];
 }
 
@@ -80,9 +81,21 @@ export function autoDetectPaths(): { llamaTtsPath: string; modelPath: string; mm
   const exeName = process.platform === "win32" ? "llama-tts.exe" : "llama-tts";
   const roots = candidateRuntimeRoots();
 
-  let llamaTtsPath = process.env.TINIG_LLAMA_TTS || process.env.VOXDIRECTOR_LLAMA_TTS || "";
-  let modelPath = process.env.TINIG_MODEL || process.env.VOXDIRECTOR_MODEL || "";
-  let mmprojPath = process.env.TINIG_MMPROJ || process.env.VOXDIRECTOR_MMPROJ || "";
+  let llamaTtsPath =
+    process.env.TINIGLABS_LLAMA_TTS ||
+    process.env.TINIG_LLAMA_TTS ||
+    process.env.VOXDIRECTOR_LLAMA_TTS ||
+    "";
+  let modelPath =
+    process.env.TINIGLABS_MODEL ||
+    process.env.TINIG_MODEL ||
+    process.env.VOXDIRECTOR_MODEL ||
+    "";
+  let mmprojPath =
+    process.env.TINIGLABS_MMPROJ ||
+    process.env.TINIG_MMPROJ ||
+    process.env.VOXDIRECTOR_MMPROJ ||
+    "";
 
   if (!fileExists(llamaTtsPath)) {
     for (const r of roots) {

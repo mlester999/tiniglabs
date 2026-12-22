@@ -93,6 +93,9 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
     const intg = await fetch(`${srv.url}/api/integrations`).then((r) => r.json());
     assert.equal(intg.tools.length, 8);
     assert.match(intg.codexToml, /\[mcp_servers\.tiniglabs\]/);
+    assert.match(intg.codexToml, /npx/);
+    const serializedIntg = JSON.stringify(intg);
+    assert.ok(!/C:\\\\Users|\/Users\/|\/home\//i.test(serializedIntg), "Integration snippets must not leak machine-specific home paths");
 
     const preview = await fetch(`${srv.url}/api/preview`, {
       method: "POST",
