@@ -116,8 +116,8 @@ export const HardwareCheckModal: React.FC<Props> = ({
       })
       .catch(() => {});
 
-    // Randomize live hardware check duration between 5.2s and 9.5s (5-10s range)
-    const totalMs = 5200 + Math.floor(Math.random() * 4300);
+    // Smooth, snappy 2.1s to 2.6s live probe animation once the modal opens
+    const totalMs = 2100 + Math.floor(Math.random() * 500);
     const w1 = 0.22 + Math.random() * 0.08; // ~22-30%
     const w2 = w1 + 0.22 + Math.random() * 0.08; // ~46-60%
     const w3 = w2 + 0.2 + Math.random() * 0.08; // ~70-84%

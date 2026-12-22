@@ -90,13 +90,7 @@ export const App: React.FC = () => {
       return false;
     }
   });
-  const [hardwareModalOpen, setHardwareModalOpen] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(HIDE_HARDWARE_CHECK_KEY) !== "1";
-    } catch {
-      return true;
-    }
-  });
+  const [hardwareModalOpen, setHardwareModalOpen] = useState<boolean>(false);
   const [hardwareScanning, setHardwareScanning] = useState<boolean>(() => {
     try {
       return localStorage.getItem(HIDE_HARDWARE_CHECK_KEY) !== "1";
@@ -104,6 +98,7 @@ export const App: React.FC = () => {
       return true;
     }
   });
+  const hardwareStartupTimerRef = useRef<number | null>(null);
   const [health, setHealth] = useState<HardwareHealth | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [voices, setVoices] = useState<VoiceProfile[]>([]);
@@ -136,8 +131,8 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    // Load instant studio data first so all 13 Filipino voices appear immediately (no waiting on GPU probe)
     Promise.all([
-      api.getHealth(),
       api.getVoices(),
       api.getEmotions(),
       api.getMasteringPresets(),
@@ -145,9 +140,7 @@ export const App: React.FC = () => {
       api.getRenders(),
       api.getIntegrations(),
     ])
-      .then(([hc, v, e, mp, tpl, r, intg]) => {
-        setHealth(hc.health);
-        setConfig(hc.config);
+      .then(([v, e, mp, tpl, r, intg]) => {
         setVoices(v);
         setEmotions(e);
         setMasteringPresets(mp);
@@ -155,8 +148,7 @@ export const App: React.FC = () => {
         setRenders(r);
         setIntegrations(intg);
 
-        const defaultVoice =
-          v.find((x) => x.id === hc.config.defaultVoice)?.id || v[0]?.id || "jomar";
+        const defaultVoice = v.find((x) => x.id === "jomar")?.id || v[0]?.id || "jomar";
         setPrimaryVoiceId(defaultVoice);
 
         if (tpl.length > 0) {
@@ -198,6 +190,15 @@ export const App: React.FC = () => {
         }
       })
       .catch((err) => console.error("Init error:", err));
+
+    // Probe local GPU/RAM hardware in parallel without blocking voice cards
+    api
+      .getHealth()
+      .then((hc) => {
+        setHealth(hc.health);
+        setConfig(hc.config);
+      })
+      .catch((err) => console.error("Health check error:", err));
   }, []);
 
   const toggleDesktopSidebar = useCallback(() => {
@@ -228,6 +229,30 @@ export const App: React.FC = () => {
     setMobileMenuOpen(false);
   };
 
+  useEffect(() => {
+    let hide = false;
+    try {
+      hide = localStorage.getItem(HIDE_HARDWARE_CHECK_KEY) === "1";
+    } catch {
+      hide = false;
+    }
+    if (hide) return;
+
+    // Show the PC Compatibility Check popup after a random 5-10s delay so visitors see TinigLabs first
+    const delayMs = 5000 + Math.floor(Math.random() * 5001);
+    hardwareStartupTimerRef.current = window.setTimeout(() => {
+      hardwareStartupTimerRef.current = null;
+      setHardwareModalOpen(true);
+    }, delayMs);
+
+    return () => {
+      if (hardwareStartupTimerRef.current !== null) {
+        window.clearTimeout(hardwareStartupTimerRef.current);
+        hardwareStartupTimerRef.current = null;
+      }
+    };
+  }, []);
+
   const handleToggleDontShowHardwareCheck = useCallback((next: boolean) => {
     setDontShowHardwareCheck(next);
     try {
@@ -242,11 +267,19 @@ export const App: React.FC = () => {
   }, []);
 
   const openHardwareModal = useCallback(() => {
+    if (hardwareStartupTimerRef.current !== null) {
+      window.clearTimeout(hardwareStartupTimerRef.current);
+      hardwareStartupTimerRef.current = null;
+    }
     setHardwareScanning(true);
     setHardwareModalOpen(true);
   }, []);
 
   const closeHardwareModal = useCallback(() => {
+    if (hardwareStartupTimerRef.current !== null) {
+      window.clearTimeout(hardwareStartupTimerRef.current);
+      hardwareStartupTimerRef.current = null;
+    }
     setHardwareModalOpen(false);
     setHardwareScanning(false);
   }, []);
@@ -407,7 +440,7 @@ export const App: React.FC = () => {
           perf={health?.performance}
           ready={health?.ready}
           scanning={hardwareScanning}
-          onClick={() => navigate("settings")}
+          onClick={() => (hardwareScanning ? openHardwareModal() : navigate("settings"))}
         />
 
         <div className="px-1 flex items-center justify-between text-[10px] font-mono text-stone-500">
