@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -9,6 +10,7 @@ import {
   detectGpuDevices,
   getDataDir,
   getHardwareHealth,
+  getOutputsDir,
   loadConfig,
   PACKAGE_ROOT,
   pickBestVkDevice,
@@ -36,6 +38,74 @@ const upload = multer({
   dest: path.join(os.tmpdir(), "tinig-uploads"),
   limits: { fileSize: 50 * 1024 * 1024 },
 });
+
+const GITHUB_REPO = "mlester999/tiniglabs";
+const GITHUB_URL = `https://github.com/${GITHUB_REPO}`;
+const GITHUB_CACHE_TTL_MS = 15 * 60 * 1000;
+
+interface GitHubStatsCache {
+  repo: string;
+  url: string;
+  stars: number | null;
+  forks: number | null;
+  license: string;
+  fetchedAt: string | null;
+  expiresAt: number;
+}
+
+let githubStatsCache: GitHubStatsCache | null = null;
+
+async function getCachedGitHubStats(): Promise<Omit<GitHubStatsCache, "expiresAt">> {
+  const now = Date.now();
+  if (githubStatsCache && githubStatsCache.expiresAt > now) {
+    const { expiresAt: _ignored, ...rest } = githubStatsCache;
+    return rest;
+  }
+
+  const fallback: Omit<GitHubStatsCache, "expiresAt"> = {
+    repo: GITHUB_REPO,
+    url: GITHUB_URL,
+    stars: githubStatsCache?.stars ?? null,
+    forks: githubStatsCache?.forks ?? null,
+    license: "Apache-2.0",
+    fetchedAt: githubStatsCache?.fetchedAt ?? null,
+  };
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}`, {
+      headers: {
+        Accept: "application/vnd.github+json",
+        "User-Agent": "TinigLabs-Studio/1.0",
+      },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!res.ok) {
+      githubStatsCache = { ...fallback, expiresAt: now + 3 * 60 * 1000 };
+      return fallback;
+    }
+    const data = (await res.json()) as {
+      stargazers_count?: number;
+      forks_count?: number;
+      license?: { spdx_id?: string } | null;
+    };
+    const fresh: Omit<GitHubStatsCache, "expiresAt"> = {
+      repo: GITHUB_REPO,
+      url: GITHUB_URL,
+      stars: typeof data.stargazers_count === "number" ? data.stargazers_count : null,
+      forks: typeof data.forks_count === "number" ? data.forks_count : null,
+      license:
+        data.license?.spdx_id && data.license.spdx_id !== "NOASSERTION"
+          ? data.license.spdx_id
+          : "Apache-2.0",
+      fetchedAt: new Date().toISOString(),
+    };
+    githubStatsCache = { ...fresh, expiresAt: now + GITHUB_CACHE_TTL_MS };
+    return fresh;
+  } catch {
+    githubStatsCache = { ...fallback, expiresAt: now + 3 * 60 * 1000 };
+    return fallback;
+  }
+}
 
 function readMcpActivity(): { lastTool: string; timestamp: string } | null {
   try {
@@ -118,6 +188,22 @@ export function buildIntegrationSnippets() {
       { name: "tinig_health", desc: "Check GPU/CPU compatibility score, Vulkan GPU, VoxCPM2 weights & FFmpeg" },
     ],
   };
+}
+
+function revealInFileManager(targetPath: string, isDirectory: boolean): void {
+  const resolved = path.resolve(targetPath);
+  if (process.platform === "win32") {
+    const args = isDirectory ? [resolved] : [`/select,${resolved}`];
+    spawn("explorer.exe", args, { detached: true, stdio: "ignore", windowsHide: false }).unref();
+    return;
+  }
+  if (process.platform === "darwin") {
+    const args = isDirectory ? [resolved] : ["-R", resolved];
+    spawn("open", args, { detached: true, stdio: "ignore" }).unref();
+    return;
+  }
+  const dirToOpen = isDirectory ? resolved : path.dirname(resolved);
+  spawn("xdg-open", [dirToOpen], { detached: true, stdio: "ignore" }).unref();
 }
 
 export function createApp() {
@@ -453,6 +539,41 @@ export function createApp() {
     } catch (err: unknown) {
       res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
     }
+  });
+
+  app.post("/api/renders/:id/reveal", (req: Request, res: Response) => {
+    const rec = getRender(String(req.params.id));
+    if (!rec) {
+      res.status(404).json({ error: "Render not found" });
+      return;
+    }
+    const exists = fs.existsSync(rec.filePath);
+    const target = exists ? rec.filePath : path.dirname(rec.filePath);
+    if (!fs.existsSync(target)) {
+      res.status(404).json({ error: "Saved audio folder not found on disk" });
+      return;
+    }
+    try {
+      revealInFileManager(target, !exists);
+      res.json({ ok: true, path: target });
+    } catch (err: unknown) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.post("/api/system/open-output-dir", (_req: Request, res: Response) => {
+    try {
+      const dir = getOutputsDir(loadConfig());
+      revealInFileManager(dir, true);
+      res.json({ ok: true, path: dir });
+    } catch (err: unknown) {
+      res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
+    }
+  });
+
+  app.get("/api/github/stats", async (_req: Request, res: Response) => {
+    const stats = await getCachedGitHubStats();
+    res.json(stats);
   });
 
   app.delete("/api/renders/:id", (req: Request, res: Response) => {

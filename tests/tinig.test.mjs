@@ -96,6 +96,28 @@ test("REST API serves health, voices, dotfile-safe audio, preview, and integrati
     assert.ok(Number(avatarRes.headers.get("content-length") || 0) > 2000);
     await avatarRes.body?.cancel();
 
+    for (const id of ["lito", "trixie"]) {
+      const av = await fetch(`${srv.url}/api/voices/${id}/avatar`);
+      assert.equal(av.status, 200);
+      await av.body?.cancel();
+    }
+
+    for (const spaRoute of ["/history", "/director-studio", "/voice-cast", "/connect-agents", "/hardware-and-gpu"]) {
+      const pageRes = await fetch(`${srv.url}${spaRoute}`);
+      assert.equal(pageRes.status, 200);
+      assert.match(pageRes.headers.get("content-type") || "", /text\/html/);
+      await pageRes.body?.cancel();
+    }
+
+    const revealMissing = await fetch(`${srv.url}/api/renders/nonexistent_id/reveal`, { method: "POST" });
+    assert.equal(revealMissing.status, 404);
+    await revealMissing.body?.cancel();
+
+    const ghStats = await fetch(`${srv.url}/api/github/stats`).then((r) => r.json());
+    assert.equal(ghStats.repo, "mlester999/tiniglabs");
+    assert.equal(ghStats.url, "https://github.com/mlester999/tiniglabs");
+    assert.equal(ghStats.license, "Apache-2.0");
+
     const intg = await fetch(`${srv.url}/api/integrations`).then((r) => r.json());
     assert.equal(intg.tools.length, 8);
     assert.match(intg.codexToml, /\[mcp_servers\.tiniglabs\]/);

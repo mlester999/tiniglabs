@@ -1,6 +1,7 @@
 import type {
   AppConfig,
   EmotionPreset,
+  GitHubRepoStats,
   HardwareHealth,
   IntegrationSnippets,
   MasteringPresetId,
@@ -65,7 +66,16 @@ export const api = {
     jsonFetch<Record<MasteringPresetId, MasteringSettings>>("/api/mastering-presets"),
   getTemplates: () => jsonFetch<ScriptTemplate[]>("/api/templates"),
   getIntegrations: () => jsonFetch<IntegrationSnippets>("/api/integrations"),
+  getGitHubStats: () => jsonFetch<GitHubRepoStats>("/api/github/stats"),
   getRenders: () => jsonFetch<RenderRecord[]>("/api/renders"),
+  revealRender: (id: string) =>
+    jsonFetch<{ ok: boolean; path: string }>(`/api/renders/${encodeURIComponent(id)}/reveal`, {
+      method: "POST",
+    }),
+  openOutputFolder: () =>
+    jsonFetch<{ ok: boolean; path: string }>("/api/system/open-output-dir", {
+      method: "POST",
+    }),
   deleteRender: (id: string) =>
     jsonFetch<{ ok: boolean }>(`/api/renders/${encodeURIComponent(id)}`, { method: "DELETE" }),
   remasterRender: (

@@ -20,7 +20,11 @@ import { VoiceLibrary } from "./components/VoiceLibrary";
 import { RenderHistory } from "./components/RenderHistory";
 import { McpHub } from "./components/McpHub";
 import { SettingsView } from "./components/SettingsView";
-import { GitHubLogo } from "./components/StudioVisualizer";
+import {
+  GITHUB_ISSUES_URL,
+  GitHubStarPill,
+  SidebarGitHubCard,
+} from "./components/GitHubStarWidget";
 import {
   WaveformPlayer,
   type ActivePlayback,
@@ -31,6 +35,7 @@ import type {
   AppConfig,
   BeatCardData,
   EmotionPreset,
+  GitHubRepoStats,
   HardwareHealth,
   IntegrationSnippets,
   MasteringPresetId,
@@ -41,6 +46,34 @@ import type {
 } from "./types";
 
 type NavPage = "home" | "studio" | "voices" | "history" | "mcp" | "settings";
+
+const PAGE_PATHS: Record<NavPage, string> = {
+  home: "/",
+  studio: "/director-studio",
+  voices: "/voice-cast",
+  history: "/history",
+  mcp: "/connect-agents",
+  settings: "/hardware-and-gpu",
+};
+
+const PAGE_TITLES: Record<NavPage, string> = {
+  home: "TinigLabs | Open-Source Filipino & Taglish Voice Studio",
+  studio: "Director Studio | TinigLabs",
+  voices: "Voice Cast | TinigLabs",
+  history: "Render History | TinigLabs",
+  mcp: "Connect Agents (MCP) | TinigLabs",
+  settings: "Hardware & GPU | TinigLabs",
+};
+
+function pathToPage(pathname: string): NavPage {
+  const clean = pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  if (clean === "/director-studio" || clean === "/studio") return "studio";
+  if (clean === "/voice-cast" || clean === "/voices") return "voices";
+  if (clean === "/history" || clean === "/render-history") return "history";
+  if (clean === "/connect-agents" || clean === "/mcp" || clean === "/agents") return "mcp";
+  if (clean === "/hardware-and-gpu" || clean === "/hardware" || clean === "/settings") return "settings";
+  return "home";
+}
 
 const DEFAULT_MASTERING: MasteringSettings = {
   preset: "story_warm",
@@ -75,7 +108,7 @@ const TinigCrest: React.FC = () => (
 const HIDE_HARDWARE_CHECK_KEY = "tiniglabs.hideHardwareCheck";
 
 export const App: React.FC = () => {
-  const [page, setPage] = useState<NavPage>("home");
+  const [page, setPage] = useState<NavPage>(() => pathToPage(window.location.pathname));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState<boolean>(() => {
     try {
@@ -110,6 +143,7 @@ export const App: React.FC = () => {
   const [templates, setTemplates] = useState<ScriptTemplate[]>([]);
   const [renders, setRenders] = useState<RenderRecord[]>([]);
   const [integrations, setIntegrations] = useState<IntegrationSnippets | null>(null);
+  const [githubStats, setGithubStats] = useState<GitHubRepoStats | null>(null);
 
   const [primaryVoiceId, setPrimaryVoiceId] = useState<string>("jomar");
   const [beats, setBeats] = useState<BeatCardData[]>([]);
@@ -200,6 +234,12 @@ export const App: React.FC = () => {
         setConfig(hc.config);
       })
       .catch((err) => console.error("Health check error:", err));
+
+    // Fetch cached GitHub star count non-blockingly (graceful offline fallback)
+    api
+      .getGitHubStats()
+      .then((stats) => setGithubStats(stats))
+      .catch(() => {});
   }, []);
 
   const toggleDesktopSidebar = useCallback(() => {
@@ -225,10 +265,31 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [toggleDesktopSidebar]);
 
-  const navigate = (next: NavPage) => {
+  useEffect(() => {
+    document.title = PAGE_TITLES[page] || PAGE_TITLES.home;
+    const canonical = PAGE_PATHS[page];
+    if (window.location.pathname !== canonical) {
+      window.history.replaceState({ page }, "", canonical);
+    }
+  }, [page]);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPage(pathToPage(window.location.pathname));
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  const navigate = useCallback((next: NavPage) => {
     setPage(next);
     setMobileMenuOpen(false);
-  };
+    const targetPath = PAGE_PATHS[next];
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ page: next }, "", targetPath);
+    }
+  }, []);
 
   useEffect(() => {
     let hide = false;
@@ -447,16 +508,17 @@ export const App: React.FC = () => {
           </div>
         )}
 
+        <SidebarGitHubCard stats={githubStats} />
+
         <div className="px-1 flex items-center justify-between text-[10px] font-mono text-stone-500">
           <span>Apache-2.0 · v1.0</span>
           <a
-            href="https://github.com/mlester999/tiniglabs"
+            href={GITHUB_ISSUES_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-stone-600 hover:text-[#171614] font-medium transition"
+            className="text-stone-600 hover:text-[#C84B31] font-medium transition"
           >
-            <GitHubLogo className="w-3.5 h-3.5" />
-            <span>GitHub</span>
+            Request Voice
           </a>
         </div>
       </div>
@@ -486,15 +548,18 @@ export const App: React.FC = () => {
           <span className="text-xs font-medium text-stone-500 truncate">{activeNav.label}</span>
         </div>
 
-        {!hardwareScanning && health?.performance && (
-          <button
-            onClick={() => navigate("settings")}
-            className="modal-enter text-[11px] font-mono text-[#171614] bg-[#F3EFE7] border border-[#DDD5C7] rounded-md px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
-          >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span>{health.performance.score}/100</span>
-          </button>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <GitHubStarPill stats={githubStats} compact />
+          {!hardwareScanning && health?.performance && (
+            <button
+              onClick={() => navigate("settings")}
+              className="modal-enter h-7 text-[10.5px] font-mono text-[#171614] bg-[#F3EFE7] border border-[#DDD5C7] rounded-lg px-2 flex items-center gap-1.5 shrink-0 cursor-pointer"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+              <span>{health.performance.score}/100</span>
+            </button>
+          )}
+        </div>
       </header>
 
       {/* Mobile Slide-Over Navigation Drawer */}
@@ -554,12 +619,15 @@ export const App: React.FC = () => {
                 </div>
               </div>
 
-              <button
-                onClick={() => navigate("studio")}
-                className="px-3.5 py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer shrink-0"
-              >
-                Open Studio
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <GitHubStarPill stats={githubStats} />
+                <button
+                  onClick={() => navigate("studio")}
+                  className="px-3.5 py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer shrink-0"
+                >
+                  Open Studio
+                </button>
+              </div>
             </div>
           )}
 
@@ -571,6 +639,7 @@ export const App: React.FC = () => {
                   templates={templates}
                   health={health}
                   integrations={integrations}
+                  githubStats={githubStats}
                   onOpenStudio={handleOpenStudioWith}
                   onLoadTemplate={(tpl) => {
                     setPrimaryVoiceId(tpl.defaultVoice);
@@ -621,6 +690,7 @@ export const App: React.FC = () => {
               {page === "history" && (
                 <RenderHistory
                   renders={renders}
+                  voices={voices}
                   playback={playback}
                   onRefresh={loadRenders}
                   onReloadToStudio={handleReloadToStudio}
@@ -634,6 +704,7 @@ export const App: React.FC = () => {
                 <SettingsView
                   health={health}
                   config={config}
+                  githubStats={githubStats}
                   onRunHardwareCheck={openHardwareModal}
                   onUpdated={({ health: h, config: c }) => {
                     setHealth(h);

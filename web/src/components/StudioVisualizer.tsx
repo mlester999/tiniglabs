@@ -25,9 +25,9 @@ const PLATE_STYLES: Record<string, PlateStyle> = {
   bong:     { bg: "#9B2C3B", accent: "#F4C27F", groove: "#F7C3CA", monogram: "BN", channel: "08", hasBuiltinAvatar: true },
   dante:    { bg: "#1E3D38", accent: "#D1A967", groove: "#AED8CE", monogram: "DA", channel: "09", hasBuiltinAvatar: true },
   benjie:   { bg: "#6F4E2E", accent: "#F2CFA0", groove: "#ECD5B4", monogram: "BC", channel: "10", hasBuiltinAvatar: true },
-  lito:     { bg: "#262338", accent: "#D87A4A", groove: "#C4BFDC", monogram: "LM", channel: "11" },
+  lito:     { bg: "#262338", accent: "#D87A4A", groove: "#C4BFDC", monogram: "LM", channel: "11", hasBuiltinAvatar: true },
   clarisse: { bg: "#7E3548", accent: "#F2CFA9", groove: "#F3C4CE", monogram: "CD", channel: "12", hasBuiltinAvatar: true },
-  trixie:   { bg: "#2A5660", accent: "#E9B872", groove: "#B8DFE6", monogram: "TB", channel: "13" },
+  trixie:   { bg: "#2A5660", accent: "#E9B872", groove: "#B8DFE6", monogram: "TB", channel: "13", hasBuiltinAvatar: true },
 };
 
 export function plateMetaFor(idOrName: string): PlateStyle {

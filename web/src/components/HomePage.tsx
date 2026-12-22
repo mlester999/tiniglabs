@@ -29,7 +29,9 @@ import {
   VoicePlate,
 } from "./StudioVisualizer";
 import { VoiceGenerationProgress } from "./VoiceGenerationProgress";
+import { GitHubStarPill, HomeGitHubSupportBanner } from "./GitHubStarWidget";
 import type {
+  GitHubRepoStats,
   HardwareHealth,
   IntegrationSnippets,
   MasteringPresetId,
@@ -45,6 +47,7 @@ interface Props {
   templates: ScriptTemplate[];
   health: HardwareHealth | null;
   integrations: IntegrationSnippets | null;
+  githubStats: GitHubRepoStats | null;
   playback: ActivePlayback;
   onOpenStudio: (voiceId?: string, initialScript?: string) => void;
   onLoadTemplate: (tpl: ScriptTemplate) => void;
@@ -133,6 +136,7 @@ export const HomePage: React.FC<Props> = ({
   templates,
   health,
   integrations,
+  githubStats,
   playback,
   onOpenStudio,
   onLoadTemplate,
@@ -318,13 +322,16 @@ export const HomePage: React.FC<Props> = ({
           </span>
         </div>
 
-        <button
-          onClick={onOpenHardwareCheck}
-          className="px-2.5 py-0.5 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
-        >
-          <span>Check My PC</span>
-          <ArrowRight className="w-3 h-3" />
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <GitHubStarPill stats={githubStats} />
+          <button
+            onClick={onOpenHardwareCheck}
+            className="h-7 px-2.5 rounded-lg bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
+          >
+            <span>Check My PC</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
       </div>
 
       {/* CENTERED EDITORIAL HERO SECTION */}
@@ -1382,6 +1389,9 @@ export const HomePage: React.FC<Props> = ({
             </div>
           </div>
         </section>
+
+        {/* COMMUNITY SUPPORT & GITHUB STAR BANNER */}
+        <HomeGitHubSupportBanner stats={githubStats} />
       </div>
     </div>
   );

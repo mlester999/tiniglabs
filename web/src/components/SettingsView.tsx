@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import {
+  Check,
   CheckCircle2,
   Cpu,
+  FolderOpen,
   FolderSearch,
   HardDrive,
   RefreshCw,
@@ -11,12 +13,13 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import { HardwareBenchmarkDeck } from "./HardwareMeter";
-import { GitHubLogo } from "./StudioVisualizer";
-import type { AppConfig, HardwareHealth } from "../types";
+import { GitHubStarPill } from "./GitHubStarWidget";
+import type { AppConfig, GitHubRepoStats, HardwareHealth } from "../types";
 
 interface Props {
   health: HardwareHealth | null;
   config: AppConfig | null;
+  githubStats?: GitHubRepoStats | null;
   onRunHardwareCheck?: () => void;
   onUpdated: (next: { health: HardwareHealth; config: AppConfig }) => void;
 }
@@ -24,12 +27,14 @@ interface Props {
 export const SettingsView: React.FC<Props> = ({
   health,
   config,
+  githubStats = null,
   onRunHardwareCheck,
   onUpdated,
 }) => {
   const [form, setForm] = useState<Partial<AppConfig>>({});
   const [saving, setSaving] = useState(false);
   const [detecting, setDetecting] = useState(false);
+  const [folderOpened, setFolderOpened] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -223,10 +228,48 @@ export const SettingsView: React.FC<Props> = ({
         </div>
 
         <div className="rounded-2xl surface-card p-5 space-y-4">
-          <div className="flex items-center gap-2">
-            <HardDrive className="w-4 h-4 text-[#C84B31]" />
-            <h2 className="text-sm font-semibold text-[#171614]">Runtime Paths</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <HardDrive className="w-4 h-4 text-[#C84B31]" />
+              <h2 className="text-sm font-semibold text-[#171614]">Local Machine Runtime Paths</h2>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10.5px] font-mono font-semibold text-emerald-800 whitespace-nowrap">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                <span>Auto-detected on your PC</span>
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await api.openOutputFolder();
+                    setFolderOpened(true);
+                    window.setTimeout(() => setFolderOpened(false), 2000);
+                  } catch {
+                    // ignore
+                  }
+                }}
+                className="btn-press px-2.5 py-1 rounded-md bg-[#FAF8F4] hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[11px] font-semibold text-[#171614] inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+              >
+                {folderOpened ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-600" />
+                    <span>Opened!</span>
+                  </>
+                ) : (
+                  <>
+                    <FolderOpen className="w-3 h-3 text-[#C84B31]" />
+                    <span>Open Output Folder</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
+
+          <p className="text-xs text-stone-500 leading-relaxed">
+            These folders are detected automatically from each user&apos;s own computer (nothing is
+            hardcoded). Change them anytime if you move your AI models or audio output folder.
+          </p>
 
           <PathInput
             label="llama-tts Executable"
@@ -266,15 +309,7 @@ export const SettingsView: React.FC<Props> = ({
               <strong className="text-[#171614]">Commercial-Safe Apache-2.0 Stack:</strong> TinigLabs bundles only synthetic pure-VoxCPM2 voices running on official ggml-org/VoxCPM2-GGUF (Apache-2.0) and llama.cpp (MIT). Safe for monetized Facebook Reels, YouTube, TikTok, and client work.
             </p>
           </div>
-          <a
-            href="https://github.com/mlester999/tiniglabs"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#171614] hover:text-[#C84B31] shrink-0 underline underline-offset-2 transition self-start sm:self-center"
-          >
-            <GitHubLogo className="w-3.5 h-3.5" />
-            <span>GitHub ↗</span>
-          </a>
+          <GitHubStarPill stats={githubStats} className="self-start sm:self-center" />
         </div>
       </div>
     </div>

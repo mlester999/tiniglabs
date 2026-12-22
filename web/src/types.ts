@@ -206,3 +206,12 @@ export interface IntegrationSnippets {
   skillsAddLocal: string;
   tools: Array<{ name: string; desc: string }>;
 }
+
+export interface GitHubRepoStats {
+  repo: string;
+  url: string;
+  stars: number | null;
+  forks: number | null;
+  license: string;
+  fetchedAt: string | null;
+}
