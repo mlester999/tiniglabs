@@ -113,21 +113,24 @@ export function classifyPunctuationTone(text: string): PunctuationTone {
   if (/\?+$/.test(cleaned)) return "question";
   if (/!+$/.test(cleaned)) return "exclamation";
   if (/(?:\.{3}|\u2026)$/.test(cleaned)) return "ellipsis";
+  if (/[,;:]$/.test(cleaned)) return "continuation";
   return "statement";
 }
 
-export function defaultPauseForTone(tone: PunctuationTone, fallbackPause = 0.34): number {
+export function defaultPauseForTone(tone: PunctuationTone, fallbackPause = 0.38): number {
   switch (tone) {
     case "surprised_question":
-      return 0.48;
+      return 0.52;
     case "question":
-      return 0.45;
-    case "exclamation":
-      return 0.40;
-    case "ellipsis":
       return 0.48;
+    case "exclamation":
+      return 0.42;
+    case "ellipsis":
+      return 0.50;
+    case "continuation":
+      return 0.24;
     default:
-      return Math.min(0.45, Math.max(0.28, fallbackPause));
+      return Math.min(0.50, Math.max(0.36, fallbackPause));
   }
 }
 
@@ -169,21 +172,83 @@ function isAbbreviationBeforeDot(text: string, dotIndex: number): boolean {
   const token = text.slice(start + 1, dotIndex).toLowerCase();
   if (!token) return false;
   if (ABBREVIATIONS.has(token)) return true;
-  // Single capital initial like "J." or "F."
   if (/^[a-z]$/.test(token)) return true;
   return false;
 }
 
+function capitalizeClauseStart(s: string): string {
+  const trimmed = s.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.replace(/^([a-z])/, (m) => m.toUpperCase());
+}
+
 /**
- * Splits a text block into natural, punctuation-aware phrasing chunks so VoxCPM2
- * never flattens "?" or "!" by racing past them in one continuous breath.
- *
- * Rules:
- * - Always isolates sentences ending in "?", "!", "?!", "!?" (except tiny 1-word exclamations
- *   immediately preceding another "!" sentence so "Grabe! Purong ginto pala!" stays punchy).
- * - Keeps short consecutive "." declarative sentences together (up to ~220 chars) so
- *   news paragraphs stay fast and cohesive.
- * - Never splits inside decimals (3.14) or abbreviations (Dr., Atty., Sen., Brgy.).
+ * Splits overly long comma/semicolon-heavy sentences (> 95 chars) at a natural
+ * balanced clause boundary so every chunk stays expressive (30-95 chars) with
+ * a crisp 0.24s breathing pause at the comma instead of rushing dere-deretso.
+ * Never splits tiny clauses (< 30 chars) so VoxCPM2 never hallucinates short fragments.
+ */
+function splitLongSentenceAtClause(
+  sentence: string,
+  tone: PunctuationTone,
+  fallbackPause: number,
+  clauseTargetMax = 95,
+): PunctuatedSentence[] {
+  const clean = sentence.trim();
+  if (clean.length <= clauseTargetMax) {
+    return [{ text: clean, tone, pauseAfter: defaultPauseForTone(tone, fallbackPause) }];
+  }
+
+  // Find candidate split points at ", ", "; ", ": " with at least 30 chars on both sides
+  const minSide = 30;
+  const candidates: number[] = [];
+  for (let i = minSide; i <= clean.length - minSide; i++) {
+    const ch = clean[i];
+    if ((ch === "," || ch === ";" || ch === ":") && i + 1 < clean.length && /\s/.test(clean[i + 1])) {
+      // Skip thousands separator like 1,000
+      if (ch === "," && i > 0 && /\d/.test(clean[i - 1]) && /\d/.test(clean[i + 1])) continue;
+      candidates.push(i);
+    }
+  }
+
+  if (candidates.length === 0) {
+    return [{ text: clean, tone, pauseAfter: defaultPauseForTone(tone, fallbackPause) }];
+  }
+
+  // Pick the comma closest to the midpoint so both halves feel balanced & natural
+  const mid = clean.length / 2;
+  let bestIdx = candidates[0];
+  let bestDist = Math.abs(bestIdx - mid);
+  for (const idx of candidates) {
+    const d = Math.abs(idx - mid);
+    if (d < bestDist) {
+      bestDist = d;
+      bestIdx = idx;
+    }
+  }
+
+  const left = clean.slice(0, bestIdx + 1).trim();
+  const right = capitalizeClauseStart(clean.slice(bestIdx + 1));
+
+  // Recursively handle very long 200+ char multi-comma sentences if right side is still > clauseTargetMax
+  const leftPart: PunctuatedSentence = {
+    text: left,
+    tone: "continuation",
+    pauseAfter: defaultPauseForTone("continuation", fallbackPause),
+  };
+  const rightParts =
+    right.length > clauseTargetMax + 25
+      ? splitLongSentenceAtClause(right, tone, fallbackPause, clauseTargetMax)
+      : [{ text: right, tone, pauseAfter: defaultPauseForTone(tone, fallbackPause) }];
+
+  return [leftPart, ...rightParts];
+}
+
+/**
+ * Splits a text block into natural, punctuation-aware phrasing beats so VoxCPM2
+ * honors EVERY period (.), comma (,), question mark (?), exclamation (!), and
+ * ellipsis (...) with real breathing pauses and rich vocal emotion instead of
+ * rushing dere-deretso in one flat breath.
  */
 export function splitTextByPunctuation(
   text: string,
@@ -193,28 +258,25 @@ export function splitTextByPunctuation(
   if (!clean) return [];
 
   const maxChars = options.maxChars ?? 320;
-  const fallbackPause = options.defaultPauseSec ?? 0.34;
+  const fallbackPause = options.defaultPauseSec ?? 0.38;
   const smart = options.smartIntonation !== false;
 
-  // Step 1: Parse atomic sentences safely
+  // Step 1: Parse atomic sentences safely (protecting abbreviations & decimals)
   const rawSentences: string[] = [];
   let segStart = 0;
   let i = 0;
   while (i < clean.length) {
     const ch = clean[i];
     if (ch === "." || ch === "!" || ch === "?" || ch === "\u2026") {
-      // Skip decimals like 1.5 or 3.14
       if (ch === "." && i > 0 && i + 1 < clean.length && /\d/.test(clean[i - 1]) && /\d/.test(clean[i + 1])) {
         i++;
         continue;
       }
 
-      // Consume run of punctuation (..., ?!, !!, ??)
       let end = i;
       while (end + 1 < clean.length && /[.!?\u2026]/.test(clean[end + 1])) {
         end++;
       }
-      // Consume optional closing quotes/parens right after punctuation
       while (end + 1 < clean.length && /["')\]]/.test(clean[end + 1])) {
         end++;
       }
@@ -223,7 +285,6 @@ export function splitTextByPunctuation(
       const isSingleDot = punctRun === ".";
       const isEllipsis = /^\.{2,}$|^\u2026$/.test(punctRun.replace(/["')\]]+$/g, ""));
 
-      // Only break when followed by whitespace or end of string
       const atEnd = end + 1 >= clean.length;
       const nextIsSpace = !atEnd && /\s/.test(clean[end + 1]);
 
@@ -232,7 +293,6 @@ export function splitTextByPunctuation(
           i = end + 1;
           continue;
         }
-        // Keep mid-sentence ellipsis like "hindi kahoy... kundi ginto." joined if followed by lowercase
         if (isEllipsis && !atEnd) {
           let nextNonSpace = end + 1;
           while (nextNonSpace < clean.length && /\s/.test(clean[nextNonSpace])) nextNonSpace++;
@@ -257,7 +317,7 @@ export function splitTextByPunctuation(
 
   if (rawSentences.length === 0) return [];
 
-  // Legacy mode when smartIntonation === false: only pack by maxChars
+  // Legacy literal mode when smartIntonation === false: pack up to maxChars
   if (!smart) {
     const out: PunctuatedSentence[] = [];
     let buf = "";
@@ -277,49 +337,41 @@ export function splitTextByPunctuation(
     return out;
   }
 
-  // Smart Punctuation Mode:
-  // - Never merge across ?, !, ?!, !? boundaries (except tiny <= 14 char exclamation opener + exclamation)
-  // - Merge consecutive short "." statements up to min(maxChars, 220) for fast, natural flow
-  const statementMergeLimit = Math.min(maxChars, 220);
-  const grouped: PunctuatedSentence[] = [];
-
+  // Smart Pauses & Expressive Intonation Mode:
+  // 1. Honor EVERY period (.), question (?), exclamation (!), and ellipsis (...) with its own beat & pause!
+  //    Only merge ultra-short 1-2 word fragments (<= 16 chars, e.g. "Oo." or "Grabe!") with a same-tone
+  //    neighbor so VoxCPM2 never hallucinates on tiny fragments.
+  // 2. Break long comma-heavy sentences (> 95 chars) cleanly at a balanced comma with a 0.24s comma pause.
+  const mergedTiny: Array<{ text: string; tone: PunctuationTone }> = [];
   for (const s of rawSentences) {
     const tone = classifyPunctuationTone(s);
-    const prev = grouped[grouped.length - 1];
-
-    const canMergeStatements =
+    const prev = mergedTiny[mergedTiny.length - 1];
+    const shouldMergeTinyOpener =
       prev &&
-      prev.tone === "statement" &&
-      tone === "statement" &&
-      prev.text.length + 1 + s.length <= statementMergeLimit;
-
-    const canMergeTinyExclOpener =
-      prev &&
-      prev.tone === "exclamation" &&
-      tone === "exclamation" &&
-      prev.text.length <= 14 &&
+      prev.text.length <= 16 &&
+      prev.tone === tone &&
+      (tone === "statement" || tone === "exclamation") &&
       prev.text.length + 1 + s.length <= maxChars;
 
-    if (canMergeStatements || canMergeTinyExclOpener) {
+    if (shouldMergeTinyOpener) {
       prev.text = `${prev.text} ${s}`;
-      prev.tone = tone;
-      prev.pauseAfter = defaultPauseForTone(tone, fallbackPause);
     } else {
-      grouped.push({
-        text: s,
-        tone,
-        pauseAfter: defaultPauseForTone(tone, fallbackPause),
-      });
+      mergedTiny.push({ text: s, tone });
     }
   }
 
-  return grouped;
+  const finalChunks: PunctuatedSentence[] = [];
+  for (const seg of mergedTiny) {
+    const parts = splitLongSentenceAtClause(seg.text, seg.tone, fallbackPause, 95);
+    finalChunks.push(...parts);
+  }
+  return finalChunks;
 }
 
 /**
- * Builds a concise, timbre-safe VoxCPM2 style cue that preserves reference speaker
- * identity (zero gender/age/persona drift) while steering rising "?" questions and
- * punchy "!" exclamations cleanly.
+ * Builds vivid, timbre-safe VoxCPM2 prosody & acting cues (zero age/gender words so
+ * reference voice identity stays locked) that give genuine human emotion, rising "?"
+ * pitch, lively "!" punch, and deliberate unhurried pauses on "," and ".".
  */
 export function buildProsodyCue(params: {
   baseCue?: string;
@@ -340,35 +392,62 @@ export function buildProsodyCue(params: {
 
   if (params.tone === "surprised_question") {
     if (base) {
-      return /question|rising|surpris/i.test(lower)
+      return /question|rising/i.test(lower)
         ? base
-        : `${base}, surprised questioning tone`;
+        : `${base}, surprised animated questioning tone, clear rising questioning intonation at the end`;
     }
-    return "surprised, questioning tone";
+    return "genuinely surprised expressive tone, animated pitch variation, clear rising questioning intonation, natural indoor volume";
   }
 
   if (params.tone === "question") {
     if (base) {
       return /question|rising/i.test(lower)
         ? base
-        : `${base}, questioning tone`;
+        : `${base}, expressive pacing with natural pauses, clear rising questioning intonation at the end`;
     }
-    return isGroundedVoice ? "serious, questioning tone" : "curious, questioning tone";
+    return isGroundedVoice
+      ? "serious expressive tone, unhurried pace with clear pauses, asking a direct question with rising questioning intonation"
+      : "expressive animated curious tone, smiling delivery, unhurried pace with natural pauses, clear rising questioning intonation";
   }
 
   if (params.tone === "exclamation") {
     if (base) {
-      return /exclam|emphat|expressive|amazed|excited/i.test(lower)
+      return /exclam|emphat|amazed|excited/i.test(lower)
         ? base
-        : `${base}, expressive exclamation`;
+        : `${base}, lively expressive exclamation with warm emphasis and natural pauses, never shouting`;
     }
-    return isGroundedVoice ? "emphatic, expressive tone" : "amazed, expressive";
+    return isGroundedVoice
+      ? "firm emphatic expressive exclamation, deliberate punchy emphasis and warmth, clear pauses, never shouting"
+      : "genuinely amazed, expressive enthusiastic exclamation, lively warm pitch variation, natural indoor volume";
+  }
+
+  if (params.tone === "continuation") {
+    if (base) {
+      return /pause|unhurried/i.test(lower)
+        ? base
+        : `${base}, unhurried pace with clear natural pauses at commas`;
+    }
+    return isGroundedVoice
+      ? "authoritative expressive delivery, unhurried deliberate pacing, clear natural pauses at commas"
+      : "expressive engaging storytelling, warm animated pitch variation, unhurried pace with clear natural pauses at commas";
   }
 
   if (params.tone === "ellipsis") {
-    if (base) return base;
-    return "thoughtful, gentle trailing pause";
+    if (base) {
+      return /pause|slow|trail/i.test(lower)
+        ? base
+        : `${base}, slower deliberate pace with gentle suspenseful trailing pause`;
+    }
+    return "expressive thoughtful tone, slower deliberate pace, gentle suspenseful trailing pause";
   }
 
-  return base || undefined;
+  // Statement ("."): never flat or monotone; give every voice natural emotion and comma/period pacing
+  if (base) {
+    return /pause|unhurried|deliberate/i.test(lower)
+      ? base
+      : `${base}, expressive natural intonation, unhurried pace with clear pauses at commas`;
+  }
+  return isGroundedVoice
+    ? "authoritative expressive broadcast delivery, unhurried deliberate pacing, clear emphasis and natural pauses at commas"
+    : "expressive engaging storytelling, warm animated pitch variation, unhurried pace with clear natural pauses at commas";
 }

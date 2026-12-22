@@ -275,10 +275,16 @@ export function startRenderJob(request: RenderRequest): ActiveJob {
           prompt = `(${prosodyCue})${spokenText}`;
         }
 
-        // Slightly tighter default temp (0.9) on punctuated ?/! beats improves articulation & intonation clarity
+        // Keep full expressive temperature (1.0) on playful/story voices and crisp 0.95 on grounded news voices
+        const isGrounded =
+          beatVoice?.defaultEmotion === "serious" ||
+          beatVoice?.defaultEmotion === "suspense" ||
+          beatVoice?.defaultEmotion === "sad";
         const beatTemp =
-          request.temp === undefined && smartIntonation && tone !== "statement"
-            ? Math.min(temp, 0.9)
+          request.temp === undefined && smartIntonation
+            ? isGrounded
+              ? Math.min(temp, 0.95)
+              : Math.max(temp, 1.0)
             : temp;
 
         const rawBeat = path.join(tmpDir, `raw_${String(beatIdx).padStart(3, "0")}.wav`);

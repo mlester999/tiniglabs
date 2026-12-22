@@ -846,11 +846,11 @@ export const HomePage: React.FC<Props> = ({
                           </span>
                         </div>
                         <div className="py-2 flex items-center justify-between gap-3">
-                          <span className="text-stone-500 whitespace-nowrap">Smart ? &amp; ! Tone</span>
+                          <span className="text-stone-500 whitespace-nowrap">Smart Pauses &amp; Tone</span>
                           <button
                             type="button"
                             onClick={() => setSmartIntonation((v) => !v)}
-                            title="Automatically adds rising question tone on ?, punchy energy on !, natural pauses, and English years like 1521 or 1987"
+                            title="Automatically adds natural pauses at commas (,) and periods (.), expressive rising tone on (?), lively punch on (!), and English years like 1521 or 1987"
                             className={`h-6 px-2.5 rounded-md border text-[11px] font-semibold inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition cursor-pointer ${
                               smartIntonation
                                 ? "bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800"
@@ -858,7 +858,7 @@ export const HomePage: React.FC<Props> = ({
                             }`}
                           >
                             {smartIntonation && <Check className="w-3 h-3 shrink-0" />}
-                            <span>{smartIntonation ? "Auto Intonation ON" : "Auto Intonation OFF"}</span>
+                            <span>{smartIntonation ? "Expressive ON" : "Literal OFF"}</span>
                           </button>
                         </div>
                         <div className="py-2 flex items-center justify-between gap-3">

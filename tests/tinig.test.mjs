@@ -47,30 +47,37 @@ test("Director Mode parser handles emotions, pauses, custom [act:], and multi-vo
   assert.match(serialized, /\[act: chuckling softly\]/);
 });
 
-test("Smart Filipino punctuation splits ? and ! with natural pauses, builds timbre-safe cues, and speaks years cleanly", () => {
+test("Smart Filipino punctuation honors periods, commas, ?, and ! with expressive cues and spoken years", () => {
   const userScript =
     "Alam mo ba, noong 1521, bago pa dumating ang mga Kastila, may mga datu na sa Pilipinas na literal na balot sa ginto mula ulo hanggang paa? Parang teleserye lang diba?";
   const parsed = parseDirectorScript(userScript, { defaultVoiceId: "jomar" });
-  assert.equal(parsed.beatCount, 2, "Two question sentences must split into 2 expressive beats");
+  assert.equal(parsed.beatCount, 3, "Long comma-heavy question + follow-up question splits into 3 balanced expressive beats");
   const pauses = parsed.items.filter((i) => i.kind === "pause").map((i) => i.seconds);
-  assert.deepEqual(pauses, [0.45], "Question boundary inserts a 0.45s breath pause");
+  assert.deepEqual(pauses, [0.24, 0.48], "Inserts 0.24s comma breath pause and 0.48s question pause");
   const speaks = parsed.items.filter((i) => i.kind === "speak");
-  assert.equal(speaks[0].punctuationTone, "question");
+  assert.equal(speaks[0].punctuationTone, "continuation");
   assert.equal(speaks[1].punctuationTone, "question");
+  assert.match(speaks[1].text, /^May mga datu/, "Comma-split continuation clause starts cleanly capitalized");
+  assert.equal(speaks[2].punctuationTone, "question");
 
   // Mixed statement + question + exclamation + abbreviations/decimals
   const mixed =
     "Ayon kay Dr. Jose Rizal noong 1896, malinaw ang 3.14 na datos. Totoo ba talaga ito? Grabe, purong ginto pala lahat!";
   const chunks = splitTextByPunctuation(mixed);
-  assert.equal(chunks.length, 3, "Must NOT split inside Dr. or 3.14, but MUST isolate ? and !");
+  assert.equal(chunks.length, 3, "Must NOT split inside Dr. or 3.14, and MUST isolate ., ?, and !");
   assert.equal(chunks[0].tone, "statement");
   assert.equal(chunks[1].tone, "question");
-  assert.equal(chunks[1].pauseAfter, 0.45);
+  assert.equal(chunks[1].pauseAfter, 0.48);
   assert.equal(chunks[2].tone, "exclamation");
 
-  // Short declarative statements stay merged for fast news pacing
+  // Period-separated statements MUST breathe instead of rushing dere-deretso
   const news = "Magandang gabi, Pilipinas. Hihimayin natin ang bagong panukalang batas.";
-  assert.equal(splitTextByPunctuation(news).length, 1);
+  const newsChunks = splitTextByPunctuation(news);
+  assert.equal(newsChunks.length, 2, "Period boundary must get its own breath pause");
+  assert.ok(newsChunks[0].pauseAfter >= 0.36);
+
+  // Ultra-short 1-word openers stay attached so VoxCPM2 never hallucinates short fragments
+  assert.equal(splitTextByPunctuation("Oo. Totoo yan.").length, 1);
 
   // Spoken text normalizer for years (including with trailing comma/period), currency, percent, and Tagalog question tags
   assert.equal(
@@ -85,22 +92,30 @@ test("Smart Filipino punctuation splits ? and ! with natural pauses, builds timb
   assert.equal(normalizeFilipinoSpeechText("Noong 2005 at 1900."), "Noong two thousand five at nineteen hundred.");
   assert.equal(classifyPunctuationTone("Wait lang, seryoso?!"), "surprised_question");
 
-  // Timbre-safe prosody cues preserve grounded voices vs playful voices
-  assert.equal(
-    buildProsodyCue({ tone: "question", voiceDefaultEmotion: "serious" }),
-    "serious, questioning tone",
+  // Vivid expressive timbre-safe prosody cues for EVERY punctuation type including "." statements
+  assert.match(
+    buildProsodyCue({ tone: "question", voiceDefaultEmotion: "serious" }) || "",
+    /serious expressive.*rising questioning intonation/i,
   );
-  assert.equal(
-    buildProsodyCue({ tone: "question", voiceDefaultEmotion: "kwela" }),
-    "curious, questioning tone",
+  assert.match(
+    buildProsodyCue({ tone: "question", voiceDefaultEmotion: "kwela" }) || "",
+    /expressive animated curious.*rising questioning intonation/i,
   );
-  assert.equal(
-    buildProsodyCue({ tone: "exclamation", voiceDefaultEmotion: "kwela" }),
-    "amazed, expressive",
+  assert.match(
+    buildProsodyCue({ tone: "exclamation", voiceDefaultEmotion: "kwela" }) || "",
+    /genuinely amazed.*expressive enthusiastic exclamation/i,
   );
-  assert.equal(
-    buildProsodyCue({ baseCue: "calm serious tone", tone: "question" }),
-    "calm serious tone, questioning tone",
+  assert.match(
+    buildProsodyCue({ tone: "statement", voiceDefaultEmotion: "kwela" }) || "",
+    /expressive engaging storytelling.*natural pauses at commas/i,
+  );
+  assert.match(
+    buildProsodyCue({ tone: "statement", voiceDefaultEmotion: "serious" }) || "",
+    /authoritative expressive.*natural pauses at commas/i,
+  );
+  assert.match(
+    buildProsodyCue({ baseCue: "calm serious tone", tone: "question" }) || "",
+    /calm serious tone.*rising questioning intonation/i,
   );
   assert.equal(
     buildProsodyCue({ tone: "question", smartIntonation: false }),

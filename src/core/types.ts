@@ -55,6 +55,7 @@ export interface EmotionPreset {
 
 export type PunctuationTone =
   | "statement"
+  | "continuation"
   | "question"
   | "surprised_question"
   | "exclamation"

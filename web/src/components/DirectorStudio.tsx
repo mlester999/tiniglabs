@@ -211,7 +211,7 @@ export const DirectorStudio: React.FC<Props> = ({
   const [format, setFormat] = useState<OutputFormat>("wav");
   const [smartIntonation, setSmartIntonation] = useState(true);
   const [seed, setSeed] = useState(42);
-  const [temp, setTemp] = useState(0.9);
+  const [temp, setTemp] = useState(1.0);
   const [title, setTitle] = useState("");
   const [jobProgress, setJobProgress] = useState<RenderProgressEvent | null>(null);
   const [rendering, setRendering] = useState(false);
@@ -603,7 +603,7 @@ export const DirectorStudio: React.FC<Props> = ({
               <div className="rounded-xl bg-white border border-[#E3DDD2] p-3 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-[#171614]">
-                    Smart ? &amp; ! Intonation
+                    Smart Pauses &amp; Expression
                   </span>
                   <button
                     type="button"
@@ -619,7 +619,7 @@ export const DirectorStudio: React.FC<Props> = ({
                   </button>
                 </div>
                 <p className="text-[11px] text-stone-500 leading-relaxed">
-                  Automatically voices questions (?) with rising pitch, adds lively punch to (!), inserts natural pauses, and reads years like 1521 or 1987 cleanly.
+                  Adds natural breathing pauses at commas (,) and periods (.), lively rising tone on (?), expressive punch on (!), and clean English years (1521, 1987).
                 </p>
               </div>
 
