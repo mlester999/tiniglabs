@@ -305,37 +305,36 @@ export const PlatformEmblem: React.FC<{ kind: PlatformKind; size?: "sm" | "md" }
   const svgDim = size === "md" ? "w-3.5 h-3.5" : "w-3 h-3";
 
   if (kind === "fb") {
+    const iconBox = size === "md" ? "w-6 h-6" : "w-5 h-5";
     return (
       <span
-        className={`${dim} inline-flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(24,119,242,0.35),0_1px_0_rgba(255,255,255,0.28)_inset]`}
-        style={{ background: "linear-gradient(135deg, #2D8CFF 0%, #1562D4 100%)" }}
+        className={`${iconBox} inline-flex items-center justify-center shrink-0 rounded-full shadow-[0_1px_2px_rgba(24,119,242,0.35)] overflow-hidden`}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 16 16" className={`${svgDim} text-white`} fill="none">
-          <rect x="2" y="2.5" width="12" height="11" rx="3" stroke="currentColor" strokeWidth="1.5" />
-          <path d="M2.5 5.8h11" stroke="currentColor" strokeWidth="1.4" />
-          <path d="M5.6 2.7l1.3 3M9.5 2.7l1.3 3" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-          <path d="M6.8 7.8l3.2 1.85-3.2 1.85V7.8z" fill="currentColor" />
+        <svg viewBox="0 0 24 24" className="w-full h-full">
+          <circle cx="12" cy="12" r="12" fill="#1877F2" />
+          <path
+            d="M16.671 15.469l.533-3.471h-3.33V9.745c0-.95.465-1.876 1.957-1.876h1.515V4.914s-1.374-.235-2.688-.235c-2.743 0-4.536 1.663-4.536 4.673v2.646H7.074v3.471h3.048V23.86a12.1 12.1 0 0 0 3.752 0v-8.391h2.797z"
+            fill="#FFFFFF"
+          />
         </svg>
       </span>
     );
   }
 
   if (kind === "yt") {
+    const ytBox = size === "md" ? "w-[26px] h-[20px]" : "w-[22px] h-[16px]";
     return (
       <span
-        className={`${dim} inline-flex items-center justify-center shrink-0 shadow-[0_1px_2px_rgba(225,29,72,0.35),0_1px_0_rgba(255,255,255,0.25)_inset]`}
-        style={{ background: "linear-gradient(135deg, #FF2E4D 0%, #D90429 100%)" }}
+        className={`${ytBox} inline-flex items-center justify-center shrink-0 drop-shadow-[0_1px_1.5px_rgba(255,0,0,0.28)]`}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 16 16" className={`${svgDim} text-white`} fill="none">
+        <svg viewBox="0 0 28 20" className="w-full h-full">
           <path
-            d="M10.4 2.2c1.2-.7 2.7.2 2.7 1.6v1.8c0 .7-.4 1.3-1 1.6l-.7.4.7.4c.6.3 1 1 1 1.7v.5c0 1.4-1.5 2.3-2.7 1.6l-5.7 3.2c-1.2.7-2.7-.2-2.7-1.6v-1.8c0-.7.4-1.3 1-1.6l.7-.4-.7-.4c-.6-.3-1-1-1-1.7V5c0-1.4 1.5-2.3 2.7-1.6l5.7-1.2z"
-            fill="currentColor"
-            opacity="0.22"
+            d="M27.42 3.12a3.52 3.52 0 0 0-2.48-2.49C22.75 0 14 0 14 0S5.25 0 3.06.63A3.52 3.52 0 0 0 .58 3.12C0 5.33 0 10 0 10s0 4.67.58 6.88a3.52 3.52 0 0 0 2.48 2.49C5.25 20 14 20 14 20s8.75 0 10.94-.63a3.52 3.52 0 0 0 2.48-2.49C28 14.67 28 10 28 10s0-4.67-.58-6.88z"
+            fill="#FF0000"
           />
-          <rect x="3.2" y="2.2" width="9.6" height="11.6" rx="3.4" stroke="currentColor" strokeWidth="1.45" />
-          <path d="M6.8 5.8l3.7 2.2-3.7 2.2V5.8z" fill="currentColor" />
+          <path d="M11.2 14.28L18.48 10 11.2 5.72v8.56z" fill="#FFFFFF" />
         </svg>
       </span>
     );
@@ -344,31 +343,26 @@ export const PlatformEmblem: React.FC<{ kind: PlatformKind; size?: "sm" | "md" }
   if (kind === "tiktok") {
     return (
       <span
-        className={`${dim} inline-flex items-center justify-center shrink-0 bg-[#171614] border border-white/10 shadow-[0_1px_2px_rgba(23,22,20,0.35)]`}
+        className={`${dim} inline-flex items-center justify-center shrink-0 bg-[#010101] shadow-[0_1px_2px_rgba(0,0,0,0.35)]`}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 16 16" className={svgDim} fill="none">
+        <svg viewBox="0 0 24 24" className={size === "md" ? "w-4 h-4" : "w-3.5 h-3.5"}>
+          {/* Cyan top-left stereoscopic layer */}
           <path
-            d="M9.6 3.1v6.2a2.35 2.35 0 1 1-1.8-2.28"
-            stroke="#25F4EE"
-            strokeWidth="1.65"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            transform="translate(-0.55 -0.35)"
+            d="M16.6 5.82a4.28 4.28 0 0 1-1.08-2.82h-2.9v11.65a2.47 2.47 0 1 1-1.78-2.37V9.34a5.36 5.36 0 1 0 4.68 5.31V8.8a7.12 7.12 0 0 0 4.18 1.35V7.28a4.32 4.32 0 0 1-3.1-1.46z"
+            fill="#25F4EE"
+            transform="translate(-0.75 -0.65)"
           />
+          {/* Magenta-red bottom-right stereoscopic layer */}
           <path
-            d="M9.6 3.1c.55 1.35 1.65 2.2 3.05 2.35"
-            stroke="#FE2C55"
-            strokeWidth="1.65"
-            strokeLinecap="round"
-            transform="translate(0.45 0.35)"
+            d="M16.6 5.82a4.28 4.28 0 0 1-1.08-2.82h-2.9v11.65a2.47 2.47 0 1 1-1.78-2.37V9.34a5.36 5.36 0 1 0 4.68 5.31V8.8a7.12 7.12 0 0 0 4.18 1.35V7.28a4.32 4.32 0 0 1-3.1-1.46z"
+            fill="#FE2C55"
+            transform="translate(0.75 0.65)"
           />
+          {/* Crisp white front TikTok note */}
           <path
-            d="M9.6 3.1v6.2a2.35 2.35 0 1 1-1.8-2.28M9.6 3.1c.55 1.35 1.65 2.2 3.05 2.35"
-            stroke="#FAF8F4"
-            strokeWidth="1.65"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+            d="M16.6 5.82a4.28 4.28 0 0 1-1.08-2.82h-2.9v11.65a2.47 2.47 0 1 1-1.78-2.37V9.34a5.36 5.36 0 1 0 4.68 5.31V8.8a7.12 7.12 0 0 0 4.18 1.35V7.28a4.32 4.32 0 0 1-3.1-1.46z"
+            fill="#FFFFFF"
           />
         </svg>
       </span>
