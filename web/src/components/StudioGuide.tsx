@@ -38,8 +38,8 @@ const STEPS_OVERVIEW = [
   },
   {
     num: "04",
-    title: "Render & export",
-    desc: "Hit Render, listen in the bottom player, tweak De-Esser EQ in 0.5s, and export WAV or MP3.",
+    title: "Generate & export",
+    desc: "Hit Generate, listen in the bottom player, fine-tune Sound Polish in 0.5s, and export WAV or MP3.",
   },
 ];
 
@@ -135,8 +135,8 @@ export const StudioOnboardingModal: React.FC<{
                   Start by picking a Filipino voice
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Every voice runs 100% free on your local machine at 48 kHz. Tap a talent below to
-                  select them now, or press play to audition their sound.
+                  Every voice runs 100% free on your own computer using open-source VoxCPM2. Tap a
+                  voice actor below to pick them, or press Hear to listen.
                 </p>
               </div>
 
@@ -293,22 +293,22 @@ export const StudioOnboardingModal: React.FC<{
                 <div className="p-4 rounded-xl bg-white border border-[#E3DDD2] space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#171614]">
                     <SlidersHorizontal className="w-4 h-4 text-[#C84B31]" />
-                    <span>De-Esser &amp; EQ Panel</span>
+                    <span>Sound Polish Panel</span>
                   </div>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    Open the <strong>De-Esser</strong> tab on the right panel to pick presets like{" "}
-                    <em>Broadcast</em>, <em>Story Warm</em>, or <em>Deep Bass</em>.
+                    Open the <strong>Polish</strong> tab on the right panel to switch presets like{" "}
+                    <em>News Anchor</em>, <em>Storyteller</em>, or <em>Deep Cinema</em>.
                   </p>
                 </div>
 
                 <div className="p-4 rounded-xl bg-white border border-[#E3DDD2] space-y-1.5">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#171614]">
                     <Zap className="w-4 h-4 text-[#C84B31]" />
-                    <span>Instant 0.5s Re-Master</span>
+                    <span>Instant 0.5s Sound Polish</span>
                   </div>
                   <p className="text-xs text-stone-600 leading-relaxed">
-                    TinigLabs saves a raw backup of every take. Adjust sliders and click{" "}
-                    <strong>Instant Re-Master</strong> without waiting for the GPU again.
+                    TinigLabs keeps a clean copy of every take. Adjust warmth or smoothness and
+                    click <strong>Apply Sound Polish</strong> with zero AI wait.
                   </p>
                 </div>
               </div>
@@ -325,8 +325,8 @@ export const StudioOnboardingModal: React.FC<{
                   You&apos;re ready to generate audio
                 </h2>
                 <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-                  Click the terracotta <strong>Render</strong> button at the top or bottom of your
-                  beats. When it finishes, your take plays automatically in the bottom bar with
+                  Click the terracotta <strong>Generate</strong> button at the top or bottom of your
+                  cards. When it finishes, your audio plays automatically in the bottom bar with
                   one-click <strong>Export</strong> and <strong>Copy Path</strong>.
                 </p>
               </div>
@@ -603,7 +603,7 @@ export const StudioHelpDrawer: React.FC<{
                 { key: "... (ellipsis)", tip: "Adds a soft natural breath inside a sentence without cutting audio." },
                 { key: "0.5s to 0.8s pause", tip: "Put a silence beat right before a joke, reveal, or plot twist." },
                 { key: "SPEAKER dropdown", tip: "Switch any beat to another voice (e.g. Arturo Reyes + Jomar Villanueva) for 2-host reels." },
-                { key: "0.5s Re-Master", tip: "After rendering, tweak De-Esser or Chest Warmth on the right panel and re-export instantly." },
+                { key: "0.5s Sound Polish", tip: "After generating, adjust Warmth or Smooth S on the Polish tab and re-apply in 0.5s with no AI wait." },
               ].map((row) => (
                 <div key={row.key} className="p-3 space-y-0.5">
                   <div className="font-mono text-[11px] font-semibold text-[#C84B31]">

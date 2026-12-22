@@ -70,9 +70,9 @@ export const VoicePlate: React.FC<{
     setImgFailed(false);
   }, [resolvedAvatar]);
 
-  const px = size === "xs" ? 24 : size === "sm" ? 38 : size === "lg" ? 56 : 48;
-  const radius = size === "xs" ? 7 : size === "sm" ? 10 : size === "lg" ? 14 : 12;
-  const fontSize = size === "xs" ? 9 : size === "sm" ? 12 : size === "lg" ? 17 : 15;
+  const px = size === "xs" ? 26 : size === "sm" ? 44 : size === "lg" ? 68 : 56;
+  const radius = size === "xs" ? 7 : size === "sm" ? 11 : size === "lg" ? 16 : 13;
+  const fontSize = size === "xs" ? 9 : size === "sm" ? 13 : size === "lg" ? 19 : 16;
   const showImage = Boolean(resolvedAvatar) && !imgFailed;
 
   return (
@@ -97,7 +97,7 @@ export const VoicePlate: React.FC<{
             loading="lazy"
             decoding="async"
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover object-top block select-none"
+            className="w-full h-full object-cover object-[50%_20%] scale-[1.16] block select-none"
           />
           <span
             className="pointer-events-none absolute inset-0"
@@ -210,9 +210,8 @@ export const DeEsserCurveSvg: React.FC = () => (
     />
     <circle cx="64" cy="38" r="3.5" fill="#A87C2D" stroke="#FAF8F4" strokeWidth="1.5" />
     <circle cx="228" cy="72" r="4" fill="#C84B31" stroke="#FAF8F4" strokeWidth="1.5" />
-    <text x="54" y="93" fill="#78716C" fontFamily="JetBrains Mono, monospace" fontSize="8.5">145Hz +2dB</text>
-    <text x="200" y="93" fill="#C84B31" fontFamily="JetBrains Mono, monospace" fontSize="8.5" fontWeight="600">6.8kHz -4.5dB</text>
-    <text x="278" y="93" fill="#78716C" fontFamily="JetBrains Mono, monospace" fontSize="8.5">16kHz</text>
+    <text x="34" y="93" fill="#78716C" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="9" fontWeight="600">Warm Voice</text>
+    <text x="172" y="93" fill="#C84B31" fontFamily="Plus Jakarta Sans, sans-serif" fontSize="9" fontWeight="700">Softens harsh &ldquo;S&rdquo;</text>
   </svg>
 );
 

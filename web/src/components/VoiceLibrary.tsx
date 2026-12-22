@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { Check, Mic, Pause, Play, Plus, Trash2, Upload, Wand2 } from "lucide-react";
 import { api } from "../api";
 import { VoiceSignatureWave } from "./HardwareMeter";
-import { VoicePlate, plateMetaFor } from "./StudioVisualizer";
+import { VoicePlate } from "./StudioVisualizer";
 import type {
   MasteringPresetId,
   RenderProgressEvent,
@@ -156,13 +156,13 @@ export const VoiceLibrary: React.FC<Props> = ({
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E3DDD2] pb-5">
           <div>
             <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B31] font-semibold">
-              Filipino Talent Roster · 48 kHz Apache-2.0
+              100% Free · Commercial-Safe · Powered by VoxCPM2
             </div>
             <h1 className="font-editorial text-3xl sm:text-4xl text-[#171614] mt-1">
               Voice Cast
             </h1>
             <p className="text-xs sm:text-sm text-stone-600 mt-1">
-              13 commercial-safe synthetic Filipino voices, plus on-device Voice Design and Custom Cloning.
+              13 Filipino voice actors ready for Reels, YouTube, and podcasts, plus custom Voice Design and Cloning.
             </p>
           </div>
 
@@ -223,7 +223,6 @@ export const VoiceLibrary: React.FC<Props> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filtered.map((v) => {
-                const meta = plateMetaFor(v.id);
                 const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
                 return (
                   <div
@@ -241,49 +240,50 @@ export const VoiceLibrary: React.FC<Props> = ({
                     )}
 
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono font-semibold text-stone-600">
-                          CH {meta.channel} · {v.id.toUpperCase()}
-                        </span>
-                        {isThisPlaying ? (
-                          <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10px] font-mono text-[#C84B31] font-semibold">
-                            ● PLAYING
-                          </span>
-                        ) : v.pinned ? (
-                          <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[10px] font-mono text-[#8A6320] font-semibold">
-                            ★ STUDIO PICK
-                          </span>
-                        ) : (
-                          <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-500">
-                            {v.ageGroup}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex items-start gap-3.5 min-w-0">
                         <VoicePlate
                           id={v.id}
                           avatarUrl={v.avatarUrl}
-                          size="md"
+                          size="lg"
                           selected={v.pinned}
                           playing={isThisPlaying}
                         />
-                        <div className="min-w-0">
-                          <h3 className="text-sm font-semibold text-[#171614] truncate">{v.name}</h3>
-                          <div className="text-xs text-stone-500 truncate">{v.subtitle}</div>
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {isThisPlaying ? (
+                              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10px] font-mono text-[#C84B31] font-semibold">
+                                ● Playing
+                              </span>
+                            ) : v.pinned ? (
+                              <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[10px] font-semibold text-[#8A6320]">
+                                ★ Top Pick
+                              </span>
+                            ) : (
+                              <span className="px-2 py-0.5 rounded-md bg-[#F7F4ED] border border-[#E3DDD2] text-[10px] font-medium text-stone-600">
+                                {v.category}
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="text-[15px] font-semibold text-[#171614] leading-snug">
+                            {v.name}
+                          </h3>
+                          <div className="text-xs text-stone-500 leading-snug">{v.subtitle}</div>
                         </div>
                       </div>
 
-                      <VoiceSignatureWave seed={v.id} active={v.pinned || isThisPlaying} height={22} />
+                      <VoiceSignatureWave seed={v.id} active={v.pinned || isThisPlaying} height={20} />
 
                       <p className="text-xs text-stone-600 leading-relaxed">{v.description}</p>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-600">
+                        <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10.5px] font-medium text-stone-600">
                           {v.category}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-500">
-                          48 kHz
+                        <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10.5px] text-stone-500">
+                          {v.ageGroup}
+                        </span>
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[10.5px] text-emerald-800">
+                          Studio HD
                         </span>
                       </div>
                     </div>
@@ -385,11 +385,11 @@ export const VoiceLibrary: React.FC<Props> = ({
                   onChange={(e) => setDesignMastering(e.target.value as MasteringPresetId)}
                   className="w-full rounded-lg bg-[#FAF8F4] border border-[#DFD8CA] px-3 py-2 text-xs text-[#171614] outline-none"
                 >
-                  <option value="story_warm">Story Warm (De-Essed)</option>
-                  <option value="broadcast_warm">Broadcast Warm (News)</option>
-                  <option value="kwela_crisp">Kwela Crisp</option>
-                  <option value="deep_bass">Deep Bass</option>
-                  <option value="female_smooth">Female Smooth</option>
+                  <option value="story_warm">Storyteller (Warm &amp; Smooth)</option>
+                  <option value="broadcast_warm">News Anchor (Clear &amp; Deep)</option>
+                  <option value="kwela_crisp">Upbeat Reels (Bright)</option>
+                  <option value="deep_bass">Deep Cinema (Low Bass)</option>
+                  <option value="female_smooth">Smooth Podcast</option>
                 </select>
               </div>
               <div>

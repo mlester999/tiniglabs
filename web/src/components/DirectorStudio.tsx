@@ -434,8 +434,8 @@ export const DirectorStudio: React.FC<Props> = ({
         <div className="flex-1 grid grid-cols-3 bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5 gap-0.5">
           {[
             { id: "voice", label: "Voice", icon: Mic },
-            { id: "mastering", label: "De-Esser", icon: SlidersHorizontal },
-            { id: "hardware", label: "Speed", icon: Gauge },
+            { id: "mastering", label: "Polish", icon: SlidersHorizontal },
+            { id: "hardware", label: "PC Speed", icon: Gauge },
           ].map((t) => {
             const Icon = t.icon;
             const active = inspectorTab === t.id;
@@ -527,15 +527,18 @@ export const DirectorStudio: React.FC<Props> = ({
                   </button>
                 </div>
                 <VoiceSignatureWave seed={primaryVoice.id} active height={24} />
+                <p className="text-xs text-stone-600 leading-relaxed">
+                  {primaryVoice.description}
+                </p>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono font-semibold text-[#171614]">
-                    48 kHz
+                  <span className="px-2 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-semibold text-[#171614]">
+                    Studio HD
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] font-mono text-stone-600">
-                    {primaryVoice.ageGroup}
+                  <span className="px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#E3DDD2] text-[10px] text-stone-600">
+                    {primaryVoice.category}
                   </span>
-                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-mono text-emerald-800">
-                    Apache-2.0
+                  <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[10px] font-medium text-emerald-800">
+                    Commercial-Safe
                   </span>
                 </div>
               </div>
@@ -602,11 +605,11 @@ export const DirectorStudio: React.FC<Props> = ({
                   <button
                     key={f}
                     onClick={() => setFormat(f)}
-                    className={`flex-1 py-1.5 rounded-md text-[11px] font-mono uppercase cursor-pointer transition ${
+                    className={`flex-1 py-1.5 rounded-md text-[11px] font-medium cursor-pointer transition ${
                       format === f ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600"
                     }`}
                   >
-                    {f === "wav" ? "WAV (48 kHz)" : "MP3 (320k)"}
+                    {f === "wav" ? "WAV (Best)" : "MP3 (Small)"}
                   </button>
                 ))}
               </div>
@@ -663,36 +666,41 @@ export const DirectorStudio: React.FC<Props> = ({
 
         {inspectorTab === "mastering" && (
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.12em] text-stone-600">
-                Broadcast De-Esser &amp; EQ
-              </span>
-              <label className="inline-flex items-center gap-1.5 text-xs text-stone-700 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={mastering.enabled}
-                  onChange={(e) => onChangeMastering({ ...mastering, enabled: e.target.checked })}
-                  className="accent-[#C84B31]"
-                />
-                Active
-              </label>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#171614]">
+                  Sound Polish &amp; Clarity
+                </span>
+                <label className="inline-flex items-center gap-1.5 text-xs text-stone-700 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={mastering.enabled}
+                    onChange={(e) => onChangeMastering({ ...mastering, enabled: e.target.checked })}
+                    className="accent-[#C84B31]"
+                  />
+                  On
+                </label>
+              </div>
+              <p className="text-[11px] text-stone-500 leading-relaxed">
+                Already tuned automatically to keep voices warm and remove sharp &ldquo;S&rdquo; sounds.
+              </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-2 gap-1.5">
               {(
                 [
-                  { id: "broadcast_warm", label: "Broadcast" },
-                  { id: "story_warm", label: "Story Warm" },
-                  { id: "kwela_crisp", label: "Kwela Crisp" },
-                  { id: "deep_bass", label: "Deep Bass" },
-                  { id: "female_smooth", label: "Smooth F" },
-                  { id: "raw", label: "Raw" },
+                  { id: "broadcast_warm", label: "News Anchor" },
+                  { id: "story_warm", label: "Storyteller" },
+                  { id: "kwela_crisp", label: "Upbeat Reels" },
+                  { id: "deep_bass", label: "Deep Cinema" },
+                  { id: "female_smooth", label: "Smooth Podcast" },
+                  { id: "raw", label: "Natural (Off)" },
                 ] as Array<{ id: MasteringPresetId; label: string }>
               ).map((p) => (
                 <button
                   key={p.id}
                   onClick={() => masteringPresets[p.id] && onChangeMastering({ ...masteringPresets[p.id] })}
-                  className={`px-2 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
+                  className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition cursor-pointer ${
                     mastering.preset === p.id
                       ? "bg-[#171614] border-[#171614] text-white"
                       : "bg-white border-[#E3DDD2] text-stone-600 hover:text-[#171614]"
@@ -705,7 +713,7 @@ export const DirectorStudio: React.FC<Props> = ({
 
             <div className={`space-y-3.5 ${!mastering.enabled ? "opacity-40 pointer-events-none" : ""}`}>
               <SliderRow
-                label="De-Esser Strength"
+                label='Soften Harsh "S" Sounds'
                 valueDisplay={`${Math.round(mastering.deessIntensity * 100)}%`}
                 min={0}
                 max={1}
@@ -714,7 +722,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 onChange={(v) => onChangeMastering({ ...mastering, deessIntensity: v })}
               />
               <SliderRow
-                label="Sibilance Cut (6.8 kHz)"
+                label='Extra "S" Smoothing'
                 valueDisplay={`${mastering.sibilanceCutDb.toFixed(1)} dB`}
                 min={-8}
                 max={0}
@@ -723,7 +731,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 onChange={(v) => onChangeMastering({ ...mastering, sibilanceCutDb: v })}
               />
               <SliderRow
-                label={`Chest Warmth (${mastering.warmthHz} Hz)`}
+                label="Voice Warmth & Depth"
                 valueDisplay={`${mastering.warmthDb >= 0 ? "+" : ""}${mastering.warmthDb.toFixed(1)} dB`}
                 min={-2}
                 max={6}
@@ -732,7 +740,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 onChange={(v) => onChangeMastering({ ...mastering, warmthDb: v })}
               />
               <SliderRow
-                label="Anti-Mud (420 Hz)"
+                label="Clear Up Muffled Tone"
                 valueDisplay={`${mastering.antiMudDb.toFixed(1)} dB`}
                 min={-4}
                 max={2}
@@ -741,7 +749,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 onChange={(v) => onChangeMastering({ ...mastering, antiMudDb: v })}
               />
               <SliderRow
-                label="Air Roll-Off (9 kHz)"
+                label="Voice Crispness"
                 valueDisplay={`${mastering.airDb >= 0 ? "+" : ""}${mastering.airDb.toFixed(1)} dB`}
                 min={-6}
                 max={3}
@@ -751,17 +759,21 @@ export const DirectorStudio: React.FC<Props> = ({
               />
 
               <div>
-                <div className="text-[11px] text-stone-600 mb-1">Target Loudness</div>
+                <div className="text-[11px] text-stone-600 mb-1">Volume Level</div>
                 <div className="flex bg-[#EAE4D8] rounded-lg p-0.5">
-                  {[-14, -16, -18].map((l) => (
+                  {[
+                    { val: -14, label: "Loud (Reels)" },
+                    { val: -16, label: "Balanced" },
+                    { val: -18, label: "Soft" },
+                  ].map((l) => (
                     <button
-                      key={l}
-                      onClick={() => onChangeMastering({ ...mastering, lufs: l })}
-                      className={`flex-1 py-1.5 rounded-md text-[11px] font-mono cursor-pointer transition ${
-                        mastering.lufs === l ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600"
+                      key={l.val}
+                      onClick={() => onChangeMastering({ ...mastering, lufs: l.val })}
+                      className={`flex-1 py-1.5 rounded-md text-[10.5px] font-medium cursor-pointer transition ${
+                        mastering.lufs === l.val ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600"
                       }`}
                     >
-                      {l} LUFS
+                      {l.label}
                     </button>
                   ))}
                 </div>
@@ -774,7 +786,7 @@ export const DirectorStudio: React.FC<Props> = ({
               className="w-full py-2.5 px-3 rounded-lg bg-white hover:bg-[#171614] hover:text-white disabled:opacity-40 border border-[#DCD5C8] text-xs font-medium text-[#171614] flex items-center justify-center gap-2 transition cursor-pointer disabled:cursor-not-allowed"
             >
               <Zap className="w-3.5 h-3.5 text-[#C84B31]" />
-              {remastering ? "Re-Mastering..." : "Instant Re-Master Last Take (0.5s)"}
+              {remastering ? "Applying polish..." : "Apply Sound Polish (0.5s, No AI Wait)"}
             </button>
           </section>
         )}
@@ -889,7 +901,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Beats</span>
+                <span className="hidden sm:inline">Visual Cards</span>
               </button>
               <button
                 onClick={() => switchMode("code")}
@@ -898,7 +910,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 }`}
               >
                 <Code2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Script</span>
+                <span className="hidden sm:inline">Text Script</span>
               </button>
             </div>
 
@@ -907,13 +919,13 @@ export const DirectorStudio: React.FC<Props> = ({
               className="xl:hidden px-3 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-[#C84B31]" />
-              <span>{primaryVoice?.name.split(" ")[0] || "Voice"} &amp; EQ</span>
+              <span>{primaryVoice?.name.split(" ")[0] || "Voice"} &amp; Sound</span>
             </button>
 
             <button
               onClick={toggleDesktopInspector}
               className="hidden xl:flex px-3 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#F3EFE7] text-xs font-medium text-stone-700 hover:text-[#171614] items-center gap-1.5 transition cursor-pointer"
-              title={desktopInspectorOpen ? "Hide right inspector" : "Show right inspector"}
+              title={desktopInspectorOpen ? "Hide right panel" : "Show right panel"}
               aria-label={desktopInspectorOpen ? "Hide right inspector" : "Show right inspector"}
             >
               {desktopInspectorOpen ? (
@@ -921,7 +933,7 @@ export const DirectorStudio: React.FC<Props> = ({
               ) : (
                 <PanelRightOpen className="w-3.5 h-3.5" />
               )}
-              <span>{desktopInspectorOpen ? "Hide Panel" : `${primaryVoice?.name.split(" ")[0] || "Voice"} & EQ`}</span>
+              <span>{desktopInspectorOpen ? "Hide Panel" : `${primaryVoice?.name.split(" ")[0] || "Voice"} & Sound`}</span>
             </button>
 
             {rendering ? (
@@ -938,7 +950,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 className="px-4 py-1.5 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                Render ({format.toUpperCase()})
+                Generate ({format.toUpperCase()})
               </button>
             )}
           </div>
@@ -1225,7 +1237,7 @@ export const DirectorStudio: React.FC<Props> = ({
                       className="h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer"
                     >
                       <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                      <span>Render Full Scene ({format.toUpperCase()})</span>
+                      <span>Generate Full Voiceover ({format.toUpperCase()})</span>
                     </button>
                   )}
                 </div>

@@ -17,11 +17,12 @@ import {
   Terminal,
 } from "lucide-react";
 import { api } from "../api";
-import { DeEsserCurveSvg, PhFlagBadge, VoicePlate, plateMetaFor } from "./StudioVisualizer";
+import { DeEsserCurveSvg, PhFlagBadge, VoicePlate } from "./StudioVisualizer";
 import type {
   HardwareHealth,
   IntegrationSnippets,
   JobProgressEvent,
+  MasteringPresetId,
   RenderRecord,
   ScriptTemplate,
   VoiceProfile,
@@ -57,16 +58,25 @@ const FEATURED_ORDER = [
   "trixie",
 ];
 
-const QUICK_CUES = [
-  { tag: "[curious]", label: "curious" },
-  { tag: "[suspense]", label: "suspense" },
-  { tag: "[amused]", label: "amused" },
-  { tag: "[serious]", label: "serious" },
-  { tag: "[warm]", label: "warm" },
-  { tag: "[pause 0.6]", label: "pause 0.6s" },
+const QUICK_MOODS = [
+  { tag: "[curious]", label: "Curious" },
+  { tag: "[suspense]", label: "Suspense" },
+  { tag: "[amused]", label: "Funny" },
+  { tag: "[serious]", label: "Serious" },
+  { tag: "[warm]", label: "Warm" },
+  { tag: "[pause 0.6]", label: "+ 0.6s Pause" },
 ];
 
-const PAGE_SIZE = 4;
+const FRIENDLY_STYLE_LABELS: Record<MasteringPresetId, string> = {
+  broadcast_warm: "News Anchor",
+  story_warm: "Warm Storyteller",
+  kwela_crisp: "Upbeat Reels",
+  deep_bass: "Deep Documentary",
+  female_smooth: "Smooth Podcast",
+  raw: "Natural (Unprocessed)",
+};
+
+const PAGE_SIZE = 3;
 
 export const HomePage: React.FC<Props> = ({
   voices,
@@ -154,10 +164,10 @@ export const HomePage: React.FC<Props> = ({
       {
         id: `ref_${v.id}`,
         title: v.name,
-        subtitle: `${v.subtitle} · 48 kHz Reference`,
+        subtitle: `${v.subtitle} · Voice Sample`,
         audioUrl: v.audioUrl,
         filePath: v.audioPath,
-        badge: "48kHz",
+        badge: "HD",
       },
       true,
     );
@@ -197,7 +207,7 @@ export const HomePage: React.FC<Props> = ({
             {
               id: ev.record.id,
               title: ev.record.title,
-              subtitle: `${ev.record.voiceName} · ${ev.record.durationSec}s · 48 kHz`,
+              subtitle: `${ev.record.voiceName} · ${ev.record.durationSec}s · Studio HD`,
               audioUrl: ev.record.audioUrl,
               filePath: ev.record.filePath,
               fileName: ev.record.fileName,
@@ -255,17 +265,17 @@ export const HomePage: React.FC<Props> = ({
           onClick={() => onOpenPage("settings")}
           className="px-2.5 py-0.5 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
         >
-          <span>Hardware Benchmark</span>
+          <span>Check My PC</span>
           <ArrowRight className="w-3 h-3" />
         </button>
       </div>
 
-      {/* CENTERED EDITORIAL HERO SECTION (Subtle Architectural Drafting Canvas) */}
+      {/* CENTERED EDITORIAL HERO SECTION */}
       <div className="studio-draft-grid border-b border-[#E3DDD2]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12 text-center space-y-5">
           <div className="inline-flex items-center justify-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-stone-600">
             <span className="w-5 h-[1.5px] bg-[#C84B31]" />
-            <span>TinigLabs Voice Engine · Built for Filipino &amp; Taglish</span>
+            <span>TinigLabs · Filipino &amp; Taglish AI Voice Studio</span>
             <span className="w-5 h-[1.5px] bg-[#C84B31]" />
           </div>
 
@@ -277,12 +287,9 @@ export const HomePage: React.FC<Props> = ({
           </h1>
 
           <p className="text-[15px] sm:text-base text-stone-600 leading-relaxed max-w-2xl mx-auto">
-            An open-source 48 kHz voice studio for Filipino Reels storytellers, commentary anchors,
-            and AI coding agents. Includes beat-by-beat{" "}
-            <strong className="font-semibold text-[#171614]">Director Mode</strong>, broadcast
-            de-essing, and native{" "}
-            <strong className="font-semibold text-[#171614]">MCP</strong>. 100% free with no
-            subscriptions, running right on your local machine.
+            Create natural Filipino and Taglish voiceovers for Facebook Reels, YouTube, podcasts,
+            and AI coding agents. 100% free and open-source, running privately on your own computer
+            with zero subscriptions.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
@@ -313,39 +320,44 @@ export const HomePage: React.FC<Props> = ({
               onClick={() => onOpenPage("mcp")}
               className="h-10 px-4 rounded-lg bg-white/70 hover:bg-[#EFEAE0] border border-[#D8D0C3] text-sm font-medium text-stone-700 transition cursor-pointer"
             >
-              Connect MCP
+              Connect AI Agents
             </button>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
-            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-700">
-              48 kHz WAV &amp; MP3
+            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
+              13 Filipino Voices
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-700">
-              13 Named Voices
+            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
+              Studio HD Audio
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[11px] font-mono font-semibold text-[#C84B31]">
-              100% Free · Local
+            <span className="px-2.5 py-1 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[11px] font-semibold text-[#C84B31]">
+              100% Free · Runs Locally
             </span>
-            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-700">
-              Apache-2.0
-            </span>
+            <button
+              onClick={() => onOpenPage("settings")}
+              className="px-2.5 py-1 rounded-md bg-white hover:bg-[#F3EFE7] border border-[#E3DDD2] text-[11px] font-medium text-stone-700 inline-flex items-center gap-1.5 transition cursor-pointer"
+              title="Open-source AI voice model running on your computer"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+              <span>Powered by VoxCPM2</span>
+            </button>
           </div>
         </div>
       </div>
 
       {/* MAIN CONTENT BODY */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12 space-y-12 sm:space-y-16">
-        {/* SIGNATURE CENTERPIECE: THE TINIG SOUNDSTAGE CONSOLE */}
+        {/* SIGNATURE CENTERPIECE: THE TINIGLABS SOUNDSTAGE CONSOLE */}
         <section className="surface-console rounded-2xl overflow-hidden">
           {/* Smoked-Espresso Hardware Console Bezel */}
           <div className="console-bezel px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#2c2925]">
             <div className="flex items-center gap-1 sm:gap-1.5">
               {(
                 [
-                  { id: "audition", num: "01", label: "Quick Audition", shortLabel: "Audition" },
-                  { id: "director", num: "02", label: "Director Scripts", shortLabel: "Director" },
-                  { id: "mcp", num: "03", label: "Agent MCP", shortLabel: "MCP" },
+                  { id: "audition", num: "01", label: "Try a Voice", shortLabel: "Try Voice" },
+                  { id: "director", num: "02", label: "Story Scripts", shortLabel: "Scripts" },
+                  { id: "mcp", num: "03", label: "AI Agents", shortLabel: "Agents" },
                 ] as const
               ).map((tab) => {
                 const active = consoleMode === tab.id;
@@ -374,36 +386,44 @@ export const HomePage: React.FC<Props> = ({
               })}
             </div>
 
-            <div className="flex items-center gap-3 text-[11px] font-mono text-stone-400">
-              <span className="hidden md:inline">VOXCPM2-Q8 · DE-ESSER ON</span>
-              <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-white/8 text-stone-200 border border-white/10">
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <button
+                onClick={() => onOpenPage("settings")}
+                title="Open-source VoxCPM2 AI voice engine running locally on your computer"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.07] hover:bg-white/[0.12] border border-white/10 text-stone-200 transition cursor-pointer"
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="font-medium">VoxCPM2</span>
+                <span className="text-stone-400 text-[10px] font-mono">Open-Source</span>
+              </button>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.08] text-stone-100 border border-white/10 font-medium">
                 <PhFlagBadge size={13} />
                 <span>Tagalog / Taglish</span>
               </span>
             </div>
           </div>
 
-          {/* MODE 01: HORIZONTAL TALENT PATCHBAY + SCRIPT & SIGNAL DECK */}
+          {/* MODE 01: SPACIOUS 3-CARD VOICE SHOWCASE + SCRIPT & GENERATE DECK */}
           {consoleMode === "audition" && (
             <div>
-              {/* Upper Horizontal Talent Patchbay Strip */}
-              <div className="p-4 sm:p-5 bg-[#F7F4ED] border-b border-[#E3DDD2] space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-[11px] font-mono uppercase tracking-[0.12em] text-stone-600 font-semibold">
-                      Talent Patchbay
+              {/* Upper Voice Selection Showcase (3 generous portrait cards with full names & bios!) */}
+              <div className="p-4 sm:p-5 bg-[#F7F4ED] border-b border-[#E3DDD2] space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-semibold text-[#171614]">
+                      Choose a Filipino Voice
                     </span>
-                    <span className="text-[11px] font-mono text-stone-400">
-                      Page {safePage + 1}/{totalPages} · {orderedVoices.length} voices
+                    <span className="px-2 py-0.5 rounded-md bg-white border border-[#E3DDD2] text-[10.5px] font-mono text-stone-600">
+                      Page {safePage + 1} of {totalPages} · {orderedVoices.length} voices
                     </span>
                   </div>
 
                   <div className="flex items-center gap-1.5">
                     <button
                       onClick={() => onOpenPage("voices")}
-                      className="hidden sm:inline-flex text-xs font-medium text-stone-600 hover:text-[#171614] mr-2 transition cursor-pointer"
+                      className="hidden sm:inline-flex text-xs font-medium text-stone-600 hover:text-[#C84B31] mr-2 transition cursor-pointer"
                     >
-                      View full roster →
+                      Browse all 13 voices →
                     </button>
                     <button
                       onClick={() => setPageIdx((p) => (p - 1 + totalPages) % totalPages)}
@@ -423,14 +443,13 @@ export const HomePage: React.FC<Props> = ({
                 </div>
 
                 <div
-                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
+                  className="grid grid-cols-1 md:grid-cols-3 gap-3.5"
                   role="radiogroup"
-                  aria-label="Filipino Voice Talent Patchbay"
+                  aria-label="Choose a Filipino Voice"
                 >
                   {visibleVoices.map((v) => {
                     const active = v.id === selectedVoice?.id;
                     const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
-                    const meta = plateMetaFor(v.id);
                     return (
                       <div
                         key={v.id}
@@ -447,83 +466,97 @@ export const HomePage: React.FC<Props> = ({
                             if (v.sampleText) setText(v.sampleText);
                           }
                         }}
-                        className={`relative p-3 rounded-xl border transition cursor-pointer flex items-center justify-between gap-2.5 overflow-hidden ${
+                        className={`relative p-3.5 rounded-xl border transition cursor-pointer flex flex-col justify-between gap-3 overflow-hidden ${
                           isThisPlaying
                             ? "bg-white border-[#C84B31] shadow-sm"
                             : active
                               ? "bg-white border-[#171614] shadow-sm"
-                              : "bg-white/75 border-[#E3DDD2] hover:bg-white hover:border-[#CBC3B4]"
+                              : "bg-white/80 border-[#E3DDD2] hover:bg-white hover:border-[#C7BEB0]"
                         }`}
                       >
                         {(active || isThisPlaying) && (
                           <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
                         )}
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <VoicePlate
-                            id={v.id}
-                            avatarUrl={v.avatarUrl}
-                            size="sm"
-                            selected={active}
-                            playing={isThisPlaying}
-                          />
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-semibold text-[#171614] truncate">
-                              {v.name}
-                            </div>
-                            <div className="text-[11px] truncate flex items-center gap-1.5 mt-0.5">
-                              {isThisPlaying ? (
-                                <span className="px-1.5 py-0.5 rounded bg-[#C84B31]/10 text-[#C84B31] font-mono text-[10px] font-semibold inline-flex items-center gap-1">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
-                                  Playing
-                                </span>
-                              ) : (
-                                <>
-                                  <span className="px-1 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] font-mono text-[9.5px] font-semibold text-stone-600 shrink-0">
-                                    CH {meta.channel}
-                                  </span>
-                                  <span className="text-stone-500 truncate">{v.subtitle}</span>
-                                </>
-                              )}
+
+                        <div className="space-y-2.5">
+                          <div className="flex items-center gap-3 min-w-0">
+                            <VoicePlate
+                              id={v.id}
+                              avatarUrl={v.avatarUrl}
+                              size="md"
+                              selected={active}
+                              playing={isThisPlaying}
+                            />
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[14px] font-semibold text-[#171614] leading-snug">
+                                {v.name}
+                              </div>
+                              <div className="text-xs text-stone-500 leading-snug mt-0.5">
+                                {v.subtitle}
+                              </div>
                             </div>
                           </div>
+
+                          <p className="text-xs text-stone-600 leading-relaxed line-clamp-2">
+                            {v.description}
+                          </p>
                         </div>
 
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            auditionVoice(v);
-                          }}
-                          title={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} reference`}
-                          aria-label={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} reference`}
-                          aria-pressed={isThisPlaying}
-                          className={`w-7 h-7 rounded-md flex items-center justify-center transition cursor-pointer shrink-0 ${
-                            isThisPlaying
-                              ? "bg-[#C84B31] text-white hover:bg-[#B23F27] shadow-2xs"
-                              : active
-                                ? "bg-[#171614] text-white hover:bg-[#C84B31]"
-                                : "bg-[#F3EFE7] text-stone-700 hover:bg-[#171614] hover:text-white"
-                          }`}
-                        >
+                        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFEAE0]">
                           {isThisPlaying ? (
-                            <Pause className="w-3 h-3 fill-current" />
+                            <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 text-[#C84B31] font-mono text-[10px] font-semibold inline-flex items-center gap-1.5">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
+                              Playing sample
+                            </span>
                           ) : (
-                            <Play className="w-3 h-3 fill-current ml-0.5" />
+                            <span className="px-2 py-0.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 truncate">
+                              {v.category}
+                            </span>
                           )}
-                        </button>
+
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              auditionVoice(v);
+                            }}
+                            title={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} sample`}
+                            aria-label={isThisPlaying ? `Pause ${v.name}` : `Play ${v.name} sample`}
+                            aria-pressed={isThisPlaying}
+                            className={`h-7 px-2.5 rounded-md text-[11px] font-semibold flex items-center gap-1.5 transition cursor-pointer shrink-0 ${
+                              isThisPlaying
+                                ? "bg-[#C84B31] text-white hover:bg-[#B23F27]"
+                                : active
+                                  ? "bg-[#171614] text-white hover:bg-[#C84B31]"
+                                  : "bg-[#F3EFE7] text-[#171614] hover:bg-[#171614] hover:text-white border border-[#DFD8CA]"
+                            }`}
+                          >
+                            {isThisPlaying ? (
+                              <>
+                                <Pause className="w-3 h-3 fill-current" />
+                                <span>Pause</span>
+                              </>
+                            ) : (
+                              <>
+                                <Play className="w-3 h-3 fill-current" />
+                                <span>Listen</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
                       </div>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Lower Two-Zone Script & Signal Output Deck */}
+              {/* Lower Two-Zone Script & Beginner-Friendly Generate Deck */}
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E3DDD2]">
-                {/* Left 8 Cols: Director Script Sheet */}
+                {/* Left 8 Cols: Script Editor */}
                 <div className="lg:col-span-8 p-4 sm:p-6 flex flex-col justify-between gap-4 bg-white">
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono uppercase tracking-[0.1em] text-stone-500 font-semibold">
-                        Voiceover Script
+                      <span className="text-xs font-semibold text-[#171614]">
+                        Your Tagalog or Taglish Script
                       </span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
@@ -539,29 +572,30 @@ export const HomePage: React.FC<Props> = ({
                       value={text}
                       onChange={(e) => setText(e.target.value)}
                       rows={4}
-                      placeholder="Write Tagalog or Taglish script with [curious], [suspense], or [pause 0.6] cues..."
+                      placeholder="Type your Tagalog or Taglish lines here. Click a mood or pause button below to make it sound natural..."
                       className="w-full bg-[#FAF8F4] border border-[#E3DDD2] focus:border-[#171614] rounded-xl p-3.5 text-[15px] leading-relaxed text-[#171614] placeholder:text-stone-400 focus:outline-none resize-none transition"
                     />
                   </div>
 
-                  {/* Tactile Director Cue Console Keys */}
+                  {/* Friendly Emotion & Pause Buttons */}
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-stone-400 mr-1">
-                      Cues:
+                    <span className="text-[11px] font-medium text-stone-500 mr-1">
+                      Add emotion or pause:
                     </span>
-                    {QUICK_CUES.map((cue) => (
+                    {QUICK_MOODS.map((mood) => (
                       <button
-                        key={cue.tag}
-                        onClick={() => appendCue(cue.tag)}
-                        className="px-2.5 py-1 rounded-md bg-[#F3EFE7] hover:bg-[#171614] hover:text-white border border-[#E3DDD2] text-[11px] font-mono text-stone-700 transition cursor-pointer"
+                        key={mood.tag}
+                        onClick={() => appendCue(mood.tag)}
+                        title={`Insert ${mood.tag}`}
+                        className="px-2.5 py-1 rounded-md bg-[#F3EFE7] hover:bg-[#171614] hover:text-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700 transition cursor-pointer"
                       >
-                        {cue.tag}
+                        {mood.label}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Right 4 Cols: Signal Chain & Render Trigger */}
+                {/* Right 4 Cols: Selected Voice Summary & Generate Button (Zero Jargon!) */}
                 <div className="lg:col-span-4 p-4 sm:p-6 bg-[#FAF8F4] flex flex-col justify-between gap-4">
                   {selectedVoice && (
                     <div className="space-y-3">
@@ -573,29 +607,34 @@ export const HomePage: React.FC<Props> = ({
                           selected
                         />
                         <div className="min-w-0">
-                          <div className="text-sm font-semibold text-[#171614] truncate">
+                          <div className="text-sm font-semibold text-[#171614]">
                             {selectedVoice.name}
                           </div>
-                          <div className="text-xs text-stone-500 truncate">
+                          <div className="text-xs text-stone-500">
                             {selectedVoice.subtitle}
                           </div>
                         </div>
                       </div>
 
-                      <div className="p-3 rounded-xl bg-white border border-[#E3DDD2] space-y-1.5 text-[11px] font-mono">
-                        <div className="flex justify-between">
-                          <span className="text-stone-400">MASTERING</span>
-                          <span className="text-[#171614] font-medium">
-                            {selectedVoice.defaultMastering.replace("_", " ")}
+                      <div className="p-3.5 rounded-xl bg-white border border-[#E3DDD2] space-y-2 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-stone-500">Voice Style</span>
+                          <span className="px-2 py-0.5 rounded bg-[#F3EFE7] text-[11px] font-semibold text-[#171614]">
+                            {FRIENDLY_STYLE_LABELS[selectedVoice.defaultMastering]}
                           </span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-stone-400">DE-ESSER</span>
-                          <span className="text-emerald-700 font-medium">Active · 6.8 kHz</span>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-stone-500">Sound Polish</span>
+                          <span className="px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 inline-flex items-center gap-1">
+                            <Check className="w-3 h-3" />
+                            Smooth &ldquo;S&rdquo; ON
+                          </span>
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-stone-400">OUTPUT</span>
-                          <span className="text-[#171614] font-medium">48 kHz · -16 LUFS</span>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-stone-500">Audio Quality</span>
+                          <span className="px-2 py-0.5 rounded bg-[#FAF8F4] border border-[#E3DDD2] text-[11px] font-medium text-[#171614]">
+                            Studio HD (WAV)
+                          </span>
                         </div>
                       </div>
                     </div>
@@ -629,7 +668,7 @@ export const HomePage: React.FC<Props> = ({
                         className="w-full h-10 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-sm font-medium flex items-center justify-center gap-2 cursor-pointer"
                       >
                         <Square className="w-3.5 h-3.5 fill-current" />
-                        <span>Cancel Render</span>
+                        <span>Cancel Generation</span>
                       </button>
                     ) : (
                       <button
@@ -642,7 +681,7 @@ export const HomePage: React.FC<Props> = ({
                         ) : (
                           <span className="w-2 h-2 rounded-full bg-white" />
                         )}
-                        <span>Render 48 kHz Take</span>
+                        <span>Generate Voiceover</span>
                       </button>
                     )}
 
@@ -650,8 +689,8 @@ export const HomePage: React.FC<Props> = ({
                       onClick={() => onOpenStudio(selectedVoice?.id, text)}
                       className="w-full h-9 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DFD8CA] text-xs font-medium text-[#171614] flex items-center justify-center gap-1.5 transition cursor-pointer"
                     >
-                      <Clapperboard className="w-3.5 h-3.5 text-stone-500" />
-                      <span>Direct beat-by-beat in Studio</span>
+                      <Clapperboard className="w-3.5 h-3.5 text-[#C84B31]" />
+                      <span>Customize pauses &amp; moods in Studio</span>
                     </button>
                   </div>
                 </div>
@@ -659,17 +698,17 @@ export const HomePage: React.FC<Props> = ({
             </div>
           )}
 
-          {/* MODE 02: DIRECTOR PRODUCTION SCRIPTS */}
+          {/* MODE 02: READY-TO-USE STORY SCRIPTS */}
           {consoleMode === "director" && (
             <div className="p-5 sm:p-7 bg-white space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <h3 className="font-editorial text-2xl sm:text-3xl text-[#171614]">
-                    Production-ready Director Mode scripts
+                    Ready-made Tagalog &amp; Taglish story scripts
                   </h3>
                   <p className="text-sm text-stone-600 mt-0.5">
-                    Real beat-by-beat acting, exact silence pauses, and two-host switching. Load
-                    any script straight into Director Studio.
+                    See how emotions, natural pauses, and two-host conversations work. Click any
+                    example to load it straight into Director Studio.
                   </p>
                 </div>
                 <button
@@ -690,8 +729,8 @@ export const HomePage: React.FC<Props> = ({
                   >
                     <div className="space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-[#C84B31] font-semibold">
-                          SCENE 0{idx + 1}
+                        <span className="px-2 py-0.5 rounded bg-[#F3EFE7] text-[10px] font-mono uppercase tracking-wider text-[#C84B31] font-semibold">
+                          Starter 0{idx + 1}
                         </span>
                         <VoicePlate id={tpl.defaultVoice} size="xs" />
                       </div>
@@ -716,21 +755,21 @@ export const HomePage: React.FC<Props> = ({
               <div className="md:col-span-6 space-y-3">
                 <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.1em] text-[#C84B31] font-semibold">
                   <Bot className="w-3.5 h-3.5" />
-                  <span>Native Stdio MCP · 8 Voice Tools</span>
+                  <span>Works with AI Coding Agents</span>
                 </div>
                 <h3 className="font-editorial text-2xl sm:text-3xl text-[#171614]">
                   Connect Claude Code, Codex &amp; Antigravity
                 </h3>
                 <p className="text-sm text-stone-600 leading-relaxed">
-                  Give your coding agent direct access to all 13 Filipino voice talents, Director
-                  Mode rendering, and instant broadcast mastering right from your terminal.
+                  Let your AI coding agent write scripts and generate Filipino voiceovers directly
+                  using all 13 local voices with zero cloud fees.
                 </p>
                 <div className="pt-1 flex flex-wrap gap-2">
                   <button
                     onClick={() => onOpenPage("mcp")}
                     className="h-9 px-4 rounded-lg bg-[#171614] hover:bg-[#2a2824] text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
                   >
-                    <span>Open 3-Step Agent Wizard</span>
+                    <span>Open 3-Step Setup Wizard</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </button>
                   <button
@@ -755,30 +794,30 @@ export const HomePage: React.FC<Props> = ({
               <div className="md:col-span-6 p-4 rounded-xl bg-[#FAF8F4] border border-[#E3DDD2] space-y-3">
                 <div className="flex items-center justify-between text-[11px] font-mono text-stone-500">
                   <span>PASTE INTO CLAUDE CODE OR CODEX</span>
-                  <span className="text-emerald-700">● STDIO READY</span>
+                  <span className="text-emerald-700 font-semibold">● READY</span>
                 </div>
                 <pre className="p-3 rounded-lg bg-white border border-[#E3DDD2] text-xs font-mono text-[#171614] whitespace-pre-wrap leading-relaxed">
-                  {`Set up TinigLabs MCP using ${integrations?.installGuideUrl || "http://127.0.0.1:4800/INSTALL.md"} and list my 13 Filipino voices.`}
+                  {`Set up TinigLabs MCP using ${integrations?.installMdGithub || "https://github.com/mlester999/tiniglabs/blob/master/INSTALL.md"} and list my 13 Filipino voices.`}
                 </pre>
               </div>
             </div>
           )}
         </section>
 
-        {/* ASYMMETRIC STUDIO MONOGRAPH SHOWCASE (3-PANEL ARCHITECTURAL BENTO) */}
+        {/* ASYMMETRIC STUDIO MONOGRAPH SHOWCASE */}
         <section className="space-y-6">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E3DDD2] pb-4">
             <div>
               <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B31] font-semibold">
-                Studio Craftsmanship
+                Why Creators Use TinigLabs
               </div>
               <h2 className="font-editorial text-3xl sm:text-4xl text-[#171614] mt-1">
-                Engineered for natural Tagalog storytelling
+                Built for natural Tagalog storytelling
               </h2>
             </div>
             <p className="text-sm text-stone-600 max-w-md">
-              Built to solve the exact problems Filipino creators hit with generic TTS: robotic
-              pacing, harsh sibilant &ldquo;S&rdquo; sounds, and expensive cloud subscriptions.
+              Designed to fix the exact issues Filipino creators hit with generic AI voices: flat
+              robotic pacing, sharp &ldquo;S&rdquo; sounds, and expensive monthly fees.
             </p>
           </div>
 
@@ -788,39 +827,37 @@ export const HomePage: React.FC<Props> = ({
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-[11px] font-mono text-stone-400">
                   <span className="uppercase tracking-[0.12em] text-[#E37A5E]">
-                    01 · Director Mode Engine
+                    01 · Director Mode
                   </span>
-                  <span>11 EMOTIONS + EXACT SILENCE</span>
+                  <span>11 MOODS + REAL PAUSES</span>
                 </div>
                 <h3 className="font-editorial text-3xl sm:text-[34px] leading-tight text-white">
-                  Direct every pause, breath, and punchline.
+                  Direct every pause, mood, and punchline.
                 </h3>
                 <p className="text-sm text-stone-300 leading-relaxed max-w-lg">
-                  Instead of reading your script in one flat monotone pass, TinigLabs synthesizes each
-                  tagged beat with dedicated emotional inflection and joins them with studio
-                  crossfades.
+                  Instead of reading your script in one rushed breath, TinigLabs speaks each line
+                  with the emotion you choose and inserts real silence between thoughts.
                 </p>
               </div>
 
-              {/* Tactile Beat Cue Strip */}
               <div className="space-y-2">
                 {[
                   {
                     idx: "01",
-                    cue: "[curious]",
+                    cue: "Curious",
                     line: "Alam mo ba kung ano ang nakita ng mga Kastila sa Cebu noong 1521?",
                     color: "text-[#F2C57C]",
                   },
                   {
                     idx: "||",
-                    cue: "PAUSE 0.6s",
-                    line: "Exact digital silence beat for comedic or dramatic tension",
+                    cue: "0.6s PAUSE",
+                    line: "Clean breathing silence before the big reveal",
                     pause: true,
                     color: "text-stone-400",
                   },
                   {
                     idx: "02",
-                    cue: "[suspense]",
+                    cue: "Suspense",
                     line: "Hindi raw kahoy ang suot ng mga datu... kundi purong ginto.",
                     color: "text-[#E8795E]",
                   },
@@ -860,23 +897,23 @@ export const HomePage: React.FC<Props> = ({
                   <span>Open Director Studio</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
-                <span className="text-[11px] font-mono text-stone-400">
-                  Supports multi-voice [voice: arturo] × [voice: jomar]
+                <span className="text-[11px] text-stone-400">
+                  Switch speakers anytime for 2-host dialogues
                 </span>
               </div>
             </div>
 
-            {/* Right 5 Cols: Stacked Broadcast De-Esser Curve + Hardware/MCP Cards */}
+            {/* Right 5 Cols: Stacked Studio Clarity + Open-Source VoxCPM2 Engine Card */}
             <div className="lg:col-span-5 flex flex-col gap-5">
-              {/* Broadcast De-Esser Hardware Curve Card */}
+              {/* Studio Clarity & Soft "S" Polish Card */}
               <div className="surface-card rounded-2xl p-5 flex-1 flex flex-col justify-between gap-4">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#C84B31] font-semibold">
-                      02 · Broadcast Mastering
+                      02 · Automatic Sound Polish
                     </div>
                     <h3 className="text-lg font-semibold text-[#171614] mt-0.5">
-                      Zero harsh &ldquo;S&rdquo; · 0.5s Re-Master
+                      Softens sharp &ldquo;S&rdquo; sounds automatically
                     </h3>
                   </div>
                   <Sliders className="w-4 h-4 text-stone-400 shrink-0 mt-1" />
@@ -887,7 +924,7 @@ export const HomePage: React.FC<Props> = ({
                 </div>
 
                 <div className="flex items-center justify-between gap-2 text-xs text-stone-600">
-                  <span>Dynamic FFmpeg de-esser + chest warmth EQ.</span>
+                  <span>Warm studio voice, re-tunable in 0.5s with no AI wait.</span>
                   {arturo && (
                     <button
                       onClick={() => auditionVoice(arturo)}
@@ -913,24 +950,25 @@ export const HomePage: React.FC<Props> = ({
                 </div>
               </div>
 
-              {/* Hardware & Agent Capabilities Strip */}
+              {/* Open-Source Model & Local PC Speed Card */}
               <div className="surface-linen rounded-2xl p-5 flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#171614]">
                     <Cpu className="w-4 h-4 text-[#C84B31]" />
-                    <span>GPU &amp; CPU Auto-Benchmark</span>
+                    <span>Powered by Open-Source VoxCPM2</span>
                   </div>
                   <button
                     onClick={() => onOpenPage("settings")}
-                    className="text-[11px] font-mono text-stone-600 hover:text-[#171614] cursor-pointer"
+                    className="px-2 py-0.5 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] text-[10.5px] font-mono font-semibold text-[#171614] transition cursor-pointer shrink-0"
                   >
-                    {perf ? `${perf.score}/100 →` : "Inspect →"}
+                    {perf ? `Score ${perf.score}/100 →` : "Check PC →"}
                   </button>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Auto-detects Vulkan/CUDA/Metal GPUs with live ETA countdowns and one-click{" "}
-                  <strong className="text-[#171614]">CPU Fallback Mode</strong> for laptops without
-                  a discrete GPU.
+                  Runs the free <strong className="text-[#171614]">VoxCPM2 (Apache-2.0)</strong>{" "}
+                  speech model right on your GPU or CPU. No cloud account needed, and includes{" "}
+                  <strong className="text-[#171614]">CPU Mode</strong> for laptops without a
+                  graphics card.
                 </p>
               </div>
             </div>
@@ -942,15 +980,14 @@ export const HomePage: React.FC<Props> = ({
           <div className="space-y-1.5 max-w-md">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-stone-500">
               <Terminal className="w-3.5 h-3.5 text-[#C84B31]" />
-              <span>Open Source · Apache-2.0 License</span>
+              <span>100% Open Source · Apache-2.0 License</span>
             </div>
             <h3 className="font-editorial text-2xl sm:text-3xl text-[#171614]">
               Install via npx, MCP, or GitHub
             </h3>
             <p className="text-xs sm:text-sm text-stone-600">
-              100% free, no cloud fees or subscriptions. Pure synthetic VoxCPM2 voices running
-              directly on your local machine, safe for monetized Facebook Reels, YouTube, TikTok,
-              and client work.
+              100% free with no subscriptions. Safe for monetized Facebook Reels, YouTube, TikTok,
+              podcasts, and client deliverables.
             </p>
           </div>
 

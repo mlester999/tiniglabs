@@ -173,7 +173,7 @@ export const HardwareBenchmarkDeck: React.FC<{
                     : "CPU Fallback"}
               </span>
               <span className="px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] text-stone-700 font-medium">
-                48 kHz Ready
+                VoxCPM2 · Open-Source
               </span>
               {perf.calibrated && (
                 <span className="px-2 py-0.5 rounded-md bg-[#171614] text-[#FAF8F4] font-medium">
@@ -183,7 +183,7 @@ export const HardwareBenchmarkDeck: React.FC<{
             </div>
             <h2 className="font-editorial text-2xl sm:text-[28px] leading-tight text-[#171614]">
               {perf.compatible && ready
-                ? "Your system is studio-ready for 48 kHz synthesis"
+                ? "Your PC is ready to generate Studio HD voiceovers"
                 : perf.compatible
                   ? "Hardware compatible. Complete runtime setup below."
                   : "Hardware below recommended specification"}
@@ -271,7 +271,7 @@ export const HardwareBenchmarkDeck: React.FC<{
             <EtaRow label="15s Short Hook / Reel" time={formatEtaDuration(perf.estimates.reel15sSec)} />
             <EtaRow label="45s Full Story Reel" time={formatEtaDuration(perf.estimates.reel45sSec)} />
             <EtaRow label="3-min YouTube Video" time={formatEtaDuration(perf.estimates.video3mSec)} />
-            <EtaRow label="EQ / De-Esser Re-Master" time="Under 0.5s" accent />
+            <EtaRow label="Sound Polish Re-Apply" time="Under 0.5s" accent />
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 pt-1">
