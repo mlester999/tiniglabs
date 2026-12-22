@@ -1,44 +1,66 @@
-# TinigLabs
+<p align="center">
+  <img src="docs/brand/tiniglabs-icon-transparent.png" alt="TinigLabs Logo" width="84" />
+</p>
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-171614.svg)](LICENSE)
-[![100% Free & Commercial Safe](https://img.shields.io/badge/Commercial_Use-100%25_Free_%26_Monetizable-047857.svg)](https://github.com/mlester999/tiniglabs)
-[![48 kHz VoxCPM2](https://img.shields.io/badge/Audio-48%20kHz%20WAV%20%26%20MP3-A87C2D.svg)](#meet-the-13-filipino-voice-talents)
-[![MCP Ready](https://img.shields.io/badge/MCP-Claude%20%7C%20Codex%20%7C%20Cursor-2B211B.svg)](#connect-to-ai-coding-agents-claude-code-codex-antigravity--cursor)
+<h1 align="center">TinigLabs</h1>
 
-**100% free, open-source, commercial-safe Filipino & Taglish 48 kHz AI Voice Studio that runs directly on your own computer.**
+<p align="center">
+  <strong>100% free, open-source, commercial-safe Filipino &amp; Taglish Studio HD AI Voice Studio running locally on your own computer.</strong>
+</p>
 
-No monthly subscriptions. No cloud API keys. No watermarks or royalties. **100% cleared to monetize commercially** on **Facebook Reels, YouTube Shorts, TikTok, podcasts, ads, and client work**, plus native MCP support for **Claude Code, OpenAI Codex, Antigravity, and Cursor**.
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-171614.svg" alt="License: Apache-2.0" /></a>
+  <a href="https://github.com/mlester999/tiniglabs"><img src="https://img.shields.io/badge/Commercial_Use-100%25_Free_%26_Monetizable-047857.svg" alt="100% Free and Monetizable" /></a>
+  <a href="#meet-the-13-filipino-voices"><img src="https://img.shields.io/badge/Audio-Studio_HD_WAV_%26_MP3-A87C2D.svg" alt="Studio HD Audio" /></a>
+  <a href="#connect-to-ai-coding-agents-claude-code-codex-antigravity--cursor"><img src="https://img.shields.io/badge/MCP-Claude_%7C_Codex_%7C_Antigravity_%7C_Cursor-2B211B.svg" alt="MCP Ready" /></a>
+  <a href="https://github.com/mlester999/tiniglabs/stargazers"><img src="https://img.shields.io/github/stars/mlester999/tiniglabs?style=social" alt="GitHub Stars" /></a>
+</p>
 
-![TinigLabs Homepage and Talent Patchbay](docs/home.png)
+No monthly subscriptions. No cloud API keys. No watermarks or royalties. **100% cleared to monetize commercially** on **Facebook Reels, YouTube Shorts, TikTok, podcasts, ads, and client work**, with native **MCP** support for **Claude Code, OpenAI Codex, Antigravity, and Cursor**.
+
+![TinigLabs Full-Fold Editorial Homepage](docs/home.png)
 
 ---
 
 ## Why TinigLabs?
 
-Most AI voice tools either charge expensive monthly fees, pronounce Tagalog awkwardly, or read long scripts in one flat, robotic breath with piercing `"S"` sounds. **TinigLabs** solves all of that locally on your machine:
+Most AI voice tools charge expensive monthly subscriptions, mispronounce Tagalog and Taglish, or rush through scripts in one flat, robotic breath. **TinigLabs** is built specifically for Filipino creators and runs privately right on your own machine:
 
-- **100% Free & Local:** Runs completely on your own GPU or CPU using open-source **VoxCPM2 (48 kHz, Apache-2.0)** and **llama.cpp**. Your scripts and audio never leave your PC.
-- **13 Named Filipino Voices (Commercial-Safe):** Meet **Arturo Reyes**, **Jomar Villanueva**, **Marco Soriano**, **Clarisse Dizon**, **Lito Mercado**, and 8 more original synthetic Filipino voices safe for monetized Facebook Reels, YouTube, TikTok, and client work.
-- **Director Mode (Natural Human Pacing):** Break scripts into short **Beats** with real emotions (`Curious`, `Suspense`, `Amused`, `Serious`, `Warm`, etc.), exact silence pauses (`0.5s`, `0.7s`), and two-host conversations.
-- **Broadcast De-Esser & 0.5s Re-Master:** Automatically smooths out harsh `"S"` sibilance and adds warm studio chest resonance via FFmpeg. Tweak EQ sliders and re-export WAV or MP3 in **under 0.5 seconds** without re-running the AI.
-- **Built-in GPU/CPU Checker & Live ETA:** Automatically detects your hardware, scores speed (`0-100`), estimates render time before you click Render, and supports **CPU Fallback Mode** if you don't have a dedicated GPU.
-- **Native MCP Server & Agent Skill:** Let Claude Code, OpenAI Codex, Antigravity, or Cursor write and generate Filipino voiceovers directly from your chat.
+- **100% Free & Local Privacy:** Powered by open-source **VoxCPM2 (Apache-2.0)** and **llama.cpp** running on your own GPU or CPU. Your scripts and voiceovers never leave your PC.
+- **Smart Pauses & Tone (`,`, `.`, `?`, `!`, & Years):** Even without manual tags, TinigLabs automatically honors commas (`,`), periods (`.`), rising questions (`?`), surprised questions (`?!`), and punchy exclamations (`!`) with natural breathing pauses, and pronounces years like `1521`, `1987`, and `2026` in clean English.
+- **Soundproof Studio Booth Mastering:** Every voice is anchored in close-mic studio condenser vocal-booth acoustics and mastered with dead-quiet noise-floor cleanup, warm proximity body, surgical non-lispy `"S"` polishing, and 2-pass linear loudness normalization. Re-polish any take in **0.5 seconds** with no GPU wait.
+- **13 Named Filipino Voices with 3D Portraits:** Meet **Jomar Villanueva**, **Arturo Reyes**, **Marco Soriano**, **Clarisse Dizon**, **Lito Mercado**, **Trixie Bautista**, and 7 more original commercial-safe voices with instant studio preview samples (plus custom **Voice Design** and **Voice Cloning** in **Voice Cast**).
+- **Director Studio with Beat-by-Beat Control:** Break scripts into visual cards with 11 moods (`Curious`, `Suspense`, `Amused`, `Kwela`, `Serious`, `Warm`, etc.), exact silence pauses, live `? Question Tone` / `! Exclamation` badges, and two-host Tagalog dialogues.
+- **Built-In PC Compatibility Check & Clean Routes:** Animated GPU/VRAM/RAM checker with **CPU Fallback Mode**, live generation progress & ETA, clean bookmarkable URLs (`/director-studio`, `/voice-cast`, `/history`, `/connect-agents`, `/hardware-and-gpu`), and 1-click **Open in Folder** / **Copy Path** buttons in **Render History**.
+- **ElevenLabs-Style 1-Prompt Agent Setup:** Copy a single prompt to connect **Claude Code, OpenAI Codex, Antigravity, or Cursor** via native MCP (8 tools) or install the agent skill with `npx skills add`.
 
-![TinigLabs Director Studio with Step-by-Step Guide](docs/studio.png)
+![TinigLabs 3D Filipino Voice Showcase and Quick Script Composer](docs/showcase.png)
+
+---
+
+## Director Studio & Render History
+
+Write expressive multi-beat stories with a built-in step-by-step guide, live mood selection, and instant **0.5s Studio Booth Polish**:
+
+![TinigLabs Director Studio](docs/studio.png)
+
+Every generated voiceover is saved locally on your PC and organized in **Render History** with structured Studio HD badges, readable dates, short file pills, **Edit in Studio**, **Open Folder**, **Open in Folder**, and **Copy Path**:
+
+![TinigLabs Render History](docs/history.png)
 
 ---
 
 ## Will My Computer Run This?
 
-TinigLabs works on Windows, macOS, and Linux. You need about **2.5 GB of free disk space** for the voice engine and model weights.
+TinigLabs works on **Windows, macOS, and Linux** and auto-detects local paths on your own machine (nothing is hardcoded). You need about **2.5 GB of free disk space** for the voice engine and VoxCPM2 weights.
 
 | Hardware | Speed Tier | Typical 15s Reel Render | Notes |
 | --- | --- | --- | --- |
-| **Dedicated GPU (6 GB+ VRAM)** *(AMD Vulkan, NVIDIA, Apple Silicon)* | Fast · Studio GPU | ~30-55 seconds | Best experience; auto-selected by default |
-| **Integrated GPU / 4 GB VRAM** | Decent | ~1-2 minutes | Works cleanly for Reels & Shorts |
-| **CPU Only (8+ GB RAM)** | CPU Fallback Mode | ~2-4 minutes | Toggle CPU Mode anytime in **Hardware & GPU** |
+| **Dedicated GPU (6 GB+ VRAM)** *(AMD Vulkan, NVIDIA, Apple Silicon)* | Fast · Studio GPU | 30 to 60 seconds | Best experience; auto-selected with built-in GPU retry stability |
+| **Integrated GPU / 4 GB VRAM** | Decent | 1 to 2 minutes | Works cleanly for Reels & Shorts |
+| **CPU Only (8+ GB RAM)** | CPU Fallback Mode | 2 to 4 minutes | Switch to **CPU Mode** anytime in **Hardware & GPU** |
 
-> Don't worry about guessing your specs. Open **Hardware & GPU** inside the app and TinigLabs will test your PC and show your exact score and estimated render times.
+> Not sure about your specs? Click **Check My PC** in the top bar or visit `/hardware-and-gpu` and TinigLabs will test your PC, show your compatibility score (`0 to 100`), and estimate exact render times.
 
 ---
 
@@ -47,7 +69,7 @@ TinigLabs works on Windows, macOS, and Linux. You need about **2.5 GB of free di
 If you don't already have **Node.js** and **FFmpeg** installed, install both once:
 
 1. **Node.js 20 or newer:** Download the free **LTS** installer from [nodejs.org](https://nodejs.org) (click Next -> Install).
-2. **FFmpeg** (handles audio mastering, MP3 export, and smooth de-essing):
+2. **FFmpeg** (powers Studio Booth mastering, MP3 export, and noise-floor cleanup):
    - **Windows (PowerShell):**
      ```powershell
      winget install Gyan.FFmpeg
@@ -68,7 +90,7 @@ If you don't already have **Node.js** and **FFmpeg** installed, install both onc
 
 ### Option 1: Install from GitHub (Recommended)
 
-Open PowerShell (Windows) or Terminal (macOS/Linux) and run these commands one by one:
+Open PowerShell (Windows) or Terminal (macOS/Linux) and run:
 
 ```bash
 # 1. Download TinigLabs
@@ -79,7 +101,7 @@ cd tiniglabs
 npm install
 npm run build
 
-# 3. Download the free Apache-2.0 voice engine & VoxCPM2 weights (~2.5 GB, one-time)
+# 3. Download the free Apache-2.0 voice engine & VoxCPM2 weights (2.5 GB, one-time)
 node bin/tiniglabs.js setup
 
 # 4. Launch TinigLabs Web Studio in your browser
@@ -99,41 +121,41 @@ npx tiniglabs --open
 
 ## How to Use the Web Studio (4 Easy Steps)
 
-You don't need any coding skills to use TinigLabs. Inside **Director Studio**, an interactive first-visit tour walks you through everything (and you can click **How to use** anytime):
+No coding needed. On your first visit to **Director Studio**, an interactive skippable walkthrough shows you the ropes (and you can click **How to use** anytime):
 
-1. **Pick a Filipino Voice:** Try **Jomar Villanueva** for fun history/storytelling Reels, **Arturo Reyes** for serious news/commentary, or browse all 13 voices in **Voice Cast**. Click Play to audition any voice instantly.
-2. **Write Short "Beats":** Instead of pasting one giant paragraph, put **1 to 2 short sentences** in each Beat card and pick a **Mood** (`Curious`, `Suspense`, `Amused`, `Serious`, `Warm`). Short beats sound genuinely human instead of robotic.
-3. **Set Natural Pauses:** Between Beat cards, click **`0.5s`** or **`0.7s`** to add clean breathing silence right before a joke, reveal, or plot twist.
-4. **Render & Export:** Click the terracotta **`Render (WAV)`** button. When it finishes, listen in the bottom player, tweak **De-Esser** or **Chest Warmth** in **0.5 seconds** (no GPU wait), and click **Export** to save your 48 kHz `.wav` or 320 kbps `.mp3`.
+1. **Choose a Filipino Voice:** Click **Sample** on any voice card on Home or in **Voice Cast** (`/voice-cast`) to audition all 13 Studio Booth voices instantly.
+2. **Type Naturally (or Use Visual Beat Cards):** On Home, type your Tagalog or Taglish script with normal `,`, `.`, `?`, and `!` and leave **Smart Pauses & Tone (`Expressive ON`)** enabled. For longer stories or 2-host dialogues, open **Director Studio** (`/director-studio`) and split lines into visual cards with moods like `Curious`, `Suspense`, `Kwela`, `Serious`, or `Warm`.
+3. **Add Custom Pauses:** Click `0.5s` or `0.7s` between cards in Director Studio for extra dramatic timing before reveals or punchlines.
+4. **Generate, Polish & Export:** Click **Generate My Script** (Home) or **Generate Full Voiceover** (Studio). Fine-tune **Studio Mic Clarity**, **Studio Air**, **Clear Boxy / Kulob Tone**, or **Gentle "S" De-Esser** in the **Polish** tab in **0.5 seconds** (no GPU wait), then click **Export** or **Open in Folder** in **History** (`/history`).
 
 ---
 
-## Meet the 13 Filipino Voice Talents
+## Meet the 13 Filipino Voices
 
-All built-in voices are **100% synthetic Apache-2.0 personas** at 48 kHz (no cloned real celebrities or creators). You can also design new voices from a text description or clone your own voice (with consent) inside **Voice Cast**.
+All built-in voices are **100% synthetic Apache-2.0 personas** with 3D studio portraits and Studio HD previews (zero cloned celebrities or real people). You can also design new voices from text or clone your own voice (with consent) in **Voice Cast**.
 
-| Channel | Name | ID | Best For | Category |
-| --- | --- | --- | --- | --- |
-| `CH 01` | **Arturo Reyes** ★ | `arturo` | Senior News Anchor · Commentary | News & Commentary |
-| `CH 02` | **Jomar Villanueva** ★ | `jomar` | Witty Storyteller · History Reels | Storytelling & Comedy |
-| `CH 03` | **Marco Soriano** | `marco` | History & Trivia Host · Dry Humor | Storytelling & Comedy |
-| `CH 04` | **Ramon dela Cruz** | `ramon` | Broadcast Journalist · Breaking News | News & Commentary |
-| `CH 05` | **Ernesto Velasco** | `ernesto` | Deep Investigative Narrator | News & Commentary |
-| `CH 06` | **Miggy Santos** | `miggy` | Upbeat Comedy & Pop Culture Host | Storytelling & Comedy |
-| `CH 07` | **Paolo Mendoza** | `paolo` | High-Energy Trivia & Hooks | Storytelling & Comedy |
-| `CH 08` | **Bong Navarro** | `bong` | High-Energy Comedy Radio DJ | Storytelling & Comedy |
-| `CH 09` | **Dante Alcaraz** | `dante` | Calm Cinema Documentary Narrator | Documentary & Mystery |
-| `CH 10` | **Benjie Castillo** | `benjie` | Warm Folklore & Audiobooks | Storytelling & Comedy |
-| `CH 11` | **Lito Mercado** | `lito` | Late-Night Mystery & True Crime | Documentary & Mystery |
-| `CH 12` | **Clarisse Dizon** | `clarisse` | Warm Filipina Podcast Host | Female Hosts |
-| `CH 13` | **Trixie Bautista** | `trixie` | Upbeat Filipina Social Media & Reels | Female Hosts |
+| Name | ID | Role & Best For | Category |
+| --- | --- | --- | --- |
+| **Arturo Reyes** ★ | `arturo` | Senior News Anchor · Political Commentary & Explainers | News & Commentary |
+| **Jomar Villanueva** ★ | `jomar` | Witty Storyteller · History & Trivia Reels | Storytelling & Comedy |
+| **Marco Soriano** | `marco` | History & Trivia Host · Sharp Playful Timing | Storytelling & Comedy |
+| **Ramon dela Cruz** | `ramon` | Broadcast Journalist · Breaking Updates | News & Commentary |
+| **Ernesto Velasco** | `ernesto` | Investigative Narrator · Deep Baritone Documentaries | News & Commentary |
+| **Miggy Santos** | `miggy` | Upbeat Comedy Host · Pop Culture & Fun Trivia | Storytelling & Comedy |
+| **Paolo Mendoza** | `paolo` | High-Energy Host · Punchy Reels & TikTok Hooks | Storytelling & Comedy |
+| **Bong Navarro** | `bong` | Comedy Radio DJ · Maximum-Energy Reactions | Storytelling & Comedy |
+| **Dante Alcaraz** | `dante` | Documentary Narrator · Calm Cinema Storytelling | Documentary & Mystery |
+| **Benjie Castillo** | `benjie` | Folklore & Audiobooks · Warm Relatable Delivery | Storytelling & Comedy |
+| **Lito Mercado** | `lito` | Suspenseful Storyteller · Horror & Unsolved Mystery | Documentary & Mystery |
+| **Clarisse Dizon** | `clarisse` | Crisp Podcast Host · Warm Conversational Stories | Female Hosts |
+| **Trixie Bautista** | `trixie` | Social Media & Reels · Bright Expressive Taglish | Female Hosts |
 
 ---
 
 ## Connect to AI Coding Agents (Claude Code, Codex, Antigravity & Cursor)
 
 ### Easiest Way: Copy-Paste 1 Prompt
-Open the **Connect Agents** tab inside TinigLabs (`http://127.0.0.1:4800`), pick your agent (**Claude Code**, **Codex**, **Antigravity**, or **Cursor**), and copy-paste the single setup prompt directly into your agent chat.
+Open **Connect Agents** (`http://127.0.0.1:4800/connect-agents`), choose **Claude Code**, **Codex**, **Antigravity**, or **Cursor**, and follow the tailored **01 -> 02 -> 03** guide.
 
 ### Manual MCP Setup (8 Built-In Tools)
 
@@ -174,19 +196,19 @@ npx skills add . --skill tiniglabs
 
 ## Command-Line (CLI) Examples
 
-Prefer rendering straight from the terminal?
+Prefer generating straight from your terminal?
 
 ```bash
-# Check GPU/CPU readiness score and paths
+# Check GPU/CPU readiness score and auto-detected local paths
 node bin/tiniglabs.js doctor
 
 # List all 13 Filipino voices
 node bin/tiniglabs.js voices
 
-# Preview how a Director Mode script splits into beats and pauses (instant, no GPU)
-node bin/tiniglabs.js render --style jomar --dry-run "[curious] Isipin mo ito... [pause 0.6] [amazed] Ginto lahat!"
+# Preview how Smart Pauses & Director Mode splits your script (instant, no GPU)
+node bin/tiniglabs.js render --style jomar --dry-run "Alam mo ba noong 1521? Grabe, purong ginto pala lahat!"
 
-# Render a 48 kHz WAV or 320 kbps MP3
+# Render a Studio HD WAV or 320 kbps MP3
 node bin/tiniglabs.js render --style jomar -o outputs/reel.wav "[curious] Isipin mo ito... [pause 0.6] [suspense] Hatinggabi na noong 1521."
 node bin/tiniglabs.js render --style arturo --text-file script.txt --format mp3 -o outputs/commentary.mp3
 ```
@@ -196,21 +218,25 @@ node bin/tiniglabs.js render --style arturo --text-file script.txt --format mp3 
 ## Frequently Asked Questions (FAQ)
 
 **Is TinigLabs really 100% free?**  
-Yes. There is no account, no subscription, and no API bill. Everything runs locally on your own computer.
+Yes. No accounts, no subscriptions, no API bills, and no watermarks. Everything runs locally on your own machine.
 
 **Can I use TinigLabs voices for monetized Facebook Reels, YouTube, TikTok, or client projects?**  
-Yes. TinigLabs and all 13 built-in voices are powered by **Apache-2.0 VoxCPM2** and **MIT llama.cpp** using 100% original synthetic personas. Always get explicit written permission before cloning any real person's voice.
+Yes. TinigLabs and all 13 built-in voices run on **Apache-2.0 VoxCPM2** and **MIT llama.cpp** using 100% original synthetic personas. Always get explicit written permission before cloning any real person's voice.
+
+**Do voices automatically follow `?`, `!`, commas, periods, and years like `1521` or `1987`?**  
+Yes. **Smart Pauses & Tone** is ON by default on Home, Director Studio, and MCP. It automatically inserts natural breathing pauses at periods, commas, questions, and exclamations, adds vocal-booth expression, and speaks 4-digit years clearly in English.
 
 **What if I don't have a strong graphics card (GPU)?**  
-Open **Hardware & GPU** inside TinigLabs, select **CPU Mode**, and click **Save Configuration**. It will run cleanly on your processor (just a bit slower than a GPU).
+Open **Hardware & GPU** (`/hardware-and-gpu`), select **CPU Mode**, and click **Save Configuration**. TinigLabs runs cleanly on CPU for laptops without a dedicated graphics card.
 
-**Why does my voice sound rushed or robotic?**  
-Split long paragraphs into separate **Beat Cards** (1-2 short sentences each) and add a `0.5s` or `0.7s` pause between beats. You can also add `...` inside a sentence for a natural breath.
-
-**How do I reduce sharp "S" sounds?**  
-The Broadcast De-Esser is already ON by default. If you want an even smoother sound, open the **De-Esser** tab on the right panel of Director Studio, adjust the sliders, and click **Instant Re-Master Last Take (0.5s)**.
+**How do I tweak warmth, clarity, or `"S"` smoothness?**  
+Open the **Polish** tab on the right panel of **Director Studio**, adjust **Studio Mic Clarity**, **Studio Air**, **Clear Boxy / Kulob Tone**, or **Gentle "S" De-Esser**, and click **Apply Sound Polish (0.5s)** to update your audio instantly without re-running the AI.
 
 ---
+
+## Support Open-Source Filipino AI
+
+If TinigLabs helps your Reels, YouTube channel, podcasts, or AI workflows, please consider leaving a **Star on GitHub** (`https://github.com/mlester999/tiniglabs`) or requesting a new Filipino voice in [GitHub Issues](https://github.com/mlester999/tiniglabs/issues/new)!
 
 ## License & Credits
 
