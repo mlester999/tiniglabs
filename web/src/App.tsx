@@ -16,7 +16,6 @@ import {
 import { api } from "./api";
 import { HomePage } from "./components/HomePage";
 import { DirectorStudio, scriptToBeats } from "./components/DirectorStudio";
-import { HardwareReadinessMini } from "./components/HardwareMeter";
 import { HardwareCheckModal } from "./components/HardwareCheckModal";
 import { VoiceLibrary } from "./components/VoiceLibrary";
 import { RenderHistory } from "./components/RenderHistory";
@@ -127,13 +126,6 @@ export const App: React.FC = () => {
     }
   });
   const [hardwareModalOpen, setHardwareModalOpen] = useState<boolean>(false);
-  const [hardwareScanning, setHardwareScanning] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(HIDE_HARDWARE_CHECK_KEY) !== "1";
-    } catch {
-      return true;
-    }
-  });
   const hardwareStartupTimerRef = useRef<number | null>(null);
   const [health, setHealth] = useState<HardwareHealth | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
@@ -335,7 +327,6 @@ export const App: React.FC = () => {
       window.clearTimeout(hardwareStartupTimerRef.current);
       hardwareStartupTimerRef.current = null;
     }
-    setHardwareScanning(true);
     setHardwareModalOpen(true);
   }, []);
 
@@ -345,7 +336,6 @@ export const App: React.FC = () => {
       hardwareStartupTimerRef.current = null;
     }
     setHardwareModalOpen(false);
-    setHardwareScanning(false);
   }, []);
 
   const handlePlayTrack = (
@@ -500,16 +490,6 @@ export const App: React.FC = () => {
       </div>
 
       <div className="space-y-2.5">
-        {!hardwareScanning && health?.performance && (
-          <div className="modal-enter">
-            <HardwareReadinessMini
-              perf={health.performance}
-              ready={health.ready}
-              onClick={() => navigate("settings")}
-            />
-          </div>
-        )}
-
         <SidebarGitHubCard stats={githubStats} />
 
         <div className="flex items-center justify-between gap-2 pt-0.5">
@@ -733,7 +713,6 @@ export const App: React.FC = () => {
         health={health}
         dontShowAgain={dontShowHardwareCheck}
         onToggleDontShowAgain={handleToggleDontShowHardwareCheck}
-        onScanStateChange={setHardwareScanning}
         onRefreshHealth={setHealth}
         onClose={closeHardwareModal}
         onOpenStudio={() => navigate("studio")}

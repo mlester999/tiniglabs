@@ -3,6 +3,7 @@ import {
   ArrowRight,
   Bot,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clapperboard,
@@ -164,6 +165,7 @@ export const HomePage: React.FC<Props> = ({
 
   const activeJobRef = useRef<string | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
+  const soundstageRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     return () => unsubRef.current?.();
@@ -307,162 +309,183 @@ export const HomePage: React.FC<Props> = ({
           : "git clone https://github.com/mlester999/tiniglabs.git && cd tiniglabs && npm install && npm run build && node bin/tiniglabs.js serve --open";
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#FAF8F4]">
-      {/* Top Broadcast Hardware Status Strip */}
-      <div className="border-b border-[#E3DDD2] bg-[#F3EFE7] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] font-mono text-[10px] uppercase tracking-[0.08em] text-[#171614] font-semibold shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
-            Local Studio
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <GitHubStarPill stats={githubStats} />
-          <button
-            onClick={onOpenHardwareCheck}
-            className="h-7 px-2.5 rounded-lg bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
-          >
-            <span>Check My PC</span>
-            <ArrowRight className="w-3 h-3" />
-          </button>
-        </div>
-      </div>
-
-      {/* CENTERED EDITORIAL HERO SECTION */}
-      <div className="studio-draft-grid border-b border-[#E3DDD2]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12 text-center space-y-5">
-          <div className="inline-flex items-center justify-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-stone-600">
-            <span className="w-5 h-[1.5px] bg-[#C84B31]" />
-            <span>TinigLabs · Filipino &amp; Taglish AI Voice Studio</span>
-            <span className="w-5 h-[1.5px] bg-[#C84B31]" />
+    <div className="flex-1 overflow-y-auto bg-[#FAF8F4] scroll-smooth">
+      {/* FULL-FOLD FIRST SCREEN: Top Strip + Centered Editorial Hero flush to bottom Waveform Player */}
+      <div className="md:min-h-full flex flex-col">
+        {/* Top Broadcast Status Strip */}
+        <div className="shrink-0 border-b border-[#E3DDD2] bg-[#F3EFE7] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] font-mono text-[10px] uppercase tracking-[0.08em] text-[#171614] font-semibold shrink-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
+              Local Studio
+            </span>
           </div>
 
-          <h1 className="font-editorial text-[46px] sm:text-[60px] lg:text-[68px] leading-[0.98] tracking-[-0.02em] text-[#171614]">
-            Bringing Filipino voices
-            <br />
-            to life, with{" "}
-            <span className="italic text-[#C84B31]">feeling</span>.
-          </h1>
-
-          <p className="text-[15px] sm:text-base text-stone-600 leading-relaxed max-w-2xl mx-auto">
-            Create natural Filipino and Taglish voiceovers for{" "}
-            <strong className="font-semibold text-[#171614]">
-              Facebook Reels, YouTube Shorts, TikTok, podcasts, and client work
-            </strong>
-            . 100% free and safe to monetize commercially, running privately on your own computer
-            with zero subscriptions.
-          </p>
-
-          <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <div className="flex items-center gap-2 shrink-0">
+            <GitHubStarPill stats={githubStats} />
             <button
-              onClick={() => onOpenStudio(selectedVoice?.id)}
-              className="h-10 px-5 rounded-lg bg-[#171614] hover:bg-[#2a2824] text-[#FAF8F4] text-sm font-medium flex items-center gap-2 shadow-xs transition cursor-pointer"
+              onClick={onOpenHardwareCheck}
+              className="h-7 px-2.5 rounded-lg bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
             >
-              <span className="w-2 h-2 rounded-full bg-[#C84B31]" />
-              <span>Open Studio</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-
-            <button
-              onClick={() => copyText("hero_npx", "npx tiniglabs")}
-              className="h-10 px-4 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#D8D0C3] text-sm font-mono text-[#171614] flex items-center gap-2 transition cursor-pointer"
-              title="Copy npx install command"
-            >
-              <span className="text-stone-400">$</span>
-              <span>npx tiniglabs</span>
-              {copiedKey === "hero_npx" ? (
-                <Check className="w-3.5 h-3.5 text-emerald-700" />
-              ) : (
-                <Copy className="w-3.5 h-3.5 text-stone-400" />
-              )}
-            </button>
-
-            <button
-              onClick={() => onOpenPage("mcp")}
-              className="h-10 px-4 rounded-lg bg-white/70 hover:bg-[#EFEAE0] border border-[#D8D0C3] text-sm font-medium text-stone-700 transition cursor-pointer"
-            >
-              Connect AI Agents
+              <span>Check My PC</span>
+              <ArrowRight className="w-3 h-3" />
             </button>
           </div>
+        </div>
 
-          {/* Sculpted Platform + Commercial Guarantee Dock & AI Voice Model Hardware Nameplate */}
-          <div className="pt-2.5 flex flex-col items-center gap-3">
-            {/* Tier 1: Elevated Creator Platform & Monetization Dock */}
-            <div className="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white/95 border border-[#DFD8CA] shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_10px_26px_-18px_rgba(23,22,20,0.24)]">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-50 to-emerald-100/75 border border-emerald-200/90 text-[11.5px] font-semibold text-emerald-950 shadow-[0_1px_0_rgba(255,255,255,0.85)_inset] whitespace-nowrap">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                <span>100% Free &amp; Monetizable</span>
-              </span>
-
-              <span className="hidden md:block h-5 w-px bg-[#E5DEC9] mx-0.5" aria-hidden="true" />
-
-              {(
-                [
-                  { kind: "fb", label: "FB Reels" },
-                  { kind: "yt", label: "YT Shorts" },
-                  { kind: "tiktok", label: "TikTok" },
-                  { kind: "podcast", label: "Podcasts & Clients" },
-                ] as const
-              ).map((p) => (
-                <span
-                  key={p.kind}
-                  className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-xl bg-[#FAF8F4] hover:bg-white border border-[#E7E1D6] hover:border-[#CFC6B8] text-[11.5px] font-semibold text-[#171614] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] transition whitespace-nowrap"
-                >
-                  <PlatformEmblem kind={p.kind} size="sm" />
-                  <span>{p.label}</span>
-                </span>
-              ))}
+        {/* CENTERED EDITORIAL HERO SECTION (Vertically centered across full viewport fold on desktop) */}
+        <div className="flex-1 studio-draft-grid border-b border-[#E3DDD2] flex flex-col justify-between">
+          <div className="flex-1 flex flex-col items-center justify-center max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 text-center space-y-6">
+            <div className="inline-flex items-center justify-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-stone-600">
+              <span className="w-5 h-[1.5px] bg-[#C84B31]" />
+              <span>TinigLabs · Filipino &amp; Taglish AI Voice Studio</span>
+              <span className="w-5 h-[1.5px] bg-[#C84B31]" />
             </div>
 
-            {/* Tier 2: Smoked-Espresso Hardware Nameplate for the Open-Source AI Voice Model */}
-            <button
-              type="button"
-              onClick={() => onOpenPage("settings")}
-              title="Inspect local VoxCPM2 AI voice engine and GPU speed"
-              className="group inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pl-2.5 pr-3 py-2 rounded-2xl console-bezel border border-[#302D28] hover:border-[#C84B31]/75 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_14px_28px_-16px_rgba(23,22,20,0.48)] transition cursor-pointer max-w-full"
-            >
-              <span className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-[#2C2824] to-[#191715] border border-white/10 flex items-center justify-center shrink-0">
-                <Cpu className="w-4 h-4 text-[#E87A5D]" />
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#191715]" />
-              </span>
+            <h1 className="font-editorial text-[48px] sm:text-[64px] lg:text-[74px] leading-[0.96] tracking-[-0.025em] text-[#171614]">
+              Bringing Filipino voices
+              <br />
+              to life, with{" "}
+              <span className="italic text-[#C84B31]">feeling</span>.
+            </h1>
 
-              <div className="text-left leading-tight">
-                <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-stone-400">
-                  Open-Source AI Voice Model
+            <p className="text-[15px] sm:text-[16.5px] text-stone-600 leading-relaxed max-w-2xl mx-auto">
+              Create natural Filipino and Taglish voiceovers for{" "}
+              <strong className="font-semibold text-[#171614]">
+                Facebook Reels, YouTube Shorts, TikTok, podcasts, and client work
+              </strong>
+              . 100% free and safe to monetize commercially, running privately on your own computer
+              with zero subscriptions.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+              <button
+                onClick={() => onOpenStudio(selectedVoice?.id)}
+                className="btn-press h-10 px-5 rounded-lg bg-[#171614] hover:bg-[#2a2824] text-[#FAF8F4] text-sm font-medium flex items-center gap-2 shadow-xs transition cursor-pointer"
+              >
+                <span className="w-2 h-2 rounded-full bg-[#C84B31]" />
+                <span>Open Studio</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                onClick={() => copyText("hero_npx", "npx tiniglabs")}
+                className="btn-press h-10 px-4 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#D8D0C3] text-sm font-mono text-[#171614] flex items-center gap-2 transition cursor-pointer"
+                title="Copy npx install command"
+              >
+                <span className="text-stone-400">$</span>
+                <span>npx tiniglabs</span>
+                {copiedKey === "hero_npx" ? (
+                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                ) : (
+                  <Copy className="w-3.5 h-3.5 text-stone-400" />
+                )}
+              </button>
+
+              <button
+                onClick={() => onOpenPage("mcp")}
+                className="btn-press h-10 px-4 rounded-lg bg-white/80 hover:bg-[#EFEAE0] border border-[#D8D0C3] text-sm font-medium text-stone-700 transition cursor-pointer"
+              >
+                Connect AI Agents
+              </button>
+            </div>
+
+            {/* Sculpted Platform + Commercial Guarantee Dock & AI Voice Model Hardware Nameplate */}
+            <div className="pt-3 flex flex-col items-center gap-3.5">
+              {/* Tier 1: Elevated Creator Platform & Monetization Dock */}
+              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white/95 border border-[#DFD8CA] shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_10px_26px_-18px_rgba(23,22,20,0.24)]">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-50 to-emerald-100/75 border border-emerald-200/90 text-[11.5px] font-semibold text-emerald-950 shadow-[0_1px_0_rgba(255,255,255,0.85)_inset] whitespace-nowrap">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                  <span>100% Free &amp; Monetizable</span>
+                </span>
+
+                <span className="hidden md:block h-5 w-px bg-[#E5DEC9] mx-0.5" aria-hidden="true" />
+
+                {(
+                  [
+                    { kind: "fb", label: "FB Reels" },
+                    { kind: "yt", label: "YT Shorts" },
+                    { kind: "tiktok", label: "TikTok" },
+                    { kind: "podcast", label: "Podcasts & Clients" },
+                  ] as const
+                ).map((p) => (
+                  <span
+                    key={p.kind}
+                    className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-xl bg-[#FAF8F4] hover:bg-white border border-[#E7E1D6] hover:border-[#CFC6B8] text-[11.5px] font-semibold text-[#171614] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] transition whitespace-nowrap"
+                  >
+                    <PlatformEmblem kind={p.kind} size="sm" />
+                    <span>{p.label}</span>
+                  </span>
+                ))}
+              </div>
+
+              {/* Tier 2: Smoked-Espresso Hardware Nameplate for the Open-Source AI Voice Model */}
+              <button
+                type="button"
+                onClick={() => onOpenPage("settings")}
+                title="Inspect local VoxCPM2 AI voice engine and GPU speed"
+                className="group inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pl-2.5 pr-3 py-2 rounded-2xl console-bezel border border-[#302D28] hover:border-[#C84B31]/75 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_14px_28px_-16px_rgba(23,22,20,0.48)] transition cursor-pointer max-w-full"
+              >
+                <span className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-[#2C2824] to-[#191715] border border-white/10 flex items-center justify-center shrink-0">
+                  <Cpu className="w-4 h-4 text-[#E87A5D]" />
+                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#191715]" />
+                </span>
+
+                <div className="text-left leading-tight">
+                  <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-stone-400">
+                    Open-Source AI Voice Model
+                  </div>
+                  <div className="text-[13px] font-semibold text-[#FAF8F4] flex items-center gap-1.5 mt-0.5">
+                    <span>VoxCPM2</span>
+                    <span className="hidden sm:inline text-[11px] font-normal text-stone-400">
+                      · Local Neural TTS
+                    </span>
+                  </div>
                 </div>
-                <div className="text-[13px] font-semibold text-[#FAF8F4] flex items-center gap-1.5 mt-0.5">
-                  <span>VoxCPM2</span>
-                  <span className="hidden sm:inline text-[11px] font-normal text-stone-400">
-                    · Local Neural TTS
+
+                <span className="hidden sm:block h-6 w-px bg-white/10" aria-hidden="true" />
+
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <span className="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] font-mono font-medium text-[#F3EFE7] whitespace-nowrap">
+                    Studio HD Audio
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-[#A87C2D]/20 border border-[#A87C2D]/40 text-[10px] font-mono font-semibold text-[#F0D399] whitespace-nowrap">
+                    13 Filipino Voices
+                  </span>
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-mono font-semibold text-emerald-300 whitespace-nowrap">
+                    Apache-2.0 · Offline
                   </span>
                 </div>
-              </div>
 
-              <span className="hidden sm:block h-6 w-px bg-white/10" aria-hidden="true" />
+                <span className="w-6 h-6 rounded-lg bg-white/[0.08] group-hover:bg-[#C84B31] flex items-center justify-center transition shrink-0">
+                  <ArrowRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-white transition" />
+                </span>
+              </button>
+            </div>
+          </div>
 
-              <div className="flex flex-wrap items-center justify-center gap-1.5">
-                <span className="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] font-mono font-medium text-[#F3EFE7] whitespace-nowrap">
-                  Studio HD Audio
-                </span>
-                <span className="px-2 py-0.5 rounded-md bg-[#A87C2D]/20 border border-[#A87C2D]/40 text-[10px] font-mono font-semibold text-[#F0D399] whitespace-nowrap">
-                  13 Filipino Voices
-                </span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-mono font-semibold text-emerald-300 whitespace-nowrap">
-                  Apache-2.0 · Offline
-                </span>
-              </div>
-
-              <span className="w-6 h-6 rounded-lg bg-white/[0.08] group-hover:bg-[#C84B31] flex items-center justify-center transition shrink-0">
-                <ArrowRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-white transition" />
-              </span>
+          {/* Interactive Scroll-Down Cue anchored cleanly above the bottom player fold */}
+          <div className="pb-5 pt-1 flex justify-center px-4">
+            <button
+              type="button"
+              onClick={() =>
+                soundstageRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="group btn-press inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-[#171614] hover:text-[#FAF8F4] border border-[#DFD8CA] hover:border-[#171614] text-[11px] font-medium text-stone-600 shadow-2xs transition cursor-pointer"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31]" />
+              <span>Try all {orderedVoices.length || 13} Filipino voices below</span>
+              <ChevronDown className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#FAF8F4] group-hover:translate-y-0.5 transition-transform" />
             </button>
           </div>
         </div>
       </div>
 
       {/* MAIN CONTENT BODY */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-9 sm:py-12 space-y-12 sm:space-y-16">
+      <div
+        ref={soundstageRef}
+        className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-12 sm:space-y-16"
+      >
         {/* SIGNATURE CENTERPIECE: THE TINIGLABS SOUNDSTAGE CONSOLE */}
         <section className="surface-console rounded-2xl overflow-hidden">
           {/* Smoked-Espresso Hardware Console Bezel */}
