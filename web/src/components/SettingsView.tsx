@@ -109,24 +109,24 @@ export const SettingsView: React.FC<Props> = ({
         {health && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <StatusCard
-              title="llama-tts Binary"
+              title="Voice Engine"
               ok={health.llamaTts.found}
-              detail={health.llamaTts.found ? "ggml-org/llama.cpp" : "Missing (run setup)"}
+              detail={health.llamaTts.found ? "llama.cpp · Ready" : "Missing (run setup)"}
             />
             <StatusCard
-              title="VoxCPM2 Backbone"
+              title="VoxCPM2 Model"
               ok={health.model.found}
               detail={health.model.found ? `${health.model.sizeMb} MB GGUF` : "Missing"}
             />
             <StatusCard
-              title="Audio Codec mmproj"
+              title="Audio Codec"
               ok={health.mmproj.found}
-              detail={health.mmproj.found ? `${health.mmproj.sizeMb} MB BF16` : "Missing"}
+              detail={health.mmproj.found ? `${health.mmproj.sizeMb} MB HD` : "Missing"}
             />
             <StatusCard
-              title="FFmpeg + De-Esser"
+              title="Sound Polish"
               ok={health.ffmpeg.found && health.ffmpeg.hasDeesser}
-              detail={health.ffmpeg.hasDeesser ? "Native deesser OK" : "FFmpeg missing"}
+              detail={health.ffmpeg.hasDeesser ? "FFmpeg · Smooth S" : "FFmpeg missing"}
             />
           </div>
         )}
@@ -156,16 +156,31 @@ export const SettingsView: React.FC<Props> = ({
                   {selected && (
                     <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
                   )}
-                  <div className="flex items-center justify-between gap-1 text-[11px] font-mono">
-                    <span className="text-[#171614] font-semibold">Vulkan {dev.index}</span>
-                    <span className={dev.isDiscrete ? "text-emerald-700 font-semibold" : "text-stone-500"}>
+                  <div className="flex items-center justify-between gap-1.5 text-[11px] font-mono">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[#171614] font-semibold">
+                      Vulkan {dev.index}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-md border text-[10px] font-semibold ${
+                        dev.isDiscrete
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                          : "bg-[#FAF8F4] border-[#E3DDD2] text-stone-600"
+                      }`}
+                    >
                       {dev.isDiscrete ? "Discrete GPU" : "iGPU"}
                     </span>
                   </div>
-                  <div className="text-xs font-semibold text-[#171614] mt-1.5">{dev.name}</div>
+                  <div className="text-xs font-semibold text-[#171614] mt-2">{dev.name}</div>
                   {dev.vramTotalMb && (
-                    <div className="text-[11px] font-mono text-stone-500 mt-1">
-                      VRAM {dev.vramFreeMb ?? "?"} / {dev.vramTotalMb} MiB
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E7E1D6] text-[10.5px] font-mono text-stone-700">
+                        {(dev.vramTotalMb / 1024).toFixed(1)} GB VRAM
+                      </span>
+                      {dev.vramFreeMb !== undefined && (
+                        <span className="px-2 py-0.5 rounded-md bg-emerald-50/70 border border-emerald-200/80 text-[10.5px] font-mono text-emerald-800">
+                          {(dev.vramFreeMb / 1024).toFixed(1)} GB free
+                        </span>
+                      )}
                     </div>
                   )}
                 </button>
@@ -183,15 +198,24 @@ export const SettingsView: React.FC<Props> = ({
               {String(form.vkDevice ?? health?.activeVkDevice) === "cpu" && (
                 <span className="absolute top-0 inset-x-0 h-[2.5px] bg-[#C84B31]" />
               )}
-              <div className="flex items-center justify-between gap-1 text-[11px] font-mono">
-                <span className="text-[#171614] font-semibold">CPU Mode</span>
-                <span className="text-stone-500">Fallback</span>
+              <div className="flex items-center justify-between gap-1.5 text-[11px] font-mono">
+                <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[#171614] font-semibold">
+                  CPU Mode
+                </span>
+                <span className="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-[#8A6320] text-[10px] font-semibold">
+                  Fallback
+                </span>
               </div>
-              <div className="text-xs font-semibold text-[#171614] mt-1.5 leading-snug">
+              <div className="text-xs font-semibold text-[#171614] mt-2 leading-snug">
                 {health?.performance?.cpuModel || "System CPU"}
               </div>
-              <div className="text-[11px] font-mono text-stone-500 mt-1">
-                {health?.performance?.cpuCores || "?"} threads · {health?.performance?.ramTotalGb || "?"} GB RAM
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E7E1D6] text-[10.5px] font-mono text-stone-700">
+                  {health?.performance?.cpuCores || "?"} threads
+                </span>
+                <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E7E1D6] text-[10.5px] font-mono text-stone-700">
+                  {health?.performance?.ramTotalGb || "?"} GB RAM
+                </span>
               </div>
             </button>
           </div>
@@ -260,16 +284,27 @@ const StatusCard: React.FC<{ title: string; ok: boolean; detail: string }> = ({
   ok,
   detail,
 }) => (
-  <div className="rounded-xl surface-card p-3.5">
+  <div className="rounded-xl surface-card p-3.5 space-y-2">
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs font-semibold text-[#171614]">{title}</span>
-      {ok ? (
-        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-      ) : (
-        <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
-      )}
+      <span className="text-xs font-semibold text-[#171614] truncate">{title}</span>
+      <span
+        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold shrink-0 whitespace-nowrap ${
+          ok
+            ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+            : "bg-rose-50 border-rose-200 text-rose-700"
+        }`}
+      >
+        {ok ? (
+          <CheckCircle2 className="w-3 h-3 shrink-0" />
+        ) : (
+          <XCircle className="w-3 h-3 shrink-0" />
+        )}
+        {ok ? "Ready" : "Missing"}
+      </span>
     </div>
-    <div className="text-[11px] font-mono text-stone-500 mt-1.5 truncate">{detail}</div>
+    <span className="inline-block px-2 py-0.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-mono text-stone-600 max-w-full truncate">
+      {detail}
+    </span>
   </div>
 );
 

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Cpu,
@@ -11,6 +12,7 @@ import {
   Monitor,
   RefreshCw,
   Settings,
+  Sparkles,
   Timer,
   XCircle,
   Zap,
@@ -226,12 +228,18 @@ export const HardwareCheckModal: React.FC<Props> = ({
           id: "gpu",
           icon: Monitor,
           title: "Graphics Card (GPU)",
-          yours:
-            perf.accelerator === "cpu"
-              ? "Using CPU Mode"
-              : perf.acceleratorName,
-          minReq: "Optional (CPU works too)",
-          recReq: "Dedicated GPU (Vulkan / CUDA / Apple)",
+          primary: perf.accelerator === "cpu" ? "CPU Mode" : perf.acceleratorName,
+          subBadge:
+            perf.accelerator === "gpu"
+              ? "Dedicated GPU"
+              : perf.accelerator === "igpu"
+                ? "Integrated GPU"
+                : "CPU Fallback",
+          percent: perf.accelerator === "gpu" ? 100 : perf.accelerator === "igpu" ? 72 : 42,
+          minTag: "MIN",
+          minVal: "CPU Mode OK",
+          recTag: "BEST",
+          recVal: "Dedicated GPU",
           status:
             perf.accelerator === "gpu"
               ? ("great" as const)
@@ -249,11 +257,17 @@ export const HardwareCheckModal: React.FC<Props> = ({
           id: "vram",
           icon: Zap,
           title: "Video Memory (VRAM)",
-          yours: vramGb
-            ? `${vramGb} GB total (${vramFreeGb ?? vramGb} GB free)`
-            : `Uses System RAM (${perf.ramTotalGb} GB)`,
-          minReq: "Min 4 GB VRAM",
-          recReq: "Best 6 to 8 GB+ VRAM",
+          primary: vramGb ? `${vramGb} GB VRAM` : `${perf.ramTotalGb} GB Shared`,
+          subBadge: vramGb ? `${vramFreeGb ?? vramGb} GB free` : "System RAM",
+          percent: vramGb
+            ? Math.min(100, Math.max(20, Math.round((vramGb / 8) * 100)))
+            : perf.ramTotalGb >= 16
+              ? 68
+              : 45,
+          minTag: "MIN",
+          minVal: "4 GB VRAM",
+          recTag: "BEST",
+          recVal: "6 to 8 GB+",
           status: vramGb
             ? vramGb >= 6
               ? ("great" as const)
@@ -269,9 +283,13 @@ export const HardwareCheckModal: React.FC<Props> = ({
           id: "ram",
           icon: MemoryStick,
           title: "System RAM & CPU",
-          yours: `${perf.ramTotalGb} GB RAM · ${perf.cpuCores} threads`,
-          minReq: "Min 8 GB RAM",
-          recReq: "Best 16 GB+ RAM",
+          primary: `${perf.ramTotalGb} GB RAM`,
+          subBadge: `${perf.cpuCores} CPU threads`,
+          percent: Math.min(100, Math.max(20, Math.round((perf.ramTotalGb / 16) * 100))),
+          minTag: "MIN",
+          minVal: "8 GB RAM",
+          recTag: "BEST",
+          recVal: "16 GB+ RAM",
           status:
             perf.ramTotalGb >= 16
               ? ("great" as const)
@@ -284,14 +302,22 @@ export const HardwareCheckModal: React.FC<Props> = ({
           id: "engine",
           icon: HardDrive,
           title: "Open-Source VoxCPM2",
-          yours: ready ? "Installed & ready locally" : "Needs one-time setup",
-          minReq: "2.5 GB free disk space",
-          recReq: "VoxCPM2 + Sound Polish",
+          primary: ready ? "Installed Locally" : "One-Time Setup",
+          subBadge: ready ? "Sound Polish ON" : "Needs Setup",
+          percent: ready ? 100 : 35,
+          minTag: "DISK",
+          minVal: "2.5 GB Free",
+          recTag: "LICENSE",
+          recVal: "Apache-2.0",
           status: ready ? ("great" as const) : ("warn" as const),
           badge: ready ? "Ready" : "Setup",
         },
       ]
     : [];
+
+  const passedChecksCount = requirementCards.filter(
+    (c) => c.status === "great" || c.status === "ok",
+  ).length;
 
   return (
     <div
@@ -477,6 +503,9 @@ export const HardwareCheckModal: React.FC<Props> = ({
                     <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono text-stone-700 font-medium">
                       VoxCPM2 · 100% Free
                     </span>
+                    <span className="px-2 py-0.5 rounded-md bg-white border border-[#E3DDD2] text-[10px] font-mono text-stone-600 font-medium">
+                      Apache-2.0
+                    </span>
                   </div>
 
                   <h2 id="hw-check-title" className="font-editorial text-3xl text-[#171614] leading-tight">
@@ -496,17 +525,28 @@ export const HardwareCheckModal: React.FC<Props> = ({
               </div>
 
               {/* Your PC vs. Minimum & Recommended Requirements */}
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2 px-0.5">
                   <span className="text-[11px] font-mono uppercase tracking-[0.12em] font-semibold text-stone-600">
                     Your PC vs. System Requirements
                   </span>
-                  <span className="text-[11px] text-stone-500">
-                    Minimum vs. Recommended
-                  </span>
+                  {requirementCards.length > 0 && (
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[10.5px] font-mono font-semibold whitespace-nowrap ${
+                        passedChecksCount === requirementCards.length
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                          : "bg-amber-50 border-amber-200 text-[#8A6320]"
+                      }`}
+                    >
+                      <CheckCircle2 className="w-3 h-3 shrink-0" />
+                      <span>
+                        {passedChecksCount}/{requirementCards.length} Checks Passed
+                      </span>
+                    </span>
+                  )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {requirementCards.map((item) => {
                     const Icon = item.icon;
                     const badgeClass =
@@ -518,38 +558,72 @@ export const HardwareCheckModal: React.FC<Props> = ({
                             ? "bg-orange-50 border-orange-200 text-[#C84B31]"
                             : "bg-rose-50 border-rose-200 text-rose-700";
 
+                    const barClass =
+                      item.status === "great"
+                        ? "bg-emerald-600"
+                        : item.status === "ok"
+                          ? "bg-[#A87C2D]"
+                          : item.status === "warn"
+                            ? "bg-[#C84B31]"
+                            : "bg-rose-600";
+
                     return (
                       <div
                         key={item.id}
-                        className="p-3.5 rounded-xl bg-white border border-[#E3DDD2] space-y-2"
+                        className="p-3.5 rounded-xl bg-white border border-[#E3DDD2] flex flex-col justify-between gap-2.5"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="flex items-center gap-1.5 text-xs font-semibold text-[#171614]">
-                            <Icon className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
-                            <span>{item.title}</span>
-                          </span>
-                          <span
-                            className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold inline-flex items-center gap-1 shrink-0 ${badgeClass}`}
-                          >
-                            {item.status === "great" || item.status === "ok" ? (
-                              <Check className="w-2.5 h-2.5" />
-                            ) : item.status === "warn" ? (
-                              <AlertTriangle className="w-2.5 h-2.5" />
-                            ) : (
-                              <XCircle className="w-2.5 h-2.5" />
-                            )}
-                            {item.badge}
-                          </span>
+                        <div className="space-y-2.5">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-2 text-xs font-semibold text-[#171614] min-w-0">
+                              <span className="w-6 h-6 rounded-md bg-[#FAF8F4] border border-[#E7E1D6] flex items-center justify-center shrink-0">
+                                <Icon className="w-3.5 h-3.5 text-[#C84B31]" />
+                              </span>
+                              <span className="truncate">{item.title}</span>
+                            </span>
+                            <span
+                              className={`px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold inline-flex items-center gap-1 shrink-0 whitespace-nowrap ${badgeClass}`}
+                            >
+                              {item.status === "great" || item.status === "ok" ? (
+                                <Check className="w-2.5 h-2.5 shrink-0" />
+                              ) : item.status === "warn" ? (
+                                <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
+                              ) : (
+                                <XCircle className="w-2.5 h-2.5 shrink-0" />
+                              )}
+                              {item.badge}
+                            </span>
+                          </div>
+
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[13px] font-semibold text-[#171614] truncate">
+                              {item.primary}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono font-medium text-stone-700 shrink-0 whitespace-nowrap">
+                              {item.subBadge}
+                            </span>
+                          </div>
+
+                          <div className="h-1.5 w-full rounded-full bg-[#EFEAE0] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${barClass} transition-all duration-700`}
+                              style={{ width: `${item.percent}%` }}
+                            />
+                          </div>
                         </div>
 
-                        <div className="text-xs font-medium text-[#171614] leading-snug">
-                          {item.yours}
-                        </div>
-
-                        <div className="pt-1.5 border-t border-[#F0EBE1] flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] text-stone-500">
-                          <span>{item.minReq}</span>
-                          <span className="text-stone-300">·</span>
-                          <span>{item.recReq}</span>
+                        <div className="pt-2 border-t border-[#F0EBE1] flex flex-wrap items-center gap-1.5">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E7E1D6] text-[10px] font-medium text-stone-700 whitespace-nowrap">
+                            <span className="text-[9px] font-mono font-bold uppercase tracking-wide text-stone-400">
+                              {item.minTag}
+                            </span>
+                            <span>{item.minVal}</span>
+                          </span>
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#DFD8CA] text-[10px] font-medium text-[#171614] whitespace-nowrap">
+                            <span className="text-[9px] font-mono font-bold uppercase tracking-wide text-[#C84B31]">
+                              {item.recTag}
+                            </span>
+                            <span>{item.recVal}</span>
+                          </span>
                         </div>
                       </div>
                     );
@@ -559,35 +633,38 @@ export const HardwareCheckModal: React.FC<Props> = ({
 
               {/* Plain-English Speed Preview Strip */}
               {perf && (
-                <div className="rounded-xl bg-[#F3EFE7] border border-[#E3DDD2] p-3.5 grid grid-cols-3 gap-2 text-center">
-                  <div>
-                    <div className="text-[10px] text-stone-500 flex items-center justify-center gap-1">
-                      <Timer className="w-3 h-3 text-[#C84B31]" />
+                <div className="rounded-xl bg-[#F3EFE7] border border-[#E3DDD2] p-2.5 grid grid-cols-3 gap-2">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-center">
+                    <span className="text-[10px] font-medium text-stone-500 inline-flex items-center gap-1">
+                      <Timer className="w-3 h-3 text-[#C84B31] shrink-0" />
                       <span>15s Reel</span>
-                    </div>
-                    <div className="font-mono text-sm font-bold text-[#171614] mt-0.5">
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] font-mono text-xs font-bold text-[#171614] whitespace-nowrap">
                       {formatEtaDuration(perf.estimates.reel15sSec)}
-                    </div>
+                    </span>
                   </div>
-                  <div className="border-x border-[#E3DDD2]">
-                    <div className="text-[10px] text-stone-500">45s Story</div>
-                    <div className="font-mono text-sm font-bold text-[#171614] mt-0.5">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-center">
+                    <span className="text-[10px] font-medium text-stone-500">45s Story</span>
+                    <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] font-mono text-xs font-bold text-[#171614] whitespace-nowrap">
                       {formatEtaDuration(perf.estimates.reel45sSec)}
-                    </div>
+                    </span>
                   </div>
-                  <div>
-                    <div className="text-[10px] text-stone-500">Sound Polish</div>
-                    <div className="font-mono text-sm font-bold text-emerald-800 mt-0.5">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-2 flex flex-col items-center justify-center gap-1 text-center">
+                    <span className="text-[10px] font-medium text-stone-500 inline-flex items-center gap-1">
+                      <Sparkles className="w-3 h-3 text-emerald-700 shrink-0" />
+                      <span>Sound Polish</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-mono text-xs font-bold text-emerald-800 whitespace-nowrap">
                       Under 0.5s
-                    </div>
+                    </span>
                   </div>
                 </div>
               )}
 
-              <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
-                <Lock className="w-3 h-3 text-stone-400" />
-                <span>
-                  100% private. Everything runs on your own machine with zero subscriptions.
+              <div className="flex justify-center">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E7E1D6] text-[11px] text-stone-600">
+                  <Lock className="w-3 h-3 text-emerald-700 shrink-0" />
+                  <span>100% private · Runs locally on your PC · Zero subscriptions</span>
                 </span>
               </div>
             </div>
@@ -664,9 +741,20 @@ export const HardwareCheckModal: React.FC<Props> = ({
               </span>
             </label>
 
-            <span className="text-[11px] text-stone-500">
-              Re-open anytime via <strong className="font-medium text-stone-700">Check My PC</strong>
-            </span>
+            <div className="inline-flex items-center gap-1.5 text-[11px] text-stone-500">
+              <span>Re-open anytime in</span>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenSettings();
+                }}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[11px] font-semibold text-[#171614] transition cursor-pointer whitespace-nowrap shadow-2xs"
+              >
+                <span>Hardware &amp; GPU</span>
+                <ArrowUpRight className="w-3 h-3 shrink-0" />
+              </button>
+            </div>
           </div>
         </div>
       </div>
