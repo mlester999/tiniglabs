@@ -63,24 +63,34 @@ function checkBarClass(status: "great" | "ok" | "warn" | "fail"): string {
 }
 
 export const HardwareReadinessMini: React.FC<{
-  perf: SystemPerformanceProfile;
-  ready: boolean;
+  perf?: SystemPerformanceProfile | null;
+  ready?: boolean;
+  scanning?: boolean;
   onClick?: () => void;
   scriptAudioSec?: number;
-}> = ({ perf, ready, onClick, scriptAudioSec }) => {
-  const st = tierStyle(perf.tier);
-  const estRenderSec = scriptAudioSec ? Math.max(4, Math.round(scriptAudioSec * perf.estRtf)) : null;
-  const accelBadge =
-    perf.accelerator === "gpu" ? "GPU" : perf.accelerator === "igpu" ? "iGPU" : "CPU";
-  const shortTierBadge = !ready
-    ? "Setup"
-    : perf.tier === "fast"
-      ? "Fast GPU"
-      : perf.tier === "decent"
-        ? "Decent"
-        : perf.tier === "slow"
-          ? "CPU Mode"
-          : "Limited";
+}> = ({ perf, ready = false, scanning = false, onClick, scriptAudioSec }) => {
+  const isWaiting = scanning || !perf;
+  const st = tierStyle(perf?.tier ?? "fast");
+  const estRenderSec =
+    !isWaiting && perf && scriptAudioSec ? Math.max(4, Math.round(scriptAudioSec * perf.estRtf)) : null;
+  const accelBadge = isWaiting
+    ? "..."
+    : perf.accelerator === "gpu"
+      ? "GPU"
+      : perf.accelerator === "igpu"
+        ? "iGPU"
+        : "CPU";
+  const shortTierBadge = isWaiting
+    ? "Scanning..."
+    : !ready
+      ? "Setup"
+      : perf.tier === "fast"
+        ? "Fast GPU"
+        : perf.tier === "decent"
+          ? "Decent"
+          : perf.tier === "slow"
+            ? "CPU Mode"
+            : "Limited";
 
   return (
     <div
@@ -92,29 +102,49 @@ export const HardwareReadinessMini: React.FC<{
       <div className="flex items-center justify-between gap-2">
         <span
           className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[10px] font-mono font-semibold uppercase tracking-wide shrink-0 ${
-            ready ? st.badge : "bg-orange-50 border-orange-200 text-[#C84B31]"
+            isWaiting
+              ? "bg-[#F3EFE7] border-[#DDD5C7] text-stone-600"
+              : ready
+                ? st.badge
+                : "bg-orange-50 border-orange-200 text-[#C84B31]"
           }`}
         >
-          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ready ? st.dot : "bg-[#C84B31]"}`} />
+          <span
+            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+              isWaiting
+                ? "bg-[#C84B31] tally-live"
+                : ready
+                  ? st.dot
+                  : "bg-[#C84B31]"
+            }`}
+          />
           {shortTierBadge}
         </span>
         <span className="text-[11px] font-mono font-semibold text-[#171614] shrink-0">
-          {perf.score}
+          {isWaiting ? 0 : perf.score}
           <span className="text-stone-400 font-normal">/100</span>
         </span>
       </div>
 
       <div className="space-y-1.5">
-        <div className="h-1.5 w-full rounded-sm bg-[#EAE4D8] overflow-hidden">
-          <div
-            className={`h-full rounded-sm ${st.bar} transition-all duration-500`}
-            style={{ width: `${Math.max(8, perf.score)}%` }}
-          />
+        <div className="relative h-1.5 w-full rounded-sm bg-[#EAE4D8] overflow-hidden">
+          {isWaiting ? (
+            <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-[#C84B31]/65 to-transparent scan-beam" />
+          ) : (
+            <div
+              className={`h-full rounded-sm ${st.bar} transition-all duration-700`}
+              style={{ width: `${Math.max(8, perf.score)}%` }}
+            />
+          )}
         </div>
         <div className="flex items-center justify-between gap-1.5 text-[10px] text-stone-600">
           <span className="truncate flex items-center gap-1 font-medium">
             <Cpu className="w-3 h-3 shrink-0 text-stone-400" />
-            {perf.accelerator === "cpu" ? `CPU (${perf.cpuCores} Threads)` : perf.acceleratorName}
+            {isWaiting
+              ? "Analyzing GPU & RAM..."
+              : perf.accelerator === "cpu"
+                ? `CPU (${perf.cpuCores} Threads)`
+                : perf.acceleratorName}
           </span>
           <span className="px-1.5 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] font-mono text-[9.5px] font-semibold text-[#171614] shrink-0">
             {accelBadge}
@@ -139,7 +169,7 @@ export const HardwareReadinessMini: React.FC<{
             15s Reel Render
           </span>
           <span className="px-1.5 py-0.5 rounded bg-[#F3EFE7] font-mono font-semibold text-[#171614]">
-            {formatEtaDuration(perf.estimates.reel15sSec)}
+            {isWaiting ? "Waiting..." : formatEtaDuration(perf.estimates.reel15sSec)}
           </span>
         </div>
       )}

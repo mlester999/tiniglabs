@@ -24,6 +24,7 @@ interface Props {
   health: HardwareHealth | null;
   dontShowAgain: boolean;
   onToggleDontShowAgain: (next: boolean) => void;
+  onScanStateChange?: (scanning: boolean) => void;
   onRefreshHealth: (h: HardwareHealth) => void;
   onClose: () => void;
   onOpenStudio: () => void;
@@ -33,10 +34,30 @@ interface Props {
 type ProbePhase = "scanning" | "complete";
 
 const PROBE_STEPS = [
-  { id: "gpu", label: "Detecting Graphics Card (GPU)", icon: Monitor },
-  { id: "vram", label: "Measuring Video Memory (VRAM)", icon: Zap },
-  { id: "ram", label: "Checking System RAM & CPU", icon: MemoryStick },
-  { id: "engine", label: "Verifying Open-Source VoxCPM2 Engine", icon: HardDrive },
+  {
+    id: "gpu",
+    label: "Detecting Graphics Card (GPU)",
+    detail: "Checking Vulkan, CUDA, and integrated adapters",
+    icon: Monitor,
+  },
+  {
+    id: "vram",
+    label: "Measuring Video Memory (VRAM)",
+    detail: "Checking total and available video memory",
+    icon: Zap,
+  },
+  {
+    id: "ram",
+    label: "Checking System RAM & CPU",
+    detail: "Measuring memory capacity and CPU threads",
+    icon: MemoryStick,
+  },
+  {
+    id: "engine",
+    label: "Verifying Open-Source VoxCPM2 Engine",
+    detail: "Checking local voice weights and Sound Polish",
+    icon: HardDrive,
+  },
 ];
 
 export const HardwareCheckModal: React.FC<Props> = ({
@@ -44,6 +65,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
   health,
   dontShowAgain,
   onToggleDontShowAgain,
+  onScanStateChange,
   onRefreshHealth,
   onClose,
   onOpenStudio,
@@ -51,6 +73,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
 }) => {
   const [phase, setPhase] = useState<ProbePhase>("scanning");
   const [activeProbe, setActiveProbe] = useState(0);
+  const [scanPercent, setScanPercent] = useState(0);
   const [displayScore, setDisplayScore] = useState(0);
   const [scanId, setScanId] = useState(0);
   const [localHealth, setLocalHealth] = useState<HardwareHealth | null>(health);
@@ -71,9 +94,13 @@ export const HardwareCheckModal: React.FC<Props> = ({
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
+    let rafId = 0;
+
     setPhase("scanning");
     setActiveProbe(0);
+    setScanPercent(0);
     setDisplayScore(0);
+    onScanStateChange?.(true);
 
     // Fetch real local hardware health from backend immediately
     api
@@ -86,22 +113,48 @@ export const HardwareCheckModal: React.FC<Props> = ({
       })
       .catch(() => {});
 
-    const timers: number[] = [];
-    timers.push(window.setTimeout(() => !cancelled && setActiveProbe(1), 420));
-    timers.push(window.setTimeout(() => !cancelled && setActiveProbe(2), 880));
-    timers.push(window.setTimeout(() => !cancelled && setActiveProbe(3), 1320));
-    timers.push(
-      window.setTimeout(() => {
-        if (!cancelled) {
-          setActiveProbe(4);
-          setPhase("complete");
-        }
-      }, 1780),
-    );
+    // Randomize live hardware check duration between 5.2s and 9.5s (5-10s range)
+    const totalMs = 5200 + Math.floor(Math.random() * 4300);
+    const w1 = 0.22 + Math.random() * 0.08; // ~22-30%
+    const w2 = w1 + 0.22 + Math.random() * 0.08; // ~46-60%
+    const w3 = w2 + 0.2 + Math.random() * 0.08; // ~70-84%
+    const startTime = performance.now();
+    let lastPct = -1;
+    let lastProbe = -1;
+
+    const tick = (now: number) => {
+      if (cancelled) return;
+      const elapsed = now - startTime;
+      const ratio = Math.min(1, elapsed / totalMs);
+
+      // Gentle smooth progression so it feels like a real multi-stage hardware probe
+      const smooth = ratio < 1 ? Math.min(99, Math.round(ratio * 100)) : 100;
+      if (smooth !== lastPct) {
+        lastPct = smooth;
+        setScanPercent(smooth);
+      }
+
+      const nextProbe =
+        ratio < w1 ? 0 : ratio < w2 ? 1 : ratio < w3 ? 2 : ratio < 1 ? 3 : 4;
+      if (nextProbe !== lastProbe) {
+        lastProbe = nextProbe;
+        setActiveProbe(nextProbe);
+      }
+
+      if (ratio >= 1) {
+        setPhase("complete");
+        onScanStateChange?.(false);
+        return;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
 
     return () => {
       cancelled = true;
-      timers.forEach((t) => window.clearTimeout(t));
+      cancelAnimationFrame(rafId);
     };
   }, [open, scanId]);
 
@@ -326,9 +379,16 @@ export const HardwareCheckModal: React.FC<Props> = ({
                                 : "text-stone-400"
                           }`}
                         />
-                        <span className="text-xs font-medium text-[#171614] truncate">
-                          {p.label}
-                        </span>
+                        <div className="min-w-0">
+                          <div className="text-xs font-medium text-[#171614] truncate">
+                            {p.label}
+                          </div>
+                          {current && (
+                            <div className="text-[10.5px] text-stone-500 truncate mt-0.5">
+                              {p.detail}...
+                            </div>
+                          )}
+                        </div>
                       </div>
                       <span className="relative z-10 shrink-0">
                         {done ? (
@@ -347,14 +407,18 @@ export const HardwareCheckModal: React.FC<Props> = ({
               </div>
 
               {/* Overall Progress Bar */}
-              <div className="max-w-lg mx-auto space-y-1.5">
-                <div className="h-1.5 w-full rounded-full bg-[#E5DEC9] overflow-hidden">
+              <div className="max-w-lg mx-auto space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-mono text-stone-500">
+                  <span>Analyzing local hardware...</span>
+                  <span className="font-semibold text-[#171614]">{scanPercent}%</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-[#E5DEC9] overflow-hidden">
                   <div
-                    className="h-full rounded-full bg-[#C84B31] transition-all duration-400"
-                    style={{ width: `${Math.min(100, Math.max(15, (activeProbe + 1) * 24))}%` }}
+                    className="h-full rounded-full bg-[#C84B31] transition-[width] duration-150"
+                    style={{ width: `${Math.max(3, scanPercent)}%` }}
                   />
                 </div>
-                <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-500">
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-stone-500 pt-0.5">
                   <Lock className="w-3 h-3 text-stone-400" />
                   <span>100% private local check. No permissions or cloud upload needed.</span>
                 </div>

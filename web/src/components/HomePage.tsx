@@ -33,6 +33,7 @@ interface Props {
   voices: VoiceProfile[];
   templates: ScriptTemplate[];
   health: HardwareHealth | null;
+  hardwareScanning?: boolean;
   integrations: IntegrationSnippets | null;
   playback: ActivePlayback;
   onOpenStudio: (voiceId?: string, initialScript?: string) => void;
@@ -83,6 +84,7 @@ export const HomePage: React.FC<Props> = ({
   voices,
   templates,
   health,
+  hardwareScanning = false,
   integrations,
   playback,
   onOpenStudio,
@@ -253,13 +255,22 @@ export const HomePage: React.FC<Props> = ({
           <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 font-mono text-[10px] font-semibold text-[#C84B31] shrink-0">
             100% Free
           </span>
-          {perf && (
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700 truncate">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
-              <span className="truncate">{perf.acceleratorName}</span>
+          {hardwareScanning ? (
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E3DDD2] text-[10.5px] font-mono text-stone-600 truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live shrink-0" />
+              <span className="truncate">Analyzing hardware...</span>
               <span className="text-stone-400">·</span>
-              <span className="font-semibold text-[#171614]">{perf.score}/100</span>
+              <span className="font-semibold text-[#171614]">0/100</span>
             </span>
+          ) : (
+            perf && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700 truncate">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0" />
+                <span className="truncate">{perf.acceleratorName}</span>
+                <span className="text-stone-400">·</span>
+                <span className="font-semibold text-[#171614]">{perf.score}/100</span>
+              </span>
+            )
           )}
         </div>
 

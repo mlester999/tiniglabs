@@ -97,6 +97,13 @@ export const App: React.FC = () => {
       return true;
     }
   });
+  const [hardwareScanning, setHardwareScanning] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(HIDE_HARDWARE_CHECK_KEY) !== "1";
+    } catch {
+      return true;
+    }
+  });
   const [health, setHealth] = useState<HardwareHealth | null>(null);
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [voices, setVoices] = useState<VoiceProfile[]>([]);
@@ -234,8 +241,14 @@ export const App: React.FC = () => {
     }
   }, []);
 
+  const openHardwareModal = useCallback(() => {
+    setHardwareScanning(true);
+    setHardwareModalOpen(true);
+  }, []);
+
   const closeHardwareModal = useCallback(() => {
     setHardwareModalOpen(false);
+    setHardwareScanning(false);
   }, []);
 
   const handlePlayTrack = (
@@ -390,17 +403,12 @@ export const App: React.FC = () => {
       </div>
 
       <div className="space-y-2.5">
-        {health?.performance ? (
-          <HardwareReadinessMini
-            perf={health.performance}
-            ready={health.ready}
-            onClick={() => navigate("settings")}
-          />
-        ) : (
-          <div className="p-3 rounded-xl surface-card text-[11px] font-mono text-stone-500">
-            Checking hardware...
-          </div>
-        )}
+        <HardwareReadinessMini
+          perf={health?.performance}
+          ready={health?.ready}
+          scanning={hardwareScanning}
+          onClick={() => navigate("settings")}
+        />
 
         <div className="px-1 flex items-center justify-between text-[10px] font-mono text-stone-500">
           <span>Apache-2.0 · v1.0</span>
@@ -440,13 +448,17 @@ export const App: React.FC = () => {
           <span className="text-xs font-medium text-stone-500 truncate">{activeNav.label}</span>
         </div>
 
-        {health?.performance && (
+        {(hardwareScanning || health?.performance) && (
           <button
             onClick={() => navigate("settings")}
             className="text-[11px] font-mono text-[#171614] bg-[#F3EFE7] border border-[#DDD5C7] rounded-md px-2 py-1 flex items-center gap-1.5 shrink-0 cursor-pointer"
           >
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
-            <span>{health.performance.score}/100</span>
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                hardwareScanning ? "bg-[#C84B31] tally-live" : "bg-emerald-600"
+              }`}
+            />
+            <span>{hardwareScanning ? "0/100" : `${health?.performance.score ?? 0}/100`}</span>
           </button>
         )}
       </header>
@@ -523,6 +535,7 @@ export const App: React.FC = () => {
                 voices={voices}
                 templates={templates}
                 health={health}
+                hardwareScanning={hardwareScanning}
                 integrations={integrations}
                 onOpenStudio={handleOpenStudioWith}
                 onLoadTemplate={(tpl) => {
@@ -534,7 +547,7 @@ export const App: React.FC = () => {
                   navigate("studio");
                 }}
                 onOpenPage={(p) => navigate(p)}
-                onOpenHardwareCheck={() => setHardwareModalOpen(true)}
+                onOpenHardwareCheck={openHardwareModal}
                 playback={playback}
                 onPlayTrack={handlePlayTrack}
                 onRenderComplete={handleRenderComplete}
@@ -587,7 +600,7 @@ export const App: React.FC = () => {
               <SettingsView
                 health={health}
                 config={config}
-                onRunHardwareCheck={() => setHardwareModalOpen(true)}
+                onRunHardwareCheck={openHardwareModal}
                 onUpdated={({ health: h, config: c }) => {
                   setHealth(h);
                   setConfig(c);
@@ -613,6 +626,7 @@ export const App: React.FC = () => {
         health={health}
         dontShowAgain={dontShowHardwareCheck}
         onToggleDontShowAgain={handleToggleDontShowHardwareCheck}
+        onScanStateChange={setHardwareScanning}
         onRefreshHealth={setHealth}
         onClose={closeHardwareModal}
         onOpenStudio={() => navigate("studio")}
