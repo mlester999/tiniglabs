@@ -315,13 +315,6 @@ export const HomePage: React.FC<Props> = ({
             <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
             Local Studio
           </span>
-          <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 font-mono text-[10px] font-semibold text-[#C84B31] shrink-0">
-            100% Free
-          </span>
-          <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-mono text-[10px] font-semibold text-emerald-800 shrink-0">
-            <ShieldCheck className="w-3 h-3 text-emerald-700 shrink-0" />
-            <span>Commercial &amp; Monetization Safe</span>
-          </span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
