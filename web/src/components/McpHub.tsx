@@ -12,13 +12,14 @@ import {
   ShieldCheck,
   Terminal,
 } from "lucide-react";
+import { AgentBrandLogo, type AgentBrandId } from "./StudioVisualizer";
 import type { IntegrationSnippets } from "../types";
 
 interface Props {
   integrations: IntegrationSnippets | null;
 }
 
-type AgentId = "claude" | "codex" | "antigravity" | "cursor" | "other" | "cli";
+type AgentId = AgentBrandId;
 
 function timeAgo(iso: string): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
@@ -27,83 +28,6 @@ function timeAgo(iso: string): string {
   if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
   return `${Math.floor(diffSec / 86400)}d ago`;
 }
-
-const AgentBrandIcon: React.FC<{ id: AgentId; active?: boolean }> = ({ id, active }) => {
-  if (id === "claude") {
-    return (
-      <span className="w-8 h-8 rounded-lg bg-[#F5EBE4] border border-[#E7CFC0] flex items-center justify-center shrink-0">
-        <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#D97757]" fill="none">
-          <path
-            d="M12 2.5v19M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M7.2 3.8l9.6 16.4M16.8 3.8l-9.6 16.4"
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-          />
-        </svg>
-      </span>
-    );
-  }
-  if (id === "codex") {
-    return (
-      <span
-        className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${
-          active ? "bg-[#171614] border-[#171614] text-[#FAF8F4]" : "bg-white border-[#DFD8CA] text-[#171614]"
-        }`}
-      >
-        <svg viewBox="0 0 24 24" className="w-4 h-4" fill="none">
-          <path
-            d="M12 3.2a4.4 4.4 0 0 1 3.8 2.2 4.4 4.4 0 0 1 3.6 5.9 4.4 4.4 0 0 1-1.9 6.7 4.4 4.4 0 0 1-5.5 2.8 4.4 4.4 0 0 1-3.8-2.2 4.4 4.4 0 0 1-3.6-5.9 4.4 4.4 0 0 1 1.9-6.7A4.4 4.4 0 0 1 12 3.2z"
-            stroke="currentColor"
-            strokeWidth="1.75"
-          />
-          <circle cx="12" cy="12" r="2.7" stroke="currentColor" strokeWidth="1.75" />
-        </svg>
-      </span>
-    );
-  }
-  if (id === "antigravity") {
-    return (
-      <span className="w-8 h-8 rounded-lg bg-[#FAF2ED] border border-[#E8CEC2] flex items-center justify-center shrink-0">
-        <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#C84B31]" fill="none">
-          <path
-            d="M5.5 18.5L12 4.8l6.5 13.7M8.3 14.5h7.4"
-            stroke="currentColor"
-            strokeWidth="2.1"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-      </span>
-    );
-  }
-  if (id === "cursor") {
-    return (
-      <span className="w-8 h-8 rounded-lg bg-[#EFECE5] border border-[#DBD4C6] flex items-center justify-center shrink-0">
-        <svg viewBox="0 0 24 24" className="w-4 h-4 text-[#171614]" fill="none">
-          <path
-            d="M12 3l8 4.6v8.8L12 21l-8-4.6V7.6L12 3z"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinejoin="round"
-          />
-          <path d="M12 12l8-4.4M12 12v9M12 12L4 7.6" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
-      </span>
-    );
-  }
-  if (id === "cli") {
-    return (
-      <span className="w-8 h-8 rounded-lg bg-[#171614] text-[#FAF8F4] flex items-center justify-center shrink-0 font-mono text-[11px] font-bold">
-        &gt;_
-      </span>
-    );
-  }
-  return (
-    <span className="w-8 h-8 rounded-lg bg-white border border-[#DFD8CA] text-stone-700 flex items-center justify-center shrink-0">
-      <Bot className="w-4 h-4" />
-    </span>
-  );
-};
 
 const AGENTS: Array<{
   id: AgentId;
@@ -324,7 +248,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                   {active && (
                     <span className="hidden md:block absolute left-0 inset-y-2 w-[2.5px] rounded-r bg-[#C84B31]" />
                   )}
-                  <AgentBrandIcon id={ag.id} active={active} />
+                  <AgentBrandLogo id={ag.id} size="md" />
                   <div className="min-w-0">
                     <div className="text-xs font-semibold whitespace-nowrap md:truncate">{ag.name}</div>
                     <div className="text-[11px] text-stone-500 hidden md:block truncate">{ag.subtitle}</div>

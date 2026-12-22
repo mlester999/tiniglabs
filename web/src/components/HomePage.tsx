@@ -19,7 +19,14 @@ import {
   Timer,
 } from "lucide-react";
 import { api } from "../api";
-import { DeEsserCurveSvg, PhFlagBadge, PlatformEmblem, VoicePlate } from "./StudioVisualizer";
+import {
+  AgentBrandLogo,
+  DeEsserCurveSvg,
+  GitHubLogo,
+  PhFlagBadge,
+  PlatformEmblem,
+  VoicePlate,
+} from "./StudioVisualizer";
 import type {
   HardwareHealth,
   IntegrationSnippets,
@@ -920,13 +927,16 @@ export const HomePage: React.FC<Props> = ({
                           key={ag.id}
                           type="button"
                           onClick={() => setHomeAgent(ag.id)}
-                          className={`px-3 py-2.5 rounded-xl border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+                          className={`px-2.5 py-2 rounded-xl border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
                             active
                               ? "bg-[#171614] border-[#171614] text-[#FAF8F4] shadow-2xs"
                               : "bg-[#FAF8F4] hover:bg-white border-[#E3DDD2] text-[#171614]"
                           }`}
                         >
-                          <span className="truncate">{ag.name}</span>
+                          <span className="flex items-center gap-2 min-w-0">
+                            <AgentBrandLogo id={ag.id} size="sm" inverted={active} />
+                            <span className="truncate">{ag.name}</span>
+                          </span>
                           <span
                             className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                               active ? "bg-[#C84B31]" : "bg-stone-300"
@@ -1282,8 +1292,9 @@ export const HomePage: React.FC<Props> = ({
                   href="https://github.com/mlester999/tiniglabs"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-semibold text-[#171614] hover:text-[#C84B31] flex items-center gap-1 transition"
+                  className="text-xs font-semibold text-[#171614] hover:text-[#C84B31] inline-flex items-center gap-1.5 transition"
                 >
+                  <GitHubLogo className="w-3.5 h-3.5" />
                   <span>View on GitHub</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>

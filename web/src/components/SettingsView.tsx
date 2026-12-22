@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { api } from "../api";
 import { HardwareBenchmarkDeck } from "./HardwareMeter";
+import { GitHubLogo } from "./StudioVisualizer";
 import type { AppConfig, HardwareHealth } from "../types";
 
 interface Props {
@@ -269,9 +270,10 @@ export const SettingsView: React.FC<Props> = ({
             href="https://github.com/mlester999/tiniglabs"
             target="_blank"
             rel="noreferrer"
-            className="text-xs font-mono font-semibold text-[#171614] hover:text-[#C84B31] shrink-0 underline underline-offset-2 transition self-start sm:self-center"
+            className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#171614] hover:text-[#C84B31] shrink-0 underline underline-offset-2 transition self-start sm:self-center"
           >
-            GitHub ↗
+            <GitHubLogo className="w-3.5 h-3.5" />
+            <span>GitHub ↗</span>
           </a>
         </div>
       </div>

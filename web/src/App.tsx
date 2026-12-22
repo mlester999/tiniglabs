@@ -20,6 +20,7 @@ import { VoiceLibrary } from "./components/VoiceLibrary";
 import { RenderHistory } from "./components/RenderHistory";
 import { McpHub } from "./components/McpHub";
 import { SettingsView } from "./components/SettingsView";
+import { GitHubLogo } from "./components/StudioVisualizer";
 import {
   WaveformPlayer,
   type ActivePlayback,
@@ -452,9 +453,10 @@ export const App: React.FC = () => {
             href="https://github.com/mlester999/tiniglabs"
             target="_blank"
             rel="noreferrer"
-            className="hover:text-[#C84B31] transition"
+            className="inline-flex items-center gap-1.5 text-stone-600 hover:text-[#171614] font-medium transition"
           >
-            GitHub ↗
+            <GitHubLogo className="w-3.5 h-3.5" />
+            <span>GitHub</span>
           </a>
         </div>
       </div>
