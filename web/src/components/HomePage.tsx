@@ -12,6 +12,7 @@ import {
   Loader2,
   Pause,
   Play,
+  ShieldCheck,
   Sliders,
   Square,
   Terminal,
@@ -255,6 +256,10 @@ export const HomePage: React.FC<Props> = ({
           <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 font-mono text-[10px] font-semibold text-[#C84B31] shrink-0">
             100% Free
           </span>
+          <span className="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 font-mono text-[10px] font-semibold text-emerald-800 shrink-0">
+            <ShieldCheck className="w-3 h-3 text-emerald-700 shrink-0" />
+            <span>Commercial &amp; Monetization Safe</span>
+          </span>
           {hardwareScanning ? (
             <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/80 border border-[#E3DDD2] text-[10.5px] font-mono text-stone-600 truncate">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live shrink-0" />
@@ -300,8 +305,11 @@ export const HomePage: React.FC<Props> = ({
           </h1>
 
           <p className="text-[15px] sm:text-base text-stone-600 leading-relaxed max-w-2xl mx-auto">
-            Create natural Filipino and Taglish voiceovers for Facebook Reels, YouTube, podcasts,
-            and AI coding agents. 100% free and open-source, running privately on your own computer
+            Create natural Filipino and Taglish voiceovers for{" "}
+            <strong className="font-semibold text-[#171614]">
+              Facebook Reels, YouTube Shorts, TikTok, podcasts, and client work
+            </strong>
+            . 100% free and safe to monetize commercially, running privately on your own computer
             with zero subscriptions.
           </p>
 
@@ -338,14 +346,18 @@ export const HomePage: React.FC<Props> = ({
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-1.5 pt-2">
+            <span className="px-2.5 py-1 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[11px] font-semibold text-[#C84B31]">
+              100% Free · Zero Subscriptions
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-900 inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span>Commercial &amp; Monetization Safe</span>
+            </span>
+            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
+              FB Reels · YT Shorts · TikTok
+            </span>
             <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
               13 Filipino Voices
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
-              Studio HD Audio
-            </span>
-            <span className="px-2.5 py-1 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[11px] font-semibold text-[#C84B31]">
-              100% Free · Runs Locally
             </span>
             <button
               onClick={() => onOpenPage("settings")}
@@ -705,6 +717,11 @@ export const HomePage: React.FC<Props> = ({
                       <Clapperboard className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
                       <span>Open Full Director Studio</span>
                     </button>
+
+                    <div className="rounded-lg bg-emerald-50/80 border border-emerald-200/80 px-3 py-1.5 flex items-center justify-center gap-1.5 text-[11px] font-medium text-emerald-900 text-center">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                      <span>100% free to monetize on FB Reels, YT Shorts &amp; TikTok</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -815,6 +832,52 @@ export const HomePage: React.FC<Props> = ({
               </div>
             </div>
           )}
+        </section>
+
+        {/* 100% FREE & COMMERCIAL MONETIZATION GUARANTEE BANNER */}
+        <section className="rounded-2xl bg-gradient-to-br from-white via-[#FAF8F4] to-emerald-50/55 border border-emerald-200/90 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-2xs">
+          <div className="space-y-2.5 max-w-xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-mono font-semibold uppercase tracking-wide text-emerald-900">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>Commercial &amp; Monetization Safe</span>
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10.5px] font-mono font-semibold text-[#C84B31]">
+                100% Free · Apache-2.0
+              </span>
+            </div>
+
+            <h2 className="font-editorial text-3xl sm:text-[34px] leading-tight text-[#171614]">
+              Free to monetize everywhere you publish.
+            </h2>
+
+            <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
+              Keep 100% of your ad revenue and client fees with{" "}
+              <strong className="font-semibold text-[#171614]">
+                zero monthly subscriptions, zero royalties, and zero watermarks
+              </strong>
+              . Every built-in Filipino voice is 100% synthetic and cleared for commercial use.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 shrink-0">
+            {[
+              "Facebook Reels",
+              "YouTube & Shorts",
+              "TikTok & Ads",
+              "Podcasts & Audio",
+              "Client Projects",
+              "No Watermarks",
+            ].map((item) => (
+              <div
+                key={item}
+                className="px-3 py-2 rounded-xl bg-white border border-emerald-200/80 text-xs font-semibold text-[#171614] inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs"
+              >
+                <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                <span>{item}</span>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* ASYMMETRIC STUDIO MONOGRAPH SHOWCASE */}

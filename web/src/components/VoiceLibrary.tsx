@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
-import { Check, Mic, Pause, Play, Plus, Trash2, Upload, Wand2 } from "lucide-react";
+import { Check, Mic, Pause, Play, Plus, ShieldCheck, Trash2, Upload, Wand2 } from "lucide-react";
 import { api } from "../api";
 import { VoiceSignatureWave } from "./HardwareMeter";
 import { VoicePlate } from "./StudioVisualizer";
@@ -153,41 +153,57 @@ export const VoiceLibrary: React.FC<Props> = ({
   return (
     <div className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-7 bg-[#FAF8F4]">
       <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E3DDD2] pb-5">
-          <div>
-            <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B31] font-semibold">
-              100% Free · Commercial-Safe · Powered by VoxCPM2
+        <div className="border-b border-[#E3DDD2] pb-5 space-y-3">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B31] font-semibold">
+                100% Free · Commercial &amp; Monetization Safe · AI Voice Model: VoxCPM2
+              </div>
+              <h1 className="font-editorial text-3xl sm:text-4xl text-[#171614]">
+                Voice Cast
+              </h1>
+              <p className="text-xs sm:text-sm text-stone-600 max-w-2xl">
+                13 synthetic Filipino voice actors cleared for monetized Facebook Reels, YouTube Shorts,
+                TikTok, podcasts, and client work, plus custom Voice Design and Cloning.
+              </p>
             </div>
-            <h1 className="font-editorial text-3xl sm:text-4xl text-[#171614] mt-1">
-              Voice Cast
-            </h1>
-            <p className="text-xs sm:text-sm text-stone-600 mt-1">
-              13 Filipino voice actors ready for Reels, YouTube, and podcasts, plus custom Voice Design and Cloning.
-            </p>
+
+            <div className="flex items-center bg-[#EFEAE0] border border-[#E3DDD2] rounded-lg p-1 self-start md:self-auto shrink-0 overflow-x-auto max-w-full">
+              {[
+                { id: "browse", label: `Cast (${voices.length})`, icon: Mic },
+                { id: "design", label: "Voice Design", icon: Wand2 },
+                { id: "upload", label: "Clone Own", icon: Upload },
+              ].map((t) => {
+                const Icon = t.icon;
+                return (
+                  <button
+                    key={t.id}
+                    onClick={() => setTab(t.id as typeof tab)}
+                    className={`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
+                      tab === t.id
+                        ? "bg-white text-[#171614] shadow-2xs"
+                        : "text-stone-600 hover:text-[#171614]"
+                    }`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex items-center bg-[#EFEAE0] border border-[#E3DDD2] rounded-lg p-1 self-start sm:self-auto overflow-x-auto max-w-full">
-            {[
-              { id: "browse", label: `Cast (${voices.length})`, icon: Mic },
-              { id: "design", label: "Voice Design", icon: Wand2 },
-              { id: "upload", label: "Clone Own", icon: Upload },
-            ].map((t) => {
-              const Icon = t.icon;
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id as typeof tab)}
-                  className={`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
-                    tab === t.id
-                      ? "bg-white text-[#171614] shadow-2xs"
-                      : "text-stone-600 hover:text-[#171614]"
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  {t.label}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-900">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+              <span>Free for Commercial Use &amp; Monetization</span>
+            </span>
+            <span className="px-2.5 py-0.5 rounded-md bg-white border border-[#E3DDD2] text-[11px] font-medium text-stone-700">
+              FB Reels · YT Shorts · TikTok · Client Work
+            </span>
+            <span className="px-2.5 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[11px] font-semibold text-[#C84B31]">
+              Zero Subscriptions or Watermarks
+            </span>
           </div>
         </div>
 

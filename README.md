@@ -1,13 +1,13 @@
 # TinigLabs
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-171614.svg)](LICENSE)
-[![100% Free & Local](https://img.shields.io/badge/Price-100%25%20Free%20%26%20Local-C84B31.svg)](https://github.com/mlester999/tiniglabs)
+[![100% Free & Commercial Safe](https://img.shields.io/badge/Commercial_Use-100%25_Free_%26_Monetizable-047857.svg)](https://github.com/mlester999/tiniglabs)
 [![48 kHz VoxCPM2](https://img.shields.io/badge/Audio-48%20kHz%20WAV%20%26%20MP3-A87C2D.svg)](#meet-the-13-filipino-voice-talents)
 [![MCP Ready](https://img.shields.io/badge/MCP-Claude%20%7C%20Codex%20%7C%20Cursor-2B211B.svg)](#connect-to-ai-coding-agents-claude-code-codex-antigravity--cursor)
 
-**100% free, open-source Filipino & Taglish 48 kHz AI Voice Studio that runs directly on your own computer.**
+**100% free, open-source, commercial-safe Filipino & Taglish 48 kHz AI Voice Studio that runs directly on your own computer.**
 
-No monthly subscriptions. No cloud API keys. No per-character limits. Built for Filipino Facebook Reels storytellers, YouTube commentary creators, podcasters, and AI coding agents (**Claude Code, OpenAI Codex, Antigravity, and Cursor**).
+No monthly subscriptions. No cloud API keys. No watermarks or royalties. **100% cleared to monetize commercially** on **Facebook Reels, YouTube Shorts, TikTok, podcasts, ads, and client work**, plus native MCP support for **Claude Code, OpenAI Codex, Antigravity, and Cursor**.
 
 ![TinigLabs Homepage and Talent Patchbay](docs/home.png)
 
