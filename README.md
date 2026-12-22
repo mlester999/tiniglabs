@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.npmjs.com/package/tiniglabs"><img src="https://img.shields.io/npm/v/tiniglabs?color=C84B31&label=npm" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-171614.svg" alt="License: Apache-2.0" /></a>
   <a href="https://github.com/mlester999/tiniglabs"><img src="https://img.shields.io/badge/Commercial_Use-100%25_Free_%26_Monetizable-047857.svg" alt="100% Free and Monetizable" /></a>
   <a href="#meet-the-13-filipino-voices"><img src="https://img.shields.io/badge/Audio-Studio_HD_WAV_%26_MP3-A87C2D.svg" alt="Studio HD Audio" /></a>
@@ -90,11 +91,19 @@ If you don't already have **Node.js** and **FFmpeg** installed, install both onc
 
 ---
 
-## Quick Start (3 Minutes)
+## Quick Start (1 Command via `npx`)
 
-### Option 1: Install from GitHub (Recommended)
+### Option 1: Launch Directly with `npx` (Fastest)
 
 Open PowerShell (Windows) or Terminal (macOS/Linux) and run:
+
+```bash
+npx tiniglabs --open
+```
+
+Your browser will open **`http://127.0.0.1:4800`** automatically. On your first visit, click **Download Engine & Model (3.6 GB)** inside the Web UI (or run `npx tiniglabs setup` in your terminal once).
+
+### Option 2: Run from GitHub Source
 
 ```bash
 # 1. Download TinigLabs
@@ -110,15 +119,6 @@ node bin/tiniglabs.js setup
 
 # 4. Launch TinigLabs Web Studio in your browser
 node bin/tiniglabs.js serve --open
-```
-
-Your browser will open **`http://127.0.0.1:4800`** automatically.
-
-### Option 2: Run via `npx` *(Once published to npm)*
-
-```bash
-npx tiniglabs setup
-npx tiniglabs --open
 ```
 
 ---
