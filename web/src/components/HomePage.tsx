@@ -160,7 +160,7 @@ const LANGUAGE_TABS: Array<{
 ];
 
 const GITHUB_VOICE_REQUEST_URL =
-  "https://github.com/mlester999/tiniglabs/issues/new?template=voice_request.yml";
+  "https://github.com/mlester999/tiniglabs/issues/new?template=voice-request.yml";
 
 export const HomePage: React.FC<Props> = ({
   voices,
@@ -394,43 +394,45 @@ export const HomePage: React.FC<Props> = ({
       {/* FULL-FOLD FIRST SCREEN: Top Strip + Centered Editorial Hero flush to bottom Waveform Player */}
       <div className="md:min-h-full flex flex-col">
         {/* Top Broadcast Status Strip */}
-        <div className="shrink-0 border-b border-[#E3DDD2] bg-[#F3EFE7] px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="shrink-0 border-b border-[#E3DDD2] bg-[#F3EFE7] px-3 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] font-mono text-[10px] uppercase tracking-[0.08em] text-[#171614] font-semibold shrink-0">
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white border border-[#DFD8CA] font-mono text-[9.5px] sm:text-[10px] uppercase tracking-[0.06em] sm:tracking-[0.08em] text-[#171614] font-semibold shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31] tally-live" />
               Local Studio
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <GitHubStarPill stats={githubStats} />
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span className="hidden lg:inline-flex">
+              <GitHubStarPill stats={githubStats} />
+            </span>
             <button
               onClick={onOpenHardwareCheck}
-              className="h-7 px-2.5 rounded-lg bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0"
+              className="h-7 px-2.5 rounded-lg bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] font-mono text-[10px] sm:text-[10.5px] text-[#171614] flex items-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
             >
               <span>Check My PC</span>
-              <ArrowRight className="w-3 h-3" />
+              <ArrowRight className="w-3 h-3 shrink-0" />
             </button>
           </div>
         </div>
 
         {/* CENTERED EDITORIAL HERO SECTION (Vertically centered across full viewport fold on desktop) */}
         <div className="flex-1 studio-draft-grid border-b border-[#E3DDD2] flex flex-col justify-between">
-          <div className="flex-1 flex flex-col items-center justify-center max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 text-center space-y-6">
-            <div className="inline-flex items-center justify-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.14em] text-stone-600">
-              <span className="w-5 h-[1.5px] bg-[#C84B31]" />
-              <span>TinigLabs · Filipino &amp; Taglish AI Voice Studio</span>
-              <span className="w-5 h-[1.5px] bg-[#C84B31]" />
+          <div className="flex-1 flex flex-col items-center justify-center max-w-4xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 lg:py-20 text-center space-y-5 sm:space-y-6">
+            <div className="inline-flex items-center justify-center gap-2 sm:gap-2.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.09em] sm:tracking-[0.14em] text-stone-600 max-w-full">
+              <span className="w-3 sm:w-5 h-[1.5px] bg-[#C84B31] shrink-0" />
+              <span className="leading-snug">TinigLabs · Filipino &amp; Taglish AI Voice Studio</span>
+              <span className="w-3 sm:w-5 h-[1.5px] bg-[#C84B31] shrink-0" />
             </div>
 
-            <h1 className="font-editorial text-[48px] sm:text-[64px] lg:text-[74px] leading-[0.96] tracking-[-0.025em] text-[#171614]">
+            <h1 className="font-editorial text-[38px] min-[400px]:text-[46px] sm:text-[62px] lg:text-[74px] leading-[1.02] sm:leading-[0.96] tracking-[-0.025em] text-[#171614] max-w-full">
               Bringing Filipino voices
               <br />
               to life, with{" "}
               <span className="italic text-[#C84B31]">feeling</span>.
             </h1>
 
-            <p className="text-[15px] sm:text-[16.5px] text-stone-600 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-[14px] sm:text-[16.5px] text-stone-600 leading-relaxed max-w-2xl mx-auto">
               Create natural Filipino and Taglish voiceovers for{" "}
               <strong className="font-semibold text-[#171614]">
                 Facebook Reels, YouTube Shorts, TikTok, podcasts, and client work
@@ -439,43 +441,43 @@ export const HomePage: React.FC<Props> = ({
               with zero subscriptions.
             </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <div className="w-full sm:w-auto max-w-[340px] sm:max-w-none flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center gap-2.5 pt-1">
               <button
                 onClick={() => onOpenStudio(selectedVoice?.id)}
-                className="btn-press h-10 px-5 rounded-lg bg-[#171614] hover:bg-[#2a2824] text-[#FAF8F4] text-sm font-medium flex items-center gap-2 shadow-xs transition cursor-pointer"
+                className="btn-press h-10 px-5 rounded-lg bg-[#171614] hover:bg-[#2a2824] text-[#FAF8F4] text-sm font-medium flex items-center justify-center gap-2 shadow-xs transition cursor-pointer whitespace-nowrap"
               >
-                <span className="w-2 h-2 rounded-full bg-[#C84B31]" />
+                <span className="w-2 h-2 rounded-full bg-[#C84B31] shrink-0" />
                 <span>Open Studio</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </button>
 
               <button
                 onClick={() => copyText("hero_npx", "npx tiniglabs")}
-                className="btn-press h-10 px-4 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#D8D0C3] text-sm font-mono text-[#171614] flex items-center gap-2 transition cursor-pointer"
+                className="btn-press h-10 px-3.5 sm:px-4 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#D8D0C3] text-[13px] sm:text-sm font-mono text-[#171614] flex items-center justify-center gap-2 transition cursor-pointer min-w-0 max-w-full"
                 title="Copy npx install command"
               >
-                <span className="text-stone-400">$</span>
-                <span>npx tiniglabs</span>
+                <span className="text-stone-400 shrink-0">$</span>
+                <span className="truncate">npx tiniglabs</span>
                 {copiedKey === "hero_npx" ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  <Check className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                 ) : (
-                  <Copy className="w-3.5 h-3.5 text-stone-400" />
+                  <Copy className="w-3.5 h-3.5 text-stone-400 shrink-0" />
                 )}
               </button>
 
               <button
                 onClick={() => onOpenPage("mcp")}
-                className="btn-press h-10 px-4 rounded-lg bg-white/80 hover:bg-[#EFEAE0] border border-[#D8D0C3] text-sm font-medium text-stone-700 transition cursor-pointer"
+                className="btn-press h-10 px-4 rounded-lg bg-white/80 hover:bg-[#EFEAE0] border border-[#D8D0C3] text-sm font-medium text-stone-700 flex items-center justify-center transition cursor-pointer whitespace-nowrap"
               >
                 Connect AI Agents
               </button>
             </div>
 
             {/* Sculpted Platform + Commercial Guarantee Dock & AI Voice Model Hardware Nameplate */}
-            <div className="pt-3 flex flex-col items-center gap-3.5">
+            <div className="pt-2 sm:pt-3 w-full flex flex-col items-center gap-3 sm:gap-3.5">
               {/* Tier 1: Elevated Creator Platform & Monetization Dock */}
-              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white/95 border border-[#DFD8CA] shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_10px_26px_-18px_rgba(23,22,20,0.24)]">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-b from-emerald-50 to-emerald-100/75 border border-emerald-200/90 text-[11.5px] font-semibold text-emerald-950 shadow-[0_1px_0_rgba(255,255,255,0.85)_inset] whitespace-nowrap">
+              <div className="inline-flex flex-wrap items-center justify-center gap-1.5 p-1.5 rounded-2xl bg-white/95 border border-[#DFD8CA] shadow-[0_1px_0_rgba(255,255,255,0.95)_inset,0_10px_26px_-18px_rgba(23,22,20,0.24)] max-w-full">
+                <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-xl bg-gradient-to-b from-emerald-50 to-emerald-100/75 border border-emerald-200/90 text-[11px] sm:text-[11.5px] font-semibold text-emerald-950 shadow-[0_1px_0_rgba(255,255,255,0.85)_inset] whitespace-nowrap">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span>100% Free &amp; Monetizable</span>
                 </span>
@@ -492,7 +494,7 @@ export const HomePage: React.FC<Props> = ({
                 ).map((p) => (
                   <span
                     key={p.kind}
-                    className="inline-flex items-center gap-1.5 pl-1.5 pr-2.5 py-1 rounded-xl bg-[#FAF8F4] hover:bg-white border border-[#E7E1D6] hover:border-[#CFC6B8] text-[11.5px] font-semibold text-[#171614] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] transition whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 pl-1.5 pr-2 sm:pr-2.5 py-1 rounded-xl bg-[#FAF8F4] hover:bg-white border border-[#E7E1D6] hover:border-[#CFC6B8] text-[11px] sm:text-[11.5px] font-semibold text-[#171614] shadow-[0_1px_0_rgba(255,255,255,0.9)_inset] transition whitespace-nowrap"
                   >
                     <PlatformEmblem kind={p.kind} size="sm" />
                     <span>{p.label}</span>
@@ -505,28 +507,36 @@ export const HomePage: React.FC<Props> = ({
                 type="button"
                 onClick={() => onOpenPage("settings")}
                 title="Inspect local VoxCPM2 AI voice engine and GPU speed"
-                className="group inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 pl-2.5 pr-3 py-2 rounded-2xl console-bezel border border-[#302D28] hover:border-[#C84B31]/75 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_14px_28px_-16px_rgba(23,22,20,0.48)] transition cursor-pointer max-w-full"
+                className="group w-full sm:w-auto max-w-[440px] sm:max-w-full flex flex-col sm:inline-flex sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 px-3 py-2.5 sm:pl-2.5 sm:pr-3 sm:py-2 rounded-2xl console-bezel border border-[#302D28] hover:border-[#C84B31]/75 shadow-[0_1px_0_rgba(255,255,255,0.08)_inset,0_14px_28px_-16px_rgba(23,22,20,0.48)] transition cursor-pointer"
               >
-                <span className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-[#2C2824] to-[#191715] border border-white/10 flex items-center justify-center shrink-0">
-                  <Cpu className="w-4 h-4 text-[#E87A5D]" />
-                  <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#191715]" />
-                </span>
-
-                <div className="text-left leading-tight">
-                  <div className="text-[9px] font-mono uppercase tracking-[0.14em] text-stone-400">
-                    Open-Source AI Voice Model
-                  </div>
-                  <div className="text-[13px] font-semibold text-[#FAF8F4] flex items-center gap-1.5 mt-0.5">
-                    <span>VoxCPM2</span>
-                    <span className="hidden sm:inline text-[11px] font-normal text-stone-400">
-                      · Local Neural TTS
+                <div className="flex items-center justify-between sm:justify-start gap-2.5 sm:gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="relative w-8 h-8 rounded-xl bg-gradient-to-br from-[#2C2824] to-[#191715] border border-white/10 flex items-center justify-center shrink-0">
+                      <Cpu className="w-4 h-4 text-[#E87A5D]" />
+                      <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#191715]" />
                     </span>
+
+                    <div className="text-left leading-tight min-w-0">
+                      <div className="text-[9px] font-mono uppercase tracking-[0.12em] sm:tracking-[0.14em] text-stone-400 truncate">
+                        Open-Source AI Voice Model
+                      </div>
+                      <div className="text-[13px] font-semibold text-[#FAF8F4] flex items-center gap-1.5 mt-0.5">
+                        <span>VoxCPM2</span>
+                        <span className="text-[11px] font-normal text-stone-400 truncate">
+                          · Local Neural TTS
+                        </span>
+                      </div>
+                    </div>
                   </div>
+
+                  <span className="sm:hidden w-6 h-6 rounded-lg bg-white/[0.08] group-hover:bg-[#C84B31] flex items-center justify-center transition shrink-0">
+                    <ArrowRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-white transition" />
+                  </span>
                 </div>
 
-                <span className="hidden sm:block h-6 w-px bg-white/10" aria-hidden="true" />
+                <span className="hidden sm:block h-6 w-px bg-white/10 shrink-0" aria-hidden="true" />
 
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                <div className="flex flex-wrap items-center justify-start sm:justify-center gap-1.5">
                   <span className="px-2 py-0.5 rounded-md bg-white/[0.08] border border-white/10 text-[10px] font-mono font-medium text-[#F3EFE7] whitespace-nowrap">
                     Studio HD Audio
                   </span>
@@ -538,7 +548,7 @@ export const HomePage: React.FC<Props> = ({
                   </span>
                 </div>
 
-                <span className="w-6 h-6 rounded-lg bg-white/[0.08] group-hover:bg-[#C84B31] flex items-center justify-center transition shrink-0">
+                <span className="hidden sm:flex w-6 h-6 rounded-lg bg-white/[0.08] group-hover:bg-[#C84B31] items-center justify-center transition shrink-0">
                   <ArrowRight className="w-3.5 h-3.5 text-stone-300 group-hover:text-white transition" />
                 </span>
               </button>
@@ -578,8 +588,8 @@ export const HomePage: React.FC<Props> = ({
         {/* SIGNATURE CENTERPIECE: THE TINIGLABS SOUNDSTAGE CONSOLE */}
         <section className="surface-console rounded-2xl overflow-hidden">
           {/* Smoked-Espresso Hardware Console Bezel */}
-          <div className="console-bezel px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#2c2925]">
-            <div className="flex items-center gap-1 sm:gap-1.5">
+          <div className="console-bezel px-3 sm:px-5 py-2.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3 border-b border-[#2c2925]">
+            <div className="grid grid-cols-3 sm:flex items-center gap-1 sm:gap-1.5 w-full sm:w-auto">
               {(
                 [
                   { id: "audition", num: "01", label: "Try a Voice", shortLabel: "Try Voice" },
@@ -592,14 +602,14 @@ export const HomePage: React.FC<Props> = ({
                   <button
                     key={tab.id}
                     onClick={() => setConsoleMode(tab.id)}
-                    className={`h-8 px-2.5 sm:px-3.5 rounded-md text-xs font-medium flex items-center gap-2 transition cursor-pointer ${
+                    className={`h-8 px-2 sm:px-3.5 rounded-md text-xs font-medium flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 transition cursor-pointer whitespace-nowrap min-w-0 ${
                       active
                         ? "bg-[#2C2925] text-[#FAF8F4] ring-1 ring-white/12"
                         : "text-stone-400 hover:text-stone-200 hover:bg-white/5"
                     }`}
                   >
                     <span
-                      className={`w-1.5 h-1.5 rounded-full ${
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                         active ? "bg-[#C84B31]" : "bg-stone-600"
                       }`}
                     />
@@ -607,13 +617,13 @@ export const HomePage: React.FC<Props> = ({
                       {tab.num}
                     </span>
                     <span className="hidden sm:inline">{tab.label}</span>
-                    <span className="sm:hidden">{tab.shortLabel}</span>
+                    <span className="sm:hidden truncate">{tab.shortLabel}</span>
                   </button>
                 );
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2 text-[10.5px] sm:text-[11px]">
               <button
                 onClick={() => onOpenPage("settings")}
                 title="Open-source VoxCPM2 AI voice engine running locally on your computer"
@@ -623,9 +633,9 @@ export const HomePage: React.FC<Props> = ({
                 <span className="text-[10px] font-mono text-stone-400">AI MODEL</span>
                 <span className="font-semibold">VoxCPM2</span>
               </button>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.08] text-stone-100 border border-white/10 font-medium">
+              <span className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.08] text-stone-100 border border-white/10 font-medium max-w-full text-center">
                 <PhFlagBadge size={13} />
-                <span>Tagalog · Bisaya · Ilonggo · Ilocano</span>
+                <span className="truncate">Tagalog · Bisaya · Ilonggo · Ilocano</span>
               </span>
             </div>
           </div>
@@ -649,9 +659,10 @@ export const HomePage: React.FC<Props> = ({
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => onOpenPage("voices")}
-                      className="hidden sm:inline-flex text-xs font-medium text-stone-600 hover:text-[#C84B31] mr-1 transition cursor-pointer"
+                      className="inline-flex text-[11.5px] sm:text-xs font-medium text-stone-600 hover:text-[#C84B31] mr-0.5 sm:mr-1 transition cursor-pointer whitespace-nowrap"
                     >
-                      Browse all {orderedVoices.length} voices →
+                      <span className="hidden sm:inline">Browse all {orderedVoices.length} voices →</span>
+                      <span className="sm:hidden">All {orderedVoices.length} →</span>
                     </button>
 
                     {/* Animated Clickable Page Dots */}
@@ -714,7 +725,7 @@ export const HomePage: React.FC<Props> = ({
 
                 {/* Language / Dialect Switcher Tabs */}
                 <div
-                  className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                  className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
                   role="tablist"
                   aria-label="Filter voices by Philippine language or dialect"
                 >
@@ -752,7 +763,7 @@ export const HomePage: React.FC<Props> = ({
 
                 <div
                   key={`voices-page-${langTab}-${safePage}-${slideNonce}`}
-                  className="grid grid-cols-1 md:grid-cols-3 gap-3.5 overflow-hidden py-0.5"
+                  className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 overflow-hidden py-0.5"
                   role="radiogroup"
                   aria-label="Choose a Filipino Voice"
                 >
@@ -761,6 +772,8 @@ export const HomePage: React.FC<Props> = ({
                     const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
                     const slideClass =
                       slideNonce > 0 ? (slideDir === "next" ? "slide-next" : "slide-prev") : "";
+                    const spanTabletThird =
+                      visibleVoices.length === 3 && cardIdx === 2 ? "sm:col-span-2 xl:col-span-1" : "";
                     return (
                       <div
                         key={v.id}
@@ -774,7 +787,7 @@ export const HomePage: React.FC<Props> = ({
                             selectVoiceCard(v);
                           }
                         }}
-                        className={`card-lift relative p-4 rounded-xl border cursor-pointer flex flex-col justify-between gap-3.5 overflow-hidden ${slideClass} ${
+                        className={`card-lift relative p-3.5 sm:p-4 rounded-xl border cursor-pointer flex flex-col justify-between gap-3.5 overflow-hidden min-w-0 ${spanTabletThird} ${slideClass} ${
                           isThisPlaying
                             ? "bg-white border-[#C84B31] shadow-sm"
                             : active
@@ -810,16 +823,18 @@ export const HomePage: React.FC<Props> = ({
                           </p>
                         </div>
 
-                        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFEAE0]">
+                        <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-[#EFEAE0] min-w-0">
                           {isThisPlaying ? (
                             <span className="h-7 px-2.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[#C84B31] font-mono text-[10.5px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0">
                               <LiveEqBars colorClass="bg-[#C84B31]" />
                               <span>Playing</span>
                             </span>
                           ) : (
-                              <span className="h-7 px-2.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 inline-flex items-center truncate">
+                            <span className="h-7 px-2.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 inline-flex items-center min-w-0 max-w-full">
+                              <span className="truncate">
                                 {v.category === "Regional Voices" ? v.language : v.category}
                               </span>
+                            </span>
                           )}
 
                           <button
@@ -865,7 +880,7 @@ export const HomePage: React.FC<Props> = ({
                   {langTab !== "all" && visibleVoices.length < PAGE_SIZE && (
                     <div
                       className={`rounded-xl border border-dashed border-[#D6CEC0] bg-white/55 p-4 flex flex-col justify-between gap-3 ${
-                        visibleVoices.length === 1 ? "md:col-span-2" : "md:col-span-1"
+                        visibleVoices.length === 1 ? "sm:col-span-1 xl:col-span-2" : "sm:col-span-2 xl:col-span-1"
                       }`}
                     >
                       <div className="space-y-1.5">
@@ -905,8 +920,8 @@ export const HomePage: React.FC<Props> = ({
 
               {/* Lower Two-Zone Script & Beginner-Friendly Generate Deck */}
               <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#E3DDD2]">
-                {/* Left 7 Cols: Full-Height Script Composer (Zero Empty Void!) */}
-                <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col gap-3.5 bg-white">
+                {/* Left 6/7 Cols: Full-Height Script Composer (Zero Empty Void!) */}
+                <div className="lg:col-span-6 xl:col-span-7 p-4 sm:p-6 flex flex-col gap-3.5 bg-white min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#171614]">
                       Your {selectedVoice?.language || "Filipino"} Script
@@ -996,36 +1011,36 @@ export const HomePage: React.FC<Props> = ({
                   </div>
                 </div>
 
-                {/* Right 5 Cols: Selected Voice Summary & Generate Button (Crisp Uniform Alignment) */}
-                <div className="lg:col-span-5 p-5 sm:p-6 bg-[#FAF8F4] flex flex-col justify-between gap-4">
+                {/* Right 6/5 Cols: Selected Voice Summary & Generate Button (Crisp Uniform Alignment) */}
+                <div className="lg:col-span-6 xl:col-span-5 p-4 sm:p-6 bg-[#FAF8F4] flex flex-col justify-between gap-4 min-w-0">
                   {selectedVoice && (
-                    <div className="space-y-3.5">
-                      <div className="flex items-center gap-3.5">
+                    <div className="space-y-3.5 min-w-0">
+                      <div className="flex items-center gap-3.5 min-w-0">
                         <VoicePlate
                           id={selectedVoice.id}
                           avatarUrl={selectedVoice.avatarUrl}
                           size="md"
                           selected
                         />
-                        <div className="min-w-0">
-                          <div className="text-[15px] font-semibold text-[#171614] leading-snug">
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[15px] font-semibold text-[#171614] leading-snug truncate">
                             {selectedVoice.name}
                           </div>
-                          <div className="text-xs text-stone-500 leading-snug mt-0.5">
+                          <div className="text-xs text-stone-500 leading-snug mt-0.5 truncate">
                             {selectedVoice.subtitle}
                           </div>
                         </div>
                       </div>
 
-                      <div className="px-4 py-2 rounded-xl bg-white border border-[#E3DDD2] divide-y divide-[#F1ECE2] text-xs">
-                        <div className="py-2 flex items-center justify-between gap-3">
-                          <span className="text-stone-500 whitespace-nowrap">Voice Style</span>
+                      <div className="px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-white border border-[#E3DDD2] divide-y divide-[#F1ECE2] text-xs">
+                        <div className="py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                          <span className="text-stone-500 min-w-0">Voice Style</span>
                           <span className="h-6 px-2.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[11px] font-semibold text-[#171614] inline-flex items-center whitespace-nowrap shrink-0">
                             {FRIENDLY_STYLE_LABELS[selectedVoice.defaultMastering]}
                           </span>
                         </div>
-                        <div className="py-2 flex items-center justify-between gap-3">
-                          <span className="text-stone-500 whitespace-nowrap">Sound Polish</span>
+                        <div className="py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                          <span className="text-stone-500 min-w-0">Sound Polish</span>
                           <span
                             title="Studio Condenser Booth mastering: removes boxy kulob tone, adds crisp 48 kHz studio mic air, and gently smooths sharp S without lisping"
                             className="h-6 px-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800 inline-flex items-center gap-1 whitespace-nowrap shrink-0"
@@ -1034,8 +1049,8 @@ export const HomePage: React.FC<Props> = ({
                             <span>Studio Booth ON</span>
                           </span>
                         </div>
-                        <div className="py-2 flex items-center justify-between gap-3">
-                          <span className="text-stone-500 whitespace-nowrap">Smart Pauses &amp; Tone</span>
+                        <div className="py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                          <span className="text-stone-500 min-w-0">Smart Pauses &amp; Tone</span>
                           <button
                             type="button"
                             onClick={() => setSmartIntonation((v) => !v)}
@@ -1050,8 +1065,8 @@ export const HomePage: React.FC<Props> = ({
                             <span>{smartIntonation ? "Expressive ON" : "Literal OFF"}</span>
                           </button>
                         </div>
-                        <div className="py-2 flex items-center justify-between gap-3">
-                          <span className="text-stone-500 whitespace-nowrap">Audio Quality</span>
+                        <div className="py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+                          <span className="text-stone-500 min-w-0">Audio Quality</span>
                           <span className="h-6 px-2.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[11px] font-semibold text-[#171614] inline-flex items-center whitespace-nowrap shrink-0">
                             Studio HD (WAV)
                           </span>
@@ -1140,15 +1155,17 @@ export const HomePage: React.FC<Props> = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                 {templates.slice(0, 3).map((tpl, idx) => (
                   <button
                     key={tpl.id}
                     onClick={() => onLoadTemplate(tpl)}
-                    className="p-4 rounded-xl bg-[#FAF8F4] hover:bg-white border border-[#E3DDD2] hover:border-[#171614] text-left flex flex-col justify-between gap-4 transition cursor-pointer group"
+                    className={`p-4 rounded-xl bg-[#FAF8F4] hover:bg-white border border-[#E3DDD2] hover:border-[#171614] text-left flex flex-col justify-between gap-4 transition cursor-pointer group min-w-0 ${
+                      idx === 2 ? "sm:col-span-2 xl:col-span-1" : ""
+                    }`}
                   >
-                    <div className="space-y-2.5">
-                      <div className="flex items-center justify-between">
+                    <div className="space-y-2.5 min-w-0">
+                      <div className="flex items-center justify-between gap-2">
                         <span className="px-2 py-0.5 rounded bg-[#F3EFE7] text-[10px] font-mono uppercase tracking-wider text-[#C84B31] font-semibold">
                           Starter 0{idx + 1}
                         </span>
@@ -1156,8 +1173,8 @@ export const HomePage: React.FC<Props> = ({
                       </div>
                       <div className="text-sm font-semibold text-[#171614]">{tpl.name}</div>
                       <p className="text-xs text-stone-500 leading-relaxed">{tpl.description}</p>
-                      <div className="p-2.5 rounded-lg bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-600 line-clamp-3 leading-relaxed">
-                        {tpl.script}
+                      <div className="p-2.5 rounded-lg bg-white border border-[#E3DDD2] text-[11px] font-mono text-stone-600 leading-relaxed">
+                        <p className="line-clamp-3 break-words">{tpl.script}</p>
                       </div>
                     </div>
                     <span className="text-xs font-semibold text-[#171614] group-hover:text-[#C84B31] flex items-center gap-1 transition">
@@ -1194,7 +1211,7 @@ export const HomePage: React.FC<Props> = ({
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
                     {HOME_AGENTS.map((ag) => {
                       const active = homeAgent === ag.id;
                       return (
@@ -1202,7 +1219,7 @@ export const HomePage: React.FC<Props> = ({
                           key={ag.id}
                           type="button"
                           onClick={() => setHomeAgent(ag.id)}
-                          className={`px-2.5 py-2 rounded-xl border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer ${
+                          className={`px-2.5 py-2 rounded-xl border text-left text-xs font-semibold flex items-center justify-between gap-2 transition cursor-pointer min-w-0 ${
                             active
                               ? "bg-[#171614] border-[#171614] text-[#FAF8F4] shadow-2xs"
                               : "bg-[#FAF8F4] hover:bg-white border-[#E3DDD2] text-[#171614]"
@@ -1226,41 +1243,55 @@ export const HomePage: React.FC<Props> = ({
                     onClick={() => onOpenPage("mcp")}
                     className="w-full h-10 px-4 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer"
                   >
-                    <span>Open Full {activeHomeAgent.name} Setup Guide</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <span className="truncate">Open Full {activeHomeAgent.name} Setup Guide</span>
+                    <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                   </button>
                 </div>
 
                 {/* Right 7 Cols: Live Tailored 1-2-3 Steps for the Selected Agent */}
                 <div
                   key={`home-agent-${homeAgent}`}
-                  className="tab-enter lg:col-span-7 rounded-2xl bg-[#FAF8F4] border border-[#E3DDD2] p-4 sm:p-5 space-y-4"
+                  className="tab-enter lg:col-span-7 rounded-2xl bg-[#FAF8F4] border border-[#E3DDD2] p-3.5 sm:p-5 space-y-4 min-w-0"
                 >
                   {/* Step 01 */}
-                  <div className="flex items-start gap-3">
-                    <span className="w-6 h-6 rounded-md bg-[#171614] text-[#FAF8F4] font-mono text-[10.5px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-3 min-w-0">
+                    <span className="hidden sm:flex w-6 h-6 rounded-md bg-[#171614] text-[#FAF8F4] font-mono text-[10.5px] font-semibold items-center justify-center shrink-0 mt-0.5">
                       01
                     </span>
                     <div className="flex-1 min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#171614]">
-                          Send this prompt to {activeHomeAgent.name}
-                        </span>
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="sm:hidden w-5 h-5 rounded-md bg-[#171614] text-[#FAF8F4] font-mono text-[10px] font-semibold inline-flex items-center justify-center shrink-0">
+                            01
+                          </span>
+                          <span className="text-xs font-semibold text-[#171614]">
+                            Send this prompt to {activeHomeAgent.name}
+                          </span>
+                        </div>
                         <button
                           type="button"
                           onClick={() => copyText("home_mcp_prompt", activePrompt)}
-                          className="px-2.5 py-1 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[11px] font-semibold text-[#171614] inline-flex items-center gap-1.5 transition cursor-pointer shrink-0"
+                          className="px-2.5 py-1 rounded-md bg-white hover:bg-[#171614] hover:text-white border border-[#DCD5C8] text-[11px] font-semibold text-[#171614] inline-flex items-center gap-1.5 transition cursor-pointer shrink-0 whitespace-nowrap"
                         >
                           {copiedKey === "home_mcp_prompt" ? (
                             <Check className="w-3 h-3 text-emerald-600" />
                           ) : (
                             <Copy className="w-3 h-3" />
                           )}
-                          <span>{copiedKey === "home_mcp_prompt" ? "Copied!" : `Copy for ${activeHomeAgent.name}`}</span>
+                          <span>
+                            {copiedKey === "home_mcp_prompt" ? (
+                              "Copied!"
+                            ) : (
+                              <>
+                                <span className="hidden sm:inline">Copy for {activeHomeAgent.name}</span>
+                                <span className="sm:hidden">Copy</span>
+                              </>
+                            )}
+                          </span>
                         </button>
                       </div>
                       <p className="text-[11px] text-stone-500">{activeHomeAgent.hint}</p>
-                      <pre className="p-3 rounded-xl bg-white border border-[#E3DDD2] text-[11.5px] font-mono text-[#171614] whitespace-pre-wrap break-words leading-relaxed">
+                      <pre className="p-3 rounded-xl bg-white border border-[#E3DDD2] text-[11.5px] font-mono text-[#171614] whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed overflow-x-auto max-w-full">
                         {activePrompt}
                       </pre>
                     </div>
@@ -1299,19 +1330,19 @@ export const HomePage: React.FC<Props> = ({
         </section>
 
         {/* 100% FREE & COMMERCIAL MONETIZATION GUARANTEE BANNER */}
-        <section className="rounded-2xl bg-gradient-to-br from-white via-[#FAF8F4] to-emerald-50/55 border border-emerald-200/90 p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6 shadow-2xs">
-          <div className="space-y-2.5 max-w-xl">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10.5px] font-mono font-semibold uppercase tracking-wide text-emerald-900">
+        <section className="rounded-2xl bg-gradient-to-br from-white via-[#FAF8F4] to-emerald-50/55 border border-emerald-200/90 p-4 sm:p-6 xl:p-7 flex flex-col xl:flex-row xl:items-center justify-between gap-5 xl:gap-6 shadow-2xs">
+          <div className="space-y-2.5 max-w-xl min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] sm:text-[10.5px] font-mono font-semibold uppercase tracking-wide text-emerald-900">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                 <span>Commercial &amp; Monetization Safe</span>
               </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10.5px] font-mono font-semibold text-[#C84B31]">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10px] sm:text-[10.5px] font-mono font-semibold text-[#C84B31]">
                 100% Free · Apache-2.0
               </span>
             </div>
 
-            <h2 className="font-editorial text-3xl sm:text-[34px] leading-tight text-[#171614]">
+            <h2 className="font-editorial text-[26px] sm:text-[34px] leading-tight text-[#171614]">
               Free to monetize everywhere you publish.
             </h2>
 
@@ -1324,7 +1355,7 @@ export const HomePage: React.FC<Props> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 shrink-0">
+          <div className="w-full xl:w-auto xl:shrink-0 grid grid-cols-1 min-[360px]:grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-2.5">
             {(
               [
                 { kind: "fb", label: "Facebook Reels" },
@@ -1337,10 +1368,10 @@ export const HomePage: React.FC<Props> = ({
             ).map((item) => (
               <div
                 key={item.label}
-                className="pl-2 pr-3 py-2 rounded-xl bg-white border border-[#E3DDD2] hover:border-emerald-300 text-xs font-semibold text-[#171614] inline-flex items-center gap-2 whitespace-nowrap shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(23,22,20,0.12)] transition"
+                className="min-w-0 px-2.5 py-2 sm:pl-2 sm:pr-3 rounded-xl bg-white border border-[#E3DDD2] hover:border-emerald-300 text-[11.5px] sm:text-xs font-semibold text-[#171614] flex items-center gap-2 leading-tight shadow-[0_1px_0_rgba(255,255,255,0.9)_inset,0_4px_12px_-6px_rgba(23,22,20,0.12)] transition"
               >
                 <PlatformEmblem kind={item.kind} size="md" />
-                <span>{item.label}</span>
+                <span className="min-w-0 break-words">{item.label}</span>
               </div>
             ))}
           </div>
@@ -1365,15 +1396,15 @@ export const HomePage: React.FC<Props> = ({
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             {/* Wide Left Panel: Deep Smoked Espresso Director Mode Stage */}
-            <div className="lg:col-span-7 stage-dark rounded-2xl p-6 sm:p-7 text-[#FAF8F4] flex flex-col justify-between gap-6">
+            <div className="lg:col-span-7 stage-dark rounded-2xl p-4 sm:p-6 lg:p-7 text-[#FAF8F4] flex flex-col justify-between gap-5 sm:gap-6 min-w-0">
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-mono text-stone-400">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 text-[10.5px] sm:text-[11px] font-mono text-stone-400">
                   <span className="uppercase tracking-[0.12em] text-[#E37A5E]">
                     01 · Director Mode
                   </span>
                   <span>11 MOODS + REAL PAUSES</span>
                 </div>
-                <h3 className="font-editorial text-3xl sm:text-[34px] leading-tight text-white">
+                <h3 className="font-editorial text-[26px] sm:text-[34px] leading-tight text-white">
                   Direct every pause, mood, and punchline.
                 </h3>
                 <p className="text-sm text-stone-300 leading-relaxed max-w-lg">
@@ -1465,7 +1496,7 @@ export const HomePage: React.FC<Props> = ({
                   <DeEsserCurveSvg />
                 </div>
 
-                <div className="flex items-center justify-between gap-2 text-xs text-stone-600">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-stone-600">
                   <span>Warm studio voice, re-tunable in 0.5s with no AI wait.</span>
                   {arturo && (
                     <button
@@ -1493,15 +1524,15 @@ export const HomePage: React.FC<Props> = ({
               </div>
 
               {/* Open-Source Model & Local PC Speed Card */}
-              <div className="surface-linen rounded-2xl p-5 flex flex-col justify-between gap-3">
-                <div className="flex items-center justify-between gap-2">
+              <div className="surface-linen rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[#171614]">
-                    <Cpu className="w-4 h-4 text-[#C84B31]" />
+                    <Cpu className="w-4 h-4 text-[#C84B31] shrink-0" />
                     <span>Powered by Open-Source VoxCPM2</span>
                   </div>
                   <button
                     onClick={() => onOpenPage("settings")}
-                    className="px-2 py-0.5 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] text-[10.5px] font-mono font-semibold text-[#171614] transition cursor-pointer shrink-0"
+                    className="px-2 py-0.5 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] text-[10.5px] font-mono font-semibold text-[#171614] transition cursor-pointer shrink-0 whitespace-nowrap"
                   >
                     {perf ? `Score ${perf.score}/100 →` : "Check PC →"}
                   </button>
@@ -1518,10 +1549,10 @@ export const HomePage: React.FC<Props> = ({
         </section>
 
         {/* OPEN-SOURCE TERMINAL SPEC SHEET */}
-        <section className="surface-card rounded-2xl p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-1.5 max-w-md">
-            <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.12em] text-stone-500">
-              <Terminal className="w-3.5 h-3.5 text-[#C84B31]" />
+        <section className="surface-card rounded-2xl p-4 sm:p-6 xl:p-7 flex flex-col xl:flex-row xl:items-center justify-between gap-5 xl:gap-6">
+          <div className="space-y-1.5 max-w-md min-w-0">
+            <div className="inline-flex items-center gap-2 text-[10.5px] sm:text-[11px] font-mono uppercase tracking-[0.1em] sm:tracking-[0.12em] text-stone-500">
+              <Terminal className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
               <span>100% Open Source · Apache-2.0 License</span>
             </div>
             <h3 className="font-editorial text-2xl sm:text-3xl text-[#171614]">
@@ -1533,9 +1564,9 @@ export const HomePage: React.FC<Props> = ({
             </p>
           </div>
 
-          <div className="flex-1 max-w-xl space-y-2.5">
+          <div className="flex-1 min-w-0 w-full xl:max-w-xl space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-lg bg-[#F3EFE7] p-1 border border-[#E3DDD2]">
+              <div className="inline-flex flex-wrap sm:flex-nowrap max-w-full rounded-lg bg-[#F3EFE7] p-1 border border-[#E3DDD2] gap-0.5">
                 {(
                   [
                     { id: "npx", label: "npx CLI" },
@@ -1547,7 +1578,7 @@ export const HomePage: React.FC<Props> = ({
                   <button
                     key={t.id}
                     onClick={() => setInstallTab(t.id)}
-                    className={`px-3 py-1 rounded-md text-xs font-medium transition cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1 rounded-md text-[11.5px] sm:text-xs font-medium whitespace-nowrap transition cursor-pointer ${
                       installTab === t.id
                         ? "bg-white text-[#171614] shadow-2xs"
                         : "text-stone-600 hover:text-[#171614]"
@@ -1558,10 +1589,10 @@ export const HomePage: React.FC<Props> = ({
                 ))}
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   onClick={() => onOpenPage("mcp")}
-                  className="text-xs font-medium text-stone-600 hover:text-[#C84B31] flex items-center gap-1 transition cursor-pointer"
+                  className="text-xs font-medium text-stone-600 hover:text-[#C84B31] flex items-center gap-1 transition cursor-pointer whitespace-nowrap"
                 >
                   <span>Agent setup</span>
                   <ArrowRight className="w-3 h-3" />
@@ -1570,7 +1601,7 @@ export const HomePage: React.FC<Props> = ({
                   href="https://github.com/mlester999/tiniglabs"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-xs font-semibold text-[#171614] hover:text-[#C84B31] inline-flex items-center gap-1.5 transition"
+                  className="text-xs font-semibold text-[#171614] hover:text-[#C84B31] inline-flex items-center gap-1.5 transition whitespace-nowrap"
                 >
                   <GitHubLogo className="w-3.5 h-3.5" />
                   <span>View on GitHub</span>
@@ -1579,12 +1610,14 @@ export const HomePage: React.FC<Props> = ({
               </div>
             </div>
 
-            <div className="relative rounded-xl bg-[#171614] text-[#FAF8F4] px-4 py-3 pr-20 font-mono text-xs overflow-x-auto">
-              <span className="text-[#C84B31] mr-2 select-none">$</span>
-              <span>{installCommand}</span>
+            <div className="flex items-center gap-2 rounded-xl bg-[#171614] text-[#FAF8F4] px-3 sm:px-4 py-2.5">
+              <div className="flex-1 min-w-0 overflow-x-auto no-scrollbar font-mono text-xs whitespace-nowrap">
+                <span className="text-[#C84B31] mr-2 select-none">$</span>
+                <span>{installCommand}</span>
+              </div>
               <button
                 onClick={() => copyText("footer_cmd", installCommand)}
-                className="absolute top-2 right-2 px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-sans font-medium text-white flex items-center gap-1 transition cursor-pointer"
+                className="px-2.5 py-1 rounded-md bg-white/10 hover:bg-white/20 text-[11px] font-sans font-medium text-white flex items-center gap-1 transition cursor-pointer shrink-0 whitespace-nowrap"
               >
                 {copiedKey === "footer_cmd" ? (
                   <Check className="w-3 h-3 text-emerald-400" />

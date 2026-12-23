@@ -202,13 +202,13 @@ export const PronunciationGlossaryCard: React.FC = () => {
                   className="accent-[#C84B31] cursor-pointer shrink-0"
                   aria-label={`Enable ${entry.term}`}
                 />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <span className="px-1.5 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] font-mono font-semibold text-[#171614]">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5 text-xs min-w-0">
+                    <span className="px-1.5 py-0.5 rounded bg-[#F3EFE7] border border-[#E3DDD2] font-mono font-semibold text-[#171614] break-all">
                       {entry.term}
                     </span>
                     <ArrowRight className="w-3 h-3 text-stone-400 shrink-0" />
-                    <span className="font-medium text-[#C84B31] truncate">{entry.spoken}</span>
+                    <span className="font-medium text-[#C84B31] break-words min-w-0">{entry.spoken}</span>
                   </div>
                   {entry.note && (
                     <div className="text-[10.5px] text-stone-400 truncate mt-0.5">{entry.note}</div>
@@ -236,8 +236,8 @@ export const PronunciationGlossaryCard: React.FC = () => {
 
       {/* Live Speech Normalizer Preview */}
       <div className="rounded-xl bg-[#FAF8F4] border border-[#E7E1D6] p-3.5 space-y-2">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[10.5px] font-mono uppercase tracking-[0.12em] font-semibold text-stone-500">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <span className="text-[10.5px] font-mono uppercase tracking-[0.1em] sm:tracking-[0.12em] font-semibold text-stone-500">
             Live Spoken Preview (Audio vs. Original Captions)
           </span>
           <span className="text-[10.5px] font-mono text-emerald-700 font-semibold">
@@ -252,7 +252,7 @@ export const PronunciationGlossaryCard: React.FC = () => {
           placeholder="Type any Taglish line to preview how the voice reads it..."
         />
         {testSpoken && (
-          <div className="rounded-lg bg-white border border-[#E3DDD2] px-3 py-2 text-xs text-[#171614]">
+          <div className="rounded-lg bg-white border border-[#E3DDD2] px-3 py-2 text-xs text-[#171614] break-words">
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#C84B31] font-semibold mr-2">
               Voice Reads:
             </span>

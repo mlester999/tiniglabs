@@ -198,7 +198,10 @@ export const DirectorStudio: React.FC<Props> = ({
   });
   const [guideExpanded, setGuideExpanded] = useState<boolean>(() => {
     try {
-      return localStorage.getItem("tiniglabs.studioQuickGuide") !== "collapsed";
+      const saved = localStorage.getItem("tiniglabs.studioQuickGuide");
+      if (saved === "collapsed") return false;
+      if (saved === "open") return true;
+      return typeof window !== "undefined" ? window.innerWidth >= 768 : true;
     } catch {
       return true;
     }
@@ -473,9 +476,9 @@ export const DirectorStudio: React.FC<Props> = ({
       <div className="p-3 border-b border-[#E3DDD2] flex items-center gap-2 bg-white">
         <div className="flex-1 grid grid-cols-3 bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5 gap-0.5">
           {[
-            { id: "voice", label: "Voice", icon: Mic },
-            { id: "mastering", label: "Polish", icon: SlidersHorizontal },
-            { id: "hardware", label: "PC Speed", icon: Gauge },
+            { id: "voice", label: "Voice", shortLabel: "Voice", icon: Mic },
+            { id: "mastering", label: "Polish", shortLabel: "Polish", icon: SlidersHorizontal },
+            { id: "hardware", label: "PC Speed", shortLabel: "Speed", icon: Gauge },
           ].map((t) => {
             const Icon = t.icon;
             const active = inspectorTab === t.id;
@@ -483,12 +486,13 @@ export const DirectorStudio: React.FC<Props> = ({
               <button
                 key={t.id}
                 onClick={() => setInspectorTab(t.id as typeof inspectorTab)}
-                className={`py-1.5 rounded-md text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                className={`py-1.5 px-1.5 rounded-md text-[11px] sm:text-xs font-medium flex items-center justify-center gap-1 sm:gap-1.5 transition cursor-pointer whitespace-nowrap min-w-0 ${
                   active ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600 hover:text-[#171614]"
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {t.label}
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden min-[380px]:inline truncate">{t.label}</span>
+                <span className="min-[380px]:hidden truncate">{t.shortLabel}</span>
               </button>
             );
           })}
@@ -904,8 +908,8 @@ export const DirectorStudio: React.FC<Props> = ({
     <div className="flex-1 flex min-h-0 overflow-hidden relative bg-[#FAF8F4]">
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* TinigLabs Studio Console Toolbar */}
-        <div className="px-4 sm:px-6 py-3 border-b border-[#E3DDD2] bg-white flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap items-center gap-2 min-w-0">
+        <div className="px-3 sm:px-6 py-2.5 sm:py-3 border-b border-[#E3DDD2] bg-white flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 w-full sm:w-auto">
             {primaryVoice && (
               <button
                 onClick={() => {
@@ -914,10 +918,10 @@ export const DirectorStudio: React.FC<Props> = ({
                   else if (!desktopInspectorOpen) toggleDesktopInspector();
                 }}
                 title="Change main Filipino voice"
-                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-[#FAF8F4] hover:bg-[#F3EFE7] border border-[#E3DDD2] transition cursor-pointer shrink-0"
+                className="flex items-center gap-2 pl-1.5 pr-2.5 py-1 rounded-lg bg-[#FAF8F4] hover:bg-[#F3EFE7] border border-[#E3DDD2] transition cursor-pointer shrink-0 max-w-[52%] sm:max-w-none"
               >
                 <VoicePlate id={primaryVoice.id} avatarUrl={primaryVoice.avatarUrl} size="xs" />
-                <span className="text-xs font-semibold text-[#171614] max-w-[140px] truncate">
+                <span className="text-xs font-semibold text-[#171614] max-w-[115px] sm:max-w-[140px] truncate">
                   {primaryVoice.name}
                 </span>
               </button>
@@ -929,7 +933,7 @@ export const DirectorStudio: React.FC<Props> = ({
                 const tpl = templates.find((t) => t.id === e.target.value);
                 if (tpl) applyTemplate(tpl);
               }}
-              className="bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-[175px]"
+              className="flex-1 sm:flex-none min-w-0 bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#E3DDD2] rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#171614] outline-none cursor-pointer sm:max-w-[180px]"
             >
               <option value="" disabled>
                 Starter Scripts...
@@ -942,33 +946,37 @@ export const DirectorStudio: React.FC<Props> = ({
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 sm:gap-2 w-full sm:w-auto">
             <button
               onClick={() => setHelpDrawerOpen(true)}
-              className="px-2.5 py-1.5 rounded-lg border border-[#DCD5C8] bg-[#FAF8F4] hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+              className="px-2.5 py-1.5 rounded-lg border border-[#DCD5C8] bg-[#FAF8F4] hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
               title="Open step-by-step Studio guide & tips"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-[#C84B31]" />
+              <HelpCircle className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
               <span>How to use</span>
             </button>
 
             <div className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5">
               <button
                 onClick={() => switchMode("visual")}
-                className={`px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                title="Visual Cards mode"
+                aria-label="Visual Cards mode"
+                className={`px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
                   editorMode === "visual" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600 hover:text-[#171614]"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
+                <Layers className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Visual Cards</span>
               </button>
               <button
                 onClick={() => switchMode("code")}
-                className={`px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                title="Text Script mode"
+                aria-label="Text Script mode"
+                className={`px-2.5 sm:px-3 py-1 rounded-md text-xs font-medium flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap ${
                   editorMode === "code" ? "bg-white text-[#171614] shadow-2xs" : "text-stone-600 hover:text-[#171614]"
                 }`}
               >
-                <Code2 className="w-3.5 h-3.5" />
+                <Code2 className="w-3.5 h-3.5 shrink-0" />
                 <span className="hidden sm:inline">Text Script</span>
               </button>
             </div>
@@ -977,12 +985,13 @@ export const DirectorStudio: React.FC<Props> = ({
 
             <button
               onClick={() => setInspectorOpen(true)}
-              className="xl:hidden px-3 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+              className="xl:hidden px-2.5 sm:px-3 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#F3EFE7] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
               title="Show right panel"
               aria-label="Show right panel"
             >
-              <PanelRightOpen className="w-3.5 h-3.5 text-[#C84B31]" />
-              <span>Show Panel</span>
+              <PanelRightOpen className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
+              <span className="hidden min-[360px]:inline">Panel</span>
+              <span className="hidden sm:inline">Settings</span>
             </button>
 
             <button
@@ -1043,7 +1052,7 @@ export const DirectorStudio: React.FC<Props> = ({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Scene title (optional, e.g. Reel #12: 1521)"
-              className="w-full bg-transparent border-b border-[#E3DDD2] focus:border-[#171614] pb-2 mb-5 font-editorial text-2xl sm:text-[26px] text-[#171614] placeholder:text-stone-400 outline-none transition"
+              className="w-full bg-transparent border-b border-[#E3DDD2] focus:border-[#171614] pb-2 mb-5 font-editorial text-[20px] sm:text-[26px] text-[#171614] placeholder:text-stone-400 outline-none transition"
             />
 
             {editorMode === "visual" ? (
@@ -1056,9 +1065,56 @@ export const DirectorStudio: React.FC<Props> = ({
                       <div className="group relative rounded-xl surface-card hover:border-[#C5BCAC] transition overflow-hidden">
                         <div className="absolute left-0 top-0 bottom-0 w-1" style={{ backgroundColor: accent }} />
 
-                        <div className="pl-4 pr-3 py-2 border-b border-[#EFEAE0] flex flex-wrap items-center justify-between gap-2 bg-[#F7F4ED]">
-                          <div className="flex flex-wrap items-center gap-2 min-w-0 flex-1">
-                            <span className="text-[11px] font-mono font-semibold text-stone-500 w-6 shrink-0">
+                        <div className="pl-3.5 sm:pl-4 pr-2.5 sm:pr-3 py-2 border-b border-[#EFEAE0] flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 bg-[#F7F4ED]">
+                          <div className="flex items-center justify-between sm:hidden">
+                            <span className="text-[11px] font-mono font-semibold text-stone-500">
+                              Beat {String(idx + 1).padStart(2, "0")}
+                            </span>
+                            <div className="flex items-center gap-0.5 shrink-0">
+                              <button
+                                onClick={() => runRender(beatsToScript([beat], primaryVoiceId), `Beat ${idx + 1}`)}
+                                disabled={rendering || !beat.text.trim()}
+                                title="Audition beat"
+                                className="p-1.5 rounded-md hover:bg-[#EAE4D8] text-stone-500 hover:text-[#C84B31] disabled:opacity-30 cursor-pointer"
+                              >
+                                <Play className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => moveBeat(idx, -1)}
+                                disabled={idx === 0}
+                                title="Move up"
+                                className="p-1.5 rounded-md hover:bg-[#EAE4D8] text-stone-500 hover:text-[#171614] disabled:opacity-25 cursor-pointer"
+                              >
+                                <ArrowUp className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => moveBeat(idx, 1)}
+                                disabled={idx === beats.length - 1}
+                                title="Move down"
+                                className="p-1.5 rounded-md hover:bg-[#EAE4D8] text-stone-500 hover:text-[#171614] disabled:opacity-25 cursor-pointer"
+                              >
+                                <ArrowDown className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => duplicateBeat(idx)}
+                                title="Duplicate"
+                                className="p-1.5 rounded-md hover:bg-[#EAE4D8] text-stone-500 hover:text-[#171614] cursor-pointer"
+                              >
+                                <Copy className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => deleteBeat(idx)}
+                                disabled={beats.length <= 1}
+                                title="Delete"
+                                className="p-1.5 rounded-md hover:bg-rose-50 text-stone-400 hover:text-rose-600 disabled:opacity-25 cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 min-w-0 flex-1">
+                            <span className="hidden sm:inline text-[11px] font-mono font-semibold text-stone-500 w-6 shrink-0">
                               {String(idx + 1).padStart(2, "0")}
                             </span>
 
@@ -1069,7 +1125,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               <select
                                 value={beat.emotionId}
                                 onChange={(e) => updateBeat(idx, { emotionId: e.target.value })}
-                                className="h-7 bg-white border border-[#DCD5C8] rounded-md px-2 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-[205px] truncate min-w-0"
+                                className="h-7 w-full sm:w-auto flex-1 sm:flex-initial bg-white border border-[#DCD5C8] rounded-md px-2 text-xs font-medium text-[#171614] outline-none cursor-pointer max-w-full sm:max-w-[205px] truncate min-w-0"
                               >
                                 {emotions.map((em) => (
                                   <option key={em.id} value={em.id}>
@@ -1087,7 +1143,7 @@ export const DirectorStudio: React.FC<Props> = ({
                               <select
                                 value={beat.voiceId}
                                 onChange={(e) => updateBeat(idx, { voiceId: e.target.value })}
-                                className="h-7 bg-white border border-[#DCD5C8] rounded-md px-2 text-[11px] text-stone-700 outline-none cursor-pointer max-w-[175px] truncate min-w-0"
+                                className="h-7 w-full sm:w-auto flex-1 sm:flex-initial bg-white border border-[#DCD5C8] rounded-md px-2 text-[11px] text-stone-700 outline-none cursor-pointer max-w-full sm:max-w-[175px] truncate min-w-0"
                               >
                                 <option value="">{primaryVoice?.name || primaryVoiceId} (default)</option>
                                 {voices.map((v) => (
@@ -1099,7 +1155,7 @@ export const DirectorStudio: React.FC<Props> = ({
                             </label>
                           </div>
 
-                          <div className="flex items-center gap-0.5 shrink-0">
+                          <div className="hidden sm:flex items-center gap-0.5 shrink-0">
                             <button
                               onClick={() => runRender(beatsToScript([beat], primaryVoiceId), `Beat ${idx + 1}`)}
                               disabled={rendering || !beat.text.trim()}
@@ -1162,8 +1218,8 @@ export const DirectorStudio: React.FC<Props> = ({
                             placeholder="Type 1 to 2 short Tagalog or Taglish sentences here (short lines sound most natural)..."
                             className="w-full bg-transparent text-sm leading-relaxed text-[#171614] placeholder:text-stone-400 outline-none resize-y min-h-[44px]"
                           />
-                          <div className="flex items-center justify-between mt-1">
-                            <div className="flex items-center gap-1.5">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 mt-1">
+                            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                               <button
                                 onClick={() => updateBeat(idx, { text: `${beat.text.trimEnd()}... ` })}
                                 className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F3EFE7] hover:bg-[#EAE4D8] text-stone-600 cursor-pointer"
@@ -1292,24 +1348,24 @@ export const DirectorStudio: React.FC<Props> = ({
         </div>
 
         {/* Docked Bottom Studio Action Bar (always visible in Visual Cards & Text Script modes) */}
-        <div className="shrink-0 border-t border-[#E3DDD2] bg-white/95 backdrop-blur-xs px-4 sm:px-6 py-2.5">
-          <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+        <div className="shrink-0 border-t border-[#E3DDD2] bg-white/95 backdrop-blur-xs px-3 sm:px-6 py-2 sm:py-2.5">
+          <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] sm:text-[10.5px] font-mono text-stone-700">
                 {stats.beatCount} {stats.beatCount === 1 ? "line" : "lines"}
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
+              <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] sm:text-[10.5px] font-mono text-stone-700">
                 {Math.round(stats.estSec)}s audio
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10.5px] font-mono font-semibold text-[#C84B31] inline-flex items-center gap-1">
+              <span className="px-2 py-0.5 rounded-md bg-[#C84B31]/10 border border-[#C84B31]/25 text-[10px] sm:text-[10.5px] font-mono font-semibold text-[#C84B31] inline-flex items-center gap-1">
                 <Timer className="w-3 h-3 shrink-0" />
                 Est. {formatEtaDuration(stats.estRenderSec)}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 ml-auto">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto sm:ml-auto">
               <div
-                className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5"
+                className="flex items-center bg-[#F3EFE7] border border-[#E3DDD2] rounded-lg p-0.5 shrink-0"
                 role="group"
                 aria-label="Audio export format"
               >
@@ -1318,7 +1374,7 @@ export const DirectorStudio: React.FC<Props> = ({
                     key={f}
                     type="button"
                     onClick={() => setFormat(f)}
-                    className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold uppercase transition cursor-pointer ${
+                    className={`px-2 sm:px-2.5 py-1 rounded-md text-[10.5px] sm:text-[11px] font-mono font-semibold uppercase transition cursor-pointer ${
                       format === f
                         ? "bg-white text-[#171614] shadow-2xs"
                         : "text-stone-500 hover:text-[#171614]"
@@ -1332,7 +1388,7 @@ export const DirectorStudio: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={handleSendToQueue}
-                className="btn-press h-9 px-3 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-semibold text-[#171614] flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
+                className="btn-press h-9 px-2.5 sm:px-3 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-semibold text-[#171614] flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0"
                 title="Add this script to the overnight Batch Queue"
               >
                 {queuedNotice ? (
@@ -1352,18 +1408,19 @@ export const DirectorStudio: React.FC<Props> = ({
               {rendering ? (
                 <button
                   onClick={handleCancel}
-                  className="btn-press h-9 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+                  className="btn-press flex-1 sm:flex-initial h-9 px-3.5 sm:px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-2xs transition cursor-pointer whitespace-nowrap"
                 >
-                  <Square className="w-3 h-3 fill-current" />
+                  <Square className="w-3 h-3 fill-current shrink-0" />
                   <span>Stop Generation</span>
                 </button>
               ) : (
                 <button
                   onClick={() => runRender()}
-                  className="btn-press h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center gap-2 shadow-2xs transition cursor-pointer"
+                  className="btn-press flex-1 sm:flex-initial h-9 px-3.5 sm:px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold flex items-center justify-center gap-1.5 sm:gap-2 shadow-2xs transition cursor-pointer whitespace-nowrap"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                  <span>Generate Voiceover ({format.toUpperCase()})</span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+                  <span className="hidden sm:inline">Generate Voiceover ({format.toUpperCase()})</span>
+                  <span className="sm:hidden">Generate ({format.toUpperCase()})</span>
                 </button>
               )}
             </div>

@@ -172,7 +172,7 @@ export const VoiceGenerationProgress: React.FC<Props> = ({
           return (
             <div
               key={st.id}
-              className={`px-2 py-1 rounded-lg border text-[10px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-all ${
+              className={`min-w-0 px-1.5 sm:px-2 py-1 rounded-lg border text-[10px] font-medium flex items-center justify-center gap-1 whitespace-nowrap transition-all ${
                 done
                   ? "bg-emerald-50 border-emerald-200 text-emerald-800 font-semibold"
                   : active

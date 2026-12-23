@@ -545,7 +545,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
                   <div className="space-y-1.5">
                     {perf && (
                       <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#171614] text-[#FAF8F4] text-xs font-semibold shadow-2xs">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#171614] text-[#FAF8F4] text-xs font-semibold shadow-2xs max-w-full min-w-0">
                           <Monitor
                             className={`w-3.5 h-3.5 shrink-0 ${
                               perf.accelerator === "gpu"
@@ -555,7 +555,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
                                   : "text-[#E87A5D]"
                             }`}
                           />
-                          <span>
+                          <span className="break-words min-w-0">
                             {perf.accelerator === "cpu"
                               ? `CPU Mode (${perf.cpuCores} Threads)`
                               : perf.acceleratorName}
@@ -658,16 +658,16 @@ export const HardwareCheckModal: React.FC<Props> = ({
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
                             {item.highlightGpu ? (
                               <span
-                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-xs font-bold truncate ${gpuHighlightChip}`}
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md border text-xs font-bold max-w-full min-w-0 ${gpuHighlightChip}`}
                               >
                                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${barClass}`} />
                                 <span className="truncate">{item.primary}</span>
                               </span>
                             ) : (
-                              <span className="text-[13px] font-semibold text-[#171614] truncate">
+                              <span className="text-[13px] font-semibold text-[#171614] truncate min-w-0">
                                 {item.primary}
                               </span>
                             )}
@@ -710,8 +710,8 @@ export const HardwareCheckModal: React.FC<Props> = ({
 
               {/* Plain-English Speed Preview Strip */}
               {perf && (
-                <div className="rounded-xl bg-[#F3EFE7] border border-[#E3DDD2] p-2 grid grid-cols-3 gap-2">
-                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-center gap-2 text-center flex-wrap">
+                <div className="rounded-xl bg-[#F3EFE7] border border-[#E3DDD2] p-2 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-between sm:justify-center gap-2 text-center flex-wrap">
                     <span className="text-[11px] font-medium text-stone-500 inline-flex items-center gap-1">
                       <Timer className="w-3 h-3 text-[#C84B31] shrink-0" />
                       <span>15s Reel</span>
@@ -720,13 +720,13 @@ export const HardwareCheckModal: React.FC<Props> = ({
                       {formatEtaDuration(perf.estimates.reel15sSec)}
                     </span>
                   </div>
-                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-center gap-2 text-center flex-wrap">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-between sm:justify-center gap-2 text-center flex-wrap">
                     <span className="text-[11px] font-medium text-stone-500">45s Story</span>
                     <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] font-mono text-xs font-bold text-[#171614] whitespace-nowrap">
                       {formatEtaDuration(perf.estimates.reel45sSec)}
                     </span>
                   </div>
-                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-center gap-2 text-center flex-wrap">
+                  <div className="rounded-lg bg-white border border-[#E7E1D6] px-2.5 py-1.5 flex items-center justify-between sm:justify-center gap-2 text-center flex-wrap">
                     <span className="text-[11px] font-medium text-stone-500 inline-flex items-center gap-1">
                       <Sparkles className="w-3 h-3 text-emerald-700 shrink-0" />
                       <span>Sound Polish</span>
@@ -739,7 +739,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
               )}
 
               <div className="flex justify-center">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-900 text-center">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl sm:rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-900 text-center leading-snug">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span>
                     100% Free &amp; Commercial Safe · Monetize on FB Reels, YT Shorts &amp; TikTok
@@ -752,8 +752,8 @@ export const HardwareCheckModal: React.FC<Props> = ({
 
         {/* Action Footer */}
         <div className="border-t border-[#E3DDD2] bg-white shrink-0">
-          <div className="px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
+          <div className="px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setScanId((n) => n + 1)}
                 disabled={phase === "scanning"}
@@ -777,10 +777,10 @@ export const HardwareCheckModal: React.FC<Props> = ({
               </button>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <button
                 onClick={onClose}
-                className="h-9 px-3.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-semibold text-[#171614] whitespace-nowrap transition cursor-pointer"
+                className="flex-1 sm:flex-initial h-9 px-3.5 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-semibold text-[#171614] whitespace-nowrap transition cursor-pointer text-center"
               >
                 Try a Voice
               </button>
@@ -789,7 +789,7 @@ export const HardwareCheckModal: React.FC<Props> = ({
                   onClose();
                   onOpenStudio();
                 }}
-                className="h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shadow-2xs transition cursor-pointer"
+                className="flex-1 sm:flex-initial h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shadow-2xs transition cursor-pointer"
               >
                 <span>Open Studio</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />

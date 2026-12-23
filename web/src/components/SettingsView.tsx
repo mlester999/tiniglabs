@@ -127,7 +127,7 @@ export const SettingsView: React.FC<Props> = ({
         )}
 
         {health && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
             <StatusCard
               title="Voice Engine"
               ok={health.llamaTts.found}
@@ -172,7 +172,7 @@ export const SettingsView: React.FC<Props> = ({
             <span className="text-[11px] font-mono text-stone-400">Click Save below after switching</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             {(health?.devices || []).map((dev) => {
               const selected = String(form.vkDevice ?? health?.activeVkDevice) === dev.index;
               return (

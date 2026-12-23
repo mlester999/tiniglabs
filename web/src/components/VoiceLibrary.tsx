@@ -203,7 +203,7 @@ export const VoiceLibrary: React.FC<Props> = ({
         <div className="border-b border-[#E3DDD2] pb-5 space-y-3">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="min-w-0 flex-1 space-y-1">
-              <div className="text-[11px] font-mono uppercase tracking-[0.14em] text-[#C84B31] font-semibold">
+              <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.09em] sm:tracking-[0.14em] text-[#C84B31] font-semibold">
                 100% Free · Commercial &amp; Monetization Safe · AI Voice Model: VoxCPM2
               </div>
               <h1 className="font-editorial text-3xl sm:text-4xl text-[#171614]">
@@ -217,7 +217,7 @@ export const VoiceLibrary: React.FC<Props> = ({
               </p>
             </div>
 
-            <div className="flex items-center bg-[#EFEAE0] border border-[#E3DDD2] rounded-lg p-1 self-start md:self-auto shrink-0 overflow-x-auto max-w-full">
+            <div className="flex items-center bg-[#EFEAE0] border border-[#E3DDD2] rounded-lg p-1 self-start md:self-auto shrink-0 overflow-x-auto no-scrollbar max-w-full">
               {[
                 { id: "browse", label: `Cast (${voices.length})`, icon: Mic },
                 { id: "design", label: "Voice Design", icon: Wand2 },
@@ -228,13 +228,13 @@ export const VoiceLibrary: React.FC<Props> = ({
                   <button
                     key={t.id}
                     onClick={() => setTab(t.id as typeof tab)}
-                    className={`px-3.5 py-1.5 rounded-md text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
+                    className={`px-2.5 sm:px-3.5 py-1.5 rounded-md text-[11.5px] sm:text-xs font-medium whitespace-nowrap flex items-center gap-1.5 transition cursor-pointer ${
                       tab === t.id
                         ? "bg-white text-[#171614] shadow-2xs"
                         : "text-stone-600 hover:text-[#171614]"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
+                    <Icon className="w-3.5 h-3.5 shrink-0" />
                     {t.label}
                   </button>
                 );
@@ -273,7 +273,7 @@ export const VoiceLibrary: React.FC<Props> = ({
             <div className="space-y-2.5">
               {/* Primary Language / Dialect Tabs */}
               <div
-                className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"
                 role="tablist"
                 aria-label="Filter Voice Cast by Philippine language or dialect"
               >
@@ -314,7 +314,7 @@ export const VoiceLibrary: React.FC<Props> = ({
 
               {/* Secondary Voice Role / Style Filter (shown when multiple categories exist) */}
               {categories.length > 2 && (
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
                   <span className="text-[10.5px] font-mono uppercase tracking-[0.08em] text-stone-400 mr-1 shrink-0">
                     Style
                   </span>
@@ -338,7 +338,7 @@ export const VoiceLibrary: React.FC<Props> = ({
 
             <div
               key={`cast-${filterLang}-${filterCat}`}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
+              className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4"
             >
               {filtered.map((v, idx) => {
                 const isThisPlaying = playback.playing && playback.audioUrl === v.audioUrl;
@@ -346,7 +346,7 @@ export const VoiceLibrary: React.FC<Props> = ({
                   <div
                     key={v.id}
                     style={{ animationDelay: `${Math.min(idx, 6) * 35}ms` }}
-                    className={`card-rise card-lift relative rounded-2xl surface-card hover:border-[#171614] p-5 flex flex-col justify-between gap-4 overflow-hidden ${
+                    className={`card-rise card-lift relative rounded-2xl surface-card hover:border-[#171614] p-4 sm:p-5 flex flex-col justify-between gap-4 overflow-hidden min-w-0 ${
                       isThisPlaying
                         ? "border-[#C84B31] ring-1 ring-[#C84B31]/30"
                         : v.pinned
@@ -424,7 +424,7 @@ export const VoiceLibrary: React.FC<Props> = ({
                           )
                         }
                         aria-pressed={isThisPlaying}
-                        className={`px-3.5 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition cursor-pointer ${
+                        className={`px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg border text-xs font-medium flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap shrink-0 ${
                           isThisPlaying
                             ? "bg-[#C84B31] border-[#C84B31] text-white hover:bg-[#B23F27]"
                             : "bg-[#F3EFE7] hover:bg-[#EAE4D8] border-[#E3DDD2] text-[#171614]"
@@ -444,7 +444,7 @@ export const VoiceLibrary: React.FC<Props> = ({
                       </button>
                       <button
                         onClick={() => onUseVoice(v.id)}
-                        className="flex-1 px-3.5 py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer"
+                        className="flex-1 min-w-0 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer whitespace-nowrap truncate"
                       >
                         Use in Studio
                       </button>
@@ -469,7 +469,7 @@ export const VoiceLibrary: React.FC<Props> = ({
         )}
 
         {tab === "design" && (
-          <div className="max-w-2xl rounded-2xl surface-console p-6 space-y-4">
+          <div className="max-w-2xl rounded-2xl surface-console p-4 sm:p-6 space-y-4">
             <div>
               <h2 className="font-editorial text-2xl text-[#171614]">Create a Synthetic Filipino Voice</h2>
               <p className="text-xs text-stone-600 mt-1">
@@ -582,7 +582,7 @@ export const VoiceLibrary: React.FC<Props> = ({
         )}
 
         {tab === "upload" && (
-          <form onSubmit={handleUpload} className="max-w-2xl rounded-2xl surface-console p-6 space-y-4">
+          <form onSubmit={handleUpload} className="max-w-2xl rounded-2xl surface-console p-4 sm:p-6 space-y-4">
             <div>
               <h2 className="font-editorial text-2xl text-[#171614]">Clone Your Own Voice (5–30s WAV / MP3)</h2>
               <p className="text-xs text-stone-600 mt-1">
@@ -613,13 +613,13 @@ export const VoiceLibrary: React.FC<Props> = ({
               </div>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label className="text-xs font-medium text-stone-700 block mb-1">Audio Recording</label>
               <input
                 type="file"
                 accept="audio/*"
                 onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-                className="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border file:border-[#DFD8CA] file:bg-[#F3EFE7] file:text-[#171614] hover:file:bg-[#EAE4D8] cursor-pointer"
+                className="w-full max-w-full overflow-hidden text-xs text-stone-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border file:border-[#DFD8CA] file:bg-[#F3EFE7] file:text-[#171614] hover:file:bg-[#EAE4D8] cursor-pointer"
               />
             </div>
 

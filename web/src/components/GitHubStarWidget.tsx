@@ -123,18 +123,19 @@ export const HomeGitHubSupportBanner: React.FC<{
   };
 
   return (
-    <section className="stage-dark rounded-2xl p-5 sm:p-7 text-[#FAF8F4] relative overflow-hidden">
-      {/* Subtle warm radial studio glow */}
-      <div
-        className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full opacity-25 blur-3xl"
-        style={{ background: "radial-gradient(circle, #D99B26 0%, #C84B31 45%, transparent 72%)" }}
-        aria-hidden="true"
-      />
+    <section className="stage-dark rounded-2xl p-4 sm:p-6 lg:p-7 text-[#FAF8F4] relative overflow-hidden">
+      {/* Subtle warm radial studio glow clipped cleanly inside card bounds */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-2xl" aria-hidden="true">
+        <div
+          className="absolute -top-20 -right-16 w-72 h-72 rounded-full opacity-25 blur-3xl"
+          style={{ background: "radial-gradient(circle, #D99B26 0%, #C84B31 45%, transparent 72%)" }}
+        />
+      </div>
 
-      <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        <div className="space-y-2.5 max-w-xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-[10.5px] font-mono font-semibold uppercase tracking-wide text-[#F5D08A]">
+      <div className="relative flex flex-col xl:flex-row xl:items-center justify-between gap-5 xl:gap-6">
+        <div className="space-y-2.5 max-w-xl min-w-0">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-[10px] sm:text-[10.5px] font-mono font-semibold uppercase tracking-wide text-[#F5D08A]">
               <Heart className="w-3 h-3 fill-[#E87A5D] text-[#E87A5D] shrink-0" />
               <span>Support Open-Source Filipino AI</span>
             </span>
@@ -154,7 +155,7 @@ export const HomeGitHubSupportBanner: React.FC<{
             )}
           </div>
 
-          <h2 className="font-editorial text-3xl sm:text-[34px] leading-tight text-white">
+          <h2 className="font-editorial text-[26px] sm:text-[34px] leading-tight text-white">
             Love TinigLabs? Leave a{" "}
             <span className="italic text-[#F2C57C]">star</span> on GitHub.
           </h2>
@@ -166,12 +167,12 @@ export const HomeGitHubSupportBanner: React.FC<{
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-stretch gap-2.5 shrink-0 lg:min-w-[260px]">
+        <div className="flex flex-col items-stretch gap-2.5 w-full xl:w-auto xl:shrink-0 xl:min-w-[260px]">
           <a
             href={href}
             target="_blank"
             rel="noreferrer"
-            className="group btn-press h-11 px-5 rounded-xl bg-[#FAF8F4] hover:bg-white text-[#171614] text-sm font-semibold inline-flex items-center justify-center gap-2.5 shadow-sm transition whitespace-nowrap"
+            className="group btn-press h-11 px-4 sm:px-5 rounded-xl bg-[#FAF8F4] hover:bg-white text-[#171614] text-sm font-semibold inline-flex items-center justify-center gap-2 sm:gap-2.5 shadow-sm transition whitespace-nowrap"
           >
             <GitHubLogo className="w-4 h-4 shrink-0" />
             <Star className="w-4 h-4 text-[#C98E23] fill-[#F2C57C] group-hover:scale-115 transition-transform shrink-0" />
@@ -185,31 +186,31 @@ export const HomeGitHubSupportBanner: React.FC<{
             )}
           </a>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2">
             <a
               href={GITHUB_ISSUES_URL}
               target="_blank"
               rel="noreferrer"
-              className="btn-press h-9 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-xs font-medium text-[#FAF8F4] inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap"
+              className="btn-press h-9 px-2.5 sm:px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-xs font-medium text-[#FAF8F4] inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap min-w-0"
             >
               <MessageSquarePlus className="w-3.5 h-3.5 text-[#F2C57C] shrink-0" />
-              <span>Request Voice</span>
+              <span className="truncate">Request Voice</span>
             </a>
 
             <button
               type="button"
               onClick={handleCopyRepo}
-              className="btn-press h-9 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-xs font-medium text-[#FAF8F4] inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap cursor-pointer"
+              className="btn-press h-9 px-2.5 sm:px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-xs font-medium text-[#FAF8F4] inline-flex items-center justify-center gap-1.5 transition whitespace-nowrap cursor-pointer min-w-0"
             >
               {shared ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span className="text-emerald-300 font-semibold">Link Copied!</span>
+                  <span className="text-emerald-300 font-semibold truncate">Link Copied!</span>
                 </>
               ) : (
                 <>
                   <Share2 className="w-3.5 h-3.5 text-stone-300 shrink-0" />
-                  <span>Share Link</span>
+                  <span className="truncate">Share Link</span>
                 </>
               )}
             </button>

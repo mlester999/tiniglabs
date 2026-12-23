@@ -132,8 +132,8 @@ export const RenderHistory: React.FC<Props> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-            <div className="relative flex-1 sm:w-60">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full md:w-auto shrink-0">
+            <div className="relative flex-1 min-w-[160px] sm:w-60">
               <Search className="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -202,7 +202,7 @@ export const RenderHistory: React.FC<Props> = ({
 
                   {/* Top Row: Play + Avatar + Title + Structured Spec Badges + Primary Actions */}
                   <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3.5">
-                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                    <div className="flex items-start gap-2.5 sm:gap-3 min-w-0 flex-1">
                       <button
                         type="button"
                         onClick={() =>
@@ -225,7 +225,7 @@ export const RenderHistory: React.FC<Props> = ({
                         }
                         aria-label={isThisPlaying ? `Pause ${r.title}` : `Play ${r.title}`}
                         aria-pressed={isThisPlaying}
-                        className={`btn-press w-10 h-10 shrink-0 rounded-xl text-white flex items-center justify-center cursor-pointer shadow-2xs mt-0.5 ${
+                        className={`btn-press w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl text-white flex items-center justify-center cursor-pointer shadow-2xs mt-0.5 ${
                           isThisPlaying
                             ? "bg-[#C84B31] hover:bg-[#B23F27]"
                             : "bg-[#171614] hover:bg-[#C84B31]"
@@ -238,16 +238,18 @@ export const RenderHistory: React.FC<Props> = ({
                         )}
                       </button>
 
-                      <VoicePlate
-                        id={r.voiceId || r.voiceName}
-                        avatarUrl={avatarUrl}
-                        size="md"
-                        playing={isThisPlaying}
-                      />
+                      <span className="hidden min-[380px]:inline-flex shrink-0">
+                        <VoicePlate
+                          id={r.voiceId || r.voiceName}
+                          avatarUrl={avatarUrl}
+                          size="md"
+                          playing={isThisPlaying}
+                        />
+                      </span>
 
                       <div className="min-w-0 flex-1 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h2 className="text-[15px] font-semibold text-[#171614] leading-snug truncate max-w-full">
+                          <h2 className="text-[14px] sm:text-[15px] font-semibold text-[#171614] leading-snug break-words">
                             {r.title}
                           </h2>
                           {isThisPlaying && (
@@ -288,11 +290,11 @@ export const RenderHistory: React.FC<Props> = ({
                     </div>
 
                     {/* Right Primary Actions */}
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
                       <button
                         type="button"
                         onClick={() => onReloadToStudio(r)}
-                        className="btn-press h-8 px-3 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-2xs"
+                        className="btn-press h-8 px-2.5 sm:px-3 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-white text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer shadow-2xs"
                         title="Open in Director Studio to edit or apply 0.5s Sound Polish"
                       >
                         <Clapperboard className="w-3.5 h-3.5 shrink-0" />
@@ -302,7 +304,7 @@ export const RenderHistory: React.FC<Props> = ({
                       <a
                         href={`${r.audioUrl}&download=1`}
                         download={r.fileName}
-                        className="btn-press h-8 px-3 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-semibold text-[#171614] inline-flex items-center gap-1.5 whitespace-nowrap"
+                        className="btn-press h-8 px-2.5 sm:px-3 rounded-lg bg-[#F3EFE7] hover:bg-[#EAE4D8] border border-[#DCD5C8] text-xs font-semibold text-[#171614] inline-flex items-center gap-1.5 whitespace-nowrap"
                         title={`Download ${r.fileName}`}
                       >
                         <Download className="w-3.5 h-3.5 shrink-0" />
@@ -312,7 +314,7 @@ export const RenderHistory: React.FC<Props> = ({
                       <a
                         href={`${r.srtUrl || `/api/renders/${encodeURIComponent(r.id)}/srt`}?download=1`}
                         download={r.srtFileName || r.fileName.replace(/\.(wav|mp3)$/i, ".srt")}
-                        className="btn-press h-8 px-2.5 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-semibold text-[#171614] inline-flex items-center gap-1.5 whitespace-nowrap"
+                        className="btn-press h-8 px-2 sm:px-2.5 rounded-lg bg-white hover:bg-[#F3EFE7] border border-[#DCD5C8] text-xs font-semibold text-[#171614] inline-flex items-center gap-1 whitespace-nowrap"
                         title="Download CapCut / Premiere .srt captions"
                       >
                         <FileText className="w-3.5 h-3.5 text-[#C84B31] shrink-0" />
@@ -335,14 +337,14 @@ export const RenderHistory: React.FC<Props> = ({
                   </div>
 
                   {/* Clean Script Quote Box */}
-                  <div className="rounded-xl bg-[#FAF8F4] border border-[#EFEAE0] px-3.5 py-2.5 text-xs sm:text-[13px] text-stone-700 leading-relaxed line-clamp-2">
-                    {r.script}
+                  <div className="rounded-xl bg-[#FAF8F4] border border-[#EFEAE0] px-3.5 py-2.5 text-xs sm:text-[13px] text-stone-700 leading-relaxed">
+                    <p className="line-clamp-2 break-words">{r.script}</p>
                   </div>
 
                   {/* Bottom Local File & Date Strip (Interactive Buttons Instead of Raw Long Path!) */}
                   <div className="pt-2.5 border-t border-[#F1ECE2] flex flex-wrap items-center justify-between gap-2.5">
-                    <div className="flex flex-wrap items-center gap-2 min-w-0">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F4] border border-[#E7E1D6] text-[11px] font-medium text-stone-700 whitespace-nowrap">
+                    <div className="flex flex-wrap items-center gap-2 min-w-0 max-w-full">
+                      <span className="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FAF8F4] border border-[#E7E1D6] text-[11px] font-medium text-stone-700 max-w-full">
                         <Calendar className="w-3 h-3 text-[#C84B31] shrink-0" />
                         <span>{formatReadableDate(r.createdAt)}</span>
                         <span className="text-stone-300">·</span>
@@ -352,7 +354,7 @@ export const RenderHistory: React.FC<Props> = ({
                       </span>
 
                       <span
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F4ED] border border-[#E7E1D6] text-[11px] font-mono text-stone-600 max-w-[260px] sm:max-w-[320px] truncate"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F7F4ED] border border-[#E7E1D6] text-[11px] font-mono text-stone-600 max-w-full sm:max-w-[320px] min-w-0"
                         title={r.filePath}
                       >
                         <FileAudio className="w-3 h-3 text-stone-400 shrink-0" />
@@ -360,7 +362,7 @@ export const RenderHistory: React.FC<Props> = ({
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-1.5 shrink-0">
+                    <div className="flex flex-wrap items-center gap-1.5 shrink-0">
                       <button
                         type="button"
                         onClick={() => handleRevealFile(r.id)}

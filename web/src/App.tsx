@@ -429,25 +429,32 @@ export const App: React.FC = () => {
   };
 
   const activeBatchCount = batchSnapshot.counts.queued + batchSnapshot.counts.running;
-  const navItems: Array<{ id: NavPage; label: string; icon: React.ElementType; badge?: string }> = [
-    { id: "home", label: "Home", icon: Home },
-    { id: "studio", label: "Director Studio", icon: Clapperboard },
-    { id: "voices", label: "Voice Cast", icon: Mic, badge: voices.length ? String(voices.length) : undefined },
+  const navItems: Array<{
+    id: NavPage;
+    label: string;
+    shortLabel: string;
+    icon: React.ElementType;
+    badge?: string;
+  }> = [
+    { id: "home", label: "Home", shortLabel: "Home", icon: Home },
+    { id: "studio", label: "Director Studio", shortLabel: "Studio", icon: Clapperboard },
+    { id: "voices", label: "Voice Cast", shortLabel: "Voices", icon: Mic, badge: voices.length ? String(voices.length) : undefined },
     {
       id: "batch",
       label: "Batch Queue",
+      shortLabel: "Queue",
       icon: ListChecks,
       badge: activeBatchCount > 0 ? String(activeBatchCount) : undefined,
     },
-    { id: "history", label: "History", icon: History, badge: renders.length ? String(renders.length) : undefined },
-    { id: "mcp", label: "Connect Agents", icon: Bot, badge: "MCP" },
-    { id: "settings", label: "Hardware & GPU", icon: Settings },
+    { id: "history", label: "History", shortLabel: "History", icon: History, badge: renders.length ? String(renders.length) : undefined },
+    { id: "mcp", label: "Connect Agents", shortLabel: "Agents", icon: Bot, badge: "MCP" },
+    { id: "settings", label: "Hardware & GPU", shortLabel: "Hardware", icon: Settings },
   ];
 
   const activeNav = navItems.find((n) => n.id === page) || navItems[0];
 
   const SidebarContent = (
-    <div className="flex flex-col justify-between h-full p-4">
+    <div className="flex flex-col justify-between gap-6 h-full p-4 overflow-y-auto">
       <div className="space-y-6">
         <div className="flex items-center justify-between px-1 pt-0.5">
           <button
@@ -533,7 +540,7 @@ export const App: React.FC = () => {
         <div className="flex items-center justify-between gap-2 pt-0.5">
           <span
             className="px-2 py-1 rounded-md bg-[#EAE4D8]/80 border border-[#DFD8CA] text-[9.5px] font-mono text-stone-600 whitespace-nowrap"
-            title="TinigLabs v1.1 · Apache-2.0 Open-Source License"
+            title="TinigLabs v1.2 · Apache-2.0 Open-Source License"
           >
             Apache-2.0
           </span>
@@ -554,26 +561,31 @@ export const App: React.FC = () => {
   );
 
   return (
-    <div className="h-[100dvh] w-screen flex flex-col bg-[#FAF8F4] text-[#171614] overflow-hidden">
+    <div className="h-[100dvh] w-full max-w-full flex flex-col bg-[#FAF8F4] text-[#171614] overflow-hidden">
       {/* Mobile / Tablet Top Header (< lg) */}
-      <header className="lg:hidden h-13 shrink-0 border-b border-[#E3DDD2] bg-[#FAF8F4] px-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
+      <header className="lg:hidden h-13 shrink-0 border-b border-[#E3DDD2] bg-[#FAF8F4] px-3 sm:px-4 flex items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
           <button
             onClick={() => setMobileMenuOpen(true)}
-            className="p-1.5 -ml-1 rounded-lg hover:bg-[#EFEAE0] text-stone-700 cursor-pointer"
+            className="p-2 -ml-1 rounded-lg hover:bg-[#EFEAE0] text-stone-700 cursor-pointer shrink-0"
             aria-label="Open menu"
           >
             <Menu className="w-5 h-5" />
           </button>
           <button
             onClick={() => navigate("home")}
-            className="flex items-center gap-2 cursor-pointer"
+            className="flex items-center gap-2 cursor-pointer shrink-0"
           >
             <TinigCrest />
-            <span className="font-editorial text-[20px] leading-none text-[#171614]">TinigLabs</span>
+            <span className="font-editorial text-[19px] sm:text-[20px] leading-none text-[#171614] whitespace-nowrap">
+              TinigLabs
+            </span>
           </button>
-          <span className="text-[#D4CCB9]">/</span>
-          <span className="text-xs font-medium text-stone-500 truncate">{activeNav.label}</span>
+          <span className="text-[#D4CCB9] hidden min-[350px]:inline shrink-0">/</span>
+          <span className="text-[11.5px] sm:text-xs font-medium text-stone-500 truncate hidden min-[350px]:inline">
+            <span className="sm:hidden">{activeNav.shortLabel}</span>
+            <span className="hidden sm:inline">{activeNav.label}</span>
+          </span>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">
@@ -606,27 +618,29 @@ export const App: React.FC = () => {
         <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden bg-[#FAF8F4]">
           {/* Desktop Slim Top Navbar (when Left Sidebar is hidden) */}
           {!desktopSidebarOpen && (
-            <div className="hidden lg:flex h-12 shrink-0 border-b border-[#E3DDD2] bg-[#F3EFE7] px-5 items-center justify-between gap-4">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="hidden lg:flex h-12 shrink-0 border-b border-[#E3DDD2] bg-[#F3EFE7] px-4 xl:px-5 items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 xl:gap-3 min-w-0 flex-1">
                 <button
                   onClick={toggleDesktopSidebar}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#FAF8F4] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#DCD5C8] bg-white hover:bg-[#FAF8F4] text-xs font-medium text-[#171614] flex items-center gap-1.5 transition cursor-pointer shrink-0 whitespace-nowrap"
                   title="Show left sidebar (Ctrl+B)"
                   aria-label="Show left sidebar"
                 >
                   <PanelLeftOpen className="w-3.5 h-3.5" />
-                  <span>Sidebar</span>
+                  <span className="hidden xl:inline">Sidebar</span>
                 </button>
-                <div className="flex items-center gap-2 pr-2">
+                <div className="flex items-center gap-2 pr-1 shrink-0">
                   <TinigCrest />
-                  <span className="font-editorial text-xl leading-none text-[#171614]">TinigLabs</span>
+                  <span className="font-editorial text-xl leading-none text-[#171614] whitespace-nowrap">
+                    TinigLabs
+                  </span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
                   {navItems.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => navigate(item.id)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+                      className={`px-2.5 xl:px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap shrink-0 ${
                         page === item.id
                           ? "bg-white text-[#171614] shadow-2xs ring-1 ring-[#DFD8CA]"
                           : "text-stone-600 hover:text-[#171614]"
@@ -639,10 +653,15 @@ export const App: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
-                <GitHubStarPill stats={githubStats} />
+                <span className="hidden xl:inline-flex">
+                  <GitHubStarPill stats={githubStats} />
+                </span>
+                <span className="inline-flex xl:hidden">
+                  <GitHubStarPill stats={githubStats} compact />
+                </span>
                 <button
                   onClick={() => navigate("studio")}
-                  className="px-3.5 py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer shrink-0"
+                  className="px-3 xl:px-3.5 py-1.5 rounded-lg bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white transition cursor-pointer shrink-0 whitespace-nowrap"
                 >
                   Open Studio
                 </button>

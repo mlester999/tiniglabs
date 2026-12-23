@@ -211,8 +211,8 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
           }}
         />
 
-        <div className="flex items-center justify-between gap-3 md:w-[272px] shrink-0 min-w-0">
-          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 md:w-[215px] lg:w-[260px] xl:w-[280px] shrink-0 min-w-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
             <button
               onClick={togglePlay}
               disabled={!track}
@@ -240,6 +240,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
               }}
               disabled={!track}
               title="Restart"
+              aria-label="Restart audio"
               className="hidden sm:flex w-7 h-7 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] disabled:opacity-30 items-center justify-center text-stone-500 hover:text-[#171614] transition cursor-pointer shrink-0"
             >
               <RotateCcw className="w-3 h-3" />
@@ -254,14 +255,14 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
                     </span>
                     {track.badge && (
                       <span
-                        className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md border shrink-0 inline-flex items-center gap-1 whitespace-nowrap ${
+                        className={`hidden min-[360px]:inline-flex text-[9.5px] sm:text-[10px] font-semibold px-1.5 py-0.5 rounded-md border shrink-0 items-center gap-1 whitespace-nowrap max-w-[96px] sm:max-w-none truncate ${
                           playing
                             ? "bg-[#C84B31]/10 text-[#C84B31] border-[#C84B31]/25"
                             : "bg-emerald-50 text-emerald-800 border-emerald-200"
                         }`}
                       >
                         {playing && <LiveEqBars colorClass="bg-[#C84B31]" />}
-                        <span>{track.badge}</span>
+                        <span className="truncate">{track.badge}</span>
                       </span>
                     )}
                   </div>
@@ -279,16 +280,32 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
           <div className="flex md:hidden items-center gap-1.5 shrink-0">
             <button
               onClick={() => setRate((r) => (r === 1 ? 1.15 : r === 1.15 ? 0.85 : 1))}
-              className="px-2 py-1 rounded-md border border-[#E3DDD2] text-[10px] font-mono text-stone-700"
+              className="h-8 px-2 rounded-md border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700 cursor-pointer"
+              title="Playback speed"
             >
               {rate}x
             </button>
+            {track?.srtUrl && (
+              <a
+                href={`${track.srtUrl}${track.srtUrl.includes("?") ? "&" : "?"}download=1`}
+                download={
+                  track.srtFileName ||
+                  (track.fileName ? track.fileName.replace(/\.(wav|mp3)$/i, ".srt") : "tiniglabs.srt")
+                }
+                className="h-8 px-2 rounded-md bg-white text-[#171614] border border-[#E3DDD2] inline-flex items-center gap-1 text-[10px] font-semibold"
+                title="Download .srt captions"
+              >
+                <FileText className="w-3.5 h-3.5 text-[#C84B31]" />
+                <span className="hidden min-[380px]:inline">SRT</span>
+              </a>
+            )}
             {track && (
               <a
                 href={`${track.audioUrl}${track.audioUrl.includes("?") ? "&" : "?"}download=1`}
                 download={track.fileName || "tiniglabs.wav"}
-                className="p-1.5 rounded-md bg-[#F3EFE7] text-[#171614] border border-[#E3DDD2]"
-                title="Download"
+                className="h-8 w-8 rounded-md bg-[#F3EFE7] text-[#171614] border border-[#E3DDD2] inline-flex items-center justify-center"
+                title="Download audio"
+                aria-label="Download audio"
               >
                 <Download className="w-3.5 h-3.5" />
               </a>
@@ -312,10 +329,10 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
           </span>
         </div>
 
-        <div className="hidden md:flex items-center gap-2 shrink-0">
+        <div className="hidden md:flex items-center gap-1.5 lg:gap-2 shrink-0">
           <button
             onClick={() => setRate((r) => (r === 1 ? 1.15 : r === 1.15 ? 0.85 : 1))}
-            className="px-2.5 py-1.5 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] text-[11px] font-mono text-stone-700 transition cursor-pointer"
+            className="px-2 lg:px-2.5 py-1.5 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] text-[11px] font-mono text-stone-700 transition cursor-pointer whitespace-nowrap"
             title="Playback speed"
           >
             {rate}x
@@ -324,7 +341,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
           {track?.filePath && (
             <button
               onClick={copyPath}
-              className="px-3 py-1.5 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] text-xs font-medium text-stone-700 flex items-center gap-1.5 transition cursor-pointer"
+              className="px-2.5 lg:px-3 py-1.5 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] text-xs font-medium text-stone-700 flex items-center gap-1.5 transition cursor-pointer whitespace-nowrap"
               title="Copy absolute file path"
             >
               {copied ? (
@@ -332,7 +349,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}
-              <span>{copied ? "Copied" : "Path"}</span>
+              <span className="hidden lg:inline">{copied ? "Copied" : "Path"}</span>
             </button>
           )}
 
@@ -343,7 +360,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
                 track.srtFileName ||
                 (track.fileName ? track.fileName.replace(/\.(wav|mp3)$/i, ".srt") : "tiniglabs.srt")
               }
-              className="px-2.5 py-1.5 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] text-xs font-semibold text-[#171614] flex items-center gap-1 transition"
+              className="px-2.5 py-1.5 rounded-md border border-[#E3DDD2] hover:bg-[#F3EFE7] text-xs font-semibold text-[#171614] flex items-center gap-1 transition whitespace-nowrap"
               title="Download CapCut / Premiere .srt subtitles"
             >
               <FileText className="w-3.5 h-3.5 text-[#C84B31]" />
@@ -355,7 +372,7 @@ export const WaveformPlayer = forwardRef<WaveformPlayerHandle, Props>(
             <a
               href={`${track.audioUrl}${track.audioUrl.includes("?") ? "&" : "?"}download=1`}
               download={track.fileName || "tiniglabs.wav"}
-              className="px-3.5 py-1.5 rounded-md bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white flex items-center gap-1.5 transition"
+              className="px-3 lg:px-3.5 py-1.5 rounded-md bg-[#171614] hover:bg-[#C84B31] text-xs font-medium text-white flex items-center gap-1.5 transition whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Export</span>

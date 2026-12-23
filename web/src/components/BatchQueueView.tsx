@@ -230,51 +230,52 @@ export const BatchQueueView: React.FC<Props> = ({
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl bg-white border border-[#E3DDD2] px-3.5 py-2.5 flex items-center justify-between gap-2"
+              className="rounded-xl bg-white border border-[#E3DDD2] px-3 sm:px-3.5 py-2.5 flex items-center justify-between gap-2 min-w-0"
             >
-              <span className="text-[11px] font-mono uppercase tracking-wider text-stone-500">
+              <span className="text-[10.5px] sm:text-[11px] font-mono uppercase tracking-wider text-stone-500 truncate">
                 {stat.label}
               </span>
-              <span className={`font-mono text-sm font-bold ${stat.tone}`}>{stat.value}</span>
+              <span className={`font-mono text-sm font-bold shrink-0 ${stat.tone}`}>{stat.value}</span>
             </div>
           ))}
         </div>
 
         {/* Composer Card */}
         <div className="rounded-2xl surface-card overflow-hidden">
-          <div className="px-4 sm:px-5 py-3 border-b border-[#E3DDD2] bg-[#F7F4ED] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center bg-white border border-[#DFD8CA] rounded-lg p-0.5">
+          <div className="px-3.5 sm:px-5 py-3 border-b border-[#E3DDD2] bg-[#F7F4ED] flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+            <div className="grid grid-cols-2 sm:flex items-center bg-white border border-[#DFD8CA] rounded-lg p-0.5 w-full sm:w-auto max-w-full">
               <button
                 type="button"
                 onClick={() => setComposerTab("bulk")}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap min-w-0 ${
                   composerTab === "bulk"
                     ? "bg-[#171614] text-white"
                     : "text-stone-600 hover:text-[#171614]"
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
-                <span>Paste Multiple Scripts (---)</span>
+                <Layers className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">Paste Multiple Scripts (---)</span>
+                <span className="sm:hidden truncate">Bulk Scripts</span>
               </button>
               <button
                 type="button"
                 onClick={() => setComposerTab("single")}
-                className={`px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-md text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap min-w-0 ${
                   composerTab === "single"
                     ? "bg-[#171614] text-white"
                     : "text-stone-600 hover:text-[#171614]"
                 }`}
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add 1 Clip</span>
+                <Plus className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">Add 1 Clip</span>
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
               <select
                 value={voiceId}
                 onChange={(e) => setVoiceId(e.target.value)}
-                className="h-8 rounded-lg bg-white border border-[#DCD5C8] px-2.5 text-xs font-medium text-[#171614] outline-none cursor-pointer"
+                className="h-8 w-full sm:w-auto sm:max-w-[260px] min-w-0 rounded-lg bg-white border border-[#DCD5C8] px-2.5 text-xs font-medium text-[#171614] outline-none cursor-pointer truncate"
                 aria-label="Default voice for batch clips"
               >
                 {voices.map((v) => (
@@ -349,7 +350,7 @@ export const BatchQueueView: React.FC<Props> = ({
                   <button
                     type="submit"
                     disabled={submitting || detectedBulkCount === 0}
-                    className="btn-press h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-2 shadow-2xs transition cursor-pointer"
+                    className="btn-press w-full sm:w-auto h-9 px-4 rounded-lg bg-[#C84B31] hover:bg-[#B23F27] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 shadow-2xs transition cursor-pointer whitespace-nowrap"
                   >
                     <ListChecks className="w-3.5 h-3.5" />
                     <span>

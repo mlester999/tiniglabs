@@ -99,32 +99,32 @@ export const StudioOnboardingModal: React.FC<{
       onClick={onComplete}
     >
       <div
-        className="w-full max-w-xl surface-console rounded-2xl overflow-hidden bg-white shadow-2xl"
+        className="w-full max-w-xl max-h-[92dvh] flex flex-col surface-console rounded-2xl overflow-hidden bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Smoked-Espresso Hardware Header */}
-        <div className="console-bezel px-5 py-3 flex items-center justify-between gap-3 border-b border-[#2c2925]">
-          <div className="flex items-center gap-2 text-[11px] font-mono">
-            <span className="w-2 h-2 rounded-full bg-[#C84B31]" />
-            <span className="uppercase tracking-[0.12em] text-[#FAF8F4] font-semibold">
+        <div className="console-bezel px-4 sm:px-5 py-3 flex items-center justify-between gap-2 border-b border-[#2c2925] shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-[10.5px] sm:text-[11px] font-mono min-w-0">
+            <span className="w-2 h-2 rounded-full bg-[#C84B31] shrink-0" />
+            <span className="uppercase tracking-[0.08em] sm:tracking-[0.12em] text-[#FAF8F4] font-semibold truncate">
               TinigLabs Quick Tour
             </span>
-            <span className="text-stone-500">·</span>
-            <span className="text-stone-400">
-              Step 0{step + 1} / 0{totalSteps}
+            <span className="text-stone-500 shrink-0">·</span>
+            <span className="text-stone-400 whitespace-nowrap shrink-0">
+              0{step + 1}/0{totalSteps}
             </span>
           </div>
 
           <button
             onClick={onComplete}
-            className="px-2.5 py-1 rounded-md text-[11px] font-medium text-stone-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
+            className="px-2.5 py-1 rounded-md text-[11px] font-medium text-stone-300 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0 whitespace-nowrap"
           >
             Skip tour
           </button>
         </div>
 
         {/* Step Content */}
-        <div className="p-5 sm:p-6 space-y-5 bg-[#FAF8F4]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5 bg-[#FAF8F4]">
           {step === 0 && (
             <div className="space-y-4">
               <div className="space-y-1.5">
@@ -347,7 +347,7 @@ export const StudioOnboardingModal: React.FC<{
         </div>
 
         {/* Footer Navigation */}
-        <div className="px-5 py-3.5 border-t border-[#E3DDD2] bg-white flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-3 border-t border-[#E3DDD2] bg-white flex flex-wrap items-center justify-between gap-2.5 shrink-0">
           <div className="flex items-center gap-1.5">
             {Array.from({ length: totalSteps }, (_, i) => (
               <button
@@ -482,7 +482,7 @@ export const StudioQuickGuideBanner: React.FC<{
         </div>
       </div>
 
-      <div className="p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div className="p-3.5 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
         {STEPS_OVERVIEW.map((s) => (
           <div
             key={s.num}
@@ -550,7 +550,7 @@ export const StudioHelpDrawer: React.FC<{
 
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
           {/* Replay Tour Card */}
-          <div className="p-4 rounded-xl bg-[#171614] text-[#FAF8F4] flex items-center justify-between gap-3">
+          <div className="p-4 rounded-xl bg-[#171614] text-[#FAF8F4] flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-xs font-semibold">Want the interactive walkthrough?</div>
               <div className="text-[11px] text-stone-400 mt-0.5">

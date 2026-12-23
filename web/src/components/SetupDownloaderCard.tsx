@@ -192,7 +192,7 @@ export const SetupDownloaderCard: React.FC<Props> = ({
               <button
                 type="button"
                 onClick={() => handleStart(false)}
-                className={`btn-press h-9 px-4 rounded-lg text-xs font-semibold inline-flex items-center gap-2 transition cursor-pointer shadow-2xs whitespace-nowrap ${
+                className={`btn-press min-h-[36px] px-3.5 sm:px-4 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-2 transition cursor-pointer shadow-2xs max-w-full ${
                   allInstalled
                     ? "bg-[#F3EFE7] hover:bg-[#171614] text-[#171614] hover:text-white border border-[#DCD5C8]"
                     : "bg-[#C84B31] hover:bg-[#B23F27] text-white"
@@ -206,7 +206,8 @@ export const SetupDownloaderCard: React.FC<Props> = ({
                 ) : (
                   <>
                     <Download className="w-3.5 h-3.5 shrink-0" />
-                    <span>Download Engine &amp; Model (3.6 GB)</span>
+                    <span className="hidden min-[360px]:inline">Download Engine &amp; Model (3.6 GB)</span>
+                    <span className="min-[360px]:hidden">Download Engine (3.6 GB)</span>
                   </>
                 )}
               </button>
