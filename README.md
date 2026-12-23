@@ -9,12 +9,18 @@
 </p>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/tiniglabs"><img src="https://img.shields.io/npm/v/tiniglabs?color=C84B31&label=npm" alt="npm version" /></a>
+  <a href="https://www.tiniglabs.com"><img src="https://img.shields.io/badge/Live_Demo-tiniglabs.com-C84B31.svg" alt="Live Voice Demo: tiniglabs.com" /></a>
+  <a href="https://www.npmjs.com/package/tiniglabs"><img src="https://img.shields.io/npm/v/tiniglabs?color=171614&label=npm" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-171614.svg" alt="License: Apache-2.0" /></a>
   <a href="https://github.com/mlester999/tiniglabs"><img src="https://img.shields.io/badge/Commercial_Use-100%25_Free_%26_Monetizable-047857.svg" alt="100% Free and Monetizable" /></a>
   <a href="#meet-the-13-filipino-voices"><img src="https://img.shields.io/badge/Audio-Studio_HD_WAV_%26_MP3-A87C2D.svg" alt="Studio HD Audio" /></a>
   <a href="#connect-to-ai-coding-agents-claude-code-codex-antigravity--cursor"><img src="https://img.shields.io/badge/MCP-Claude_%7C_Codex_%7C_Antigravity_%7C_Cursor-2B211B.svg" alt="MCP Ready" /></a>
   <a href="https://github.com/mlester999/tiniglabs/stargazers"><img src="https://img.shields.io/github/stars/mlester999/tiniglabs?style=social" alt="GitHub Stars" /></a>
+</p>
+
+<p align="center">
+  <strong>🎧 Audition all 13 Filipino Studio HD voices live in your browser:</strong>
+  <a href="https://www.tiniglabs.com"><strong>www.tiniglabs.com</strong></a>
 </p>
 
 No monthly subscriptions. No cloud API keys. No watermarks or royalties. **100% cleared to monetize commercially** on **Facebook Reels, YouTube Shorts, TikTok, podcasts, ads, and client work**, with native **MCP** support for **Claude Code, OpenAI Codex, Antigravity, and Cursor**.
