@@ -555,7 +555,7 @@ export const HomePage: React.FC<Props> = ({
               className="group btn-press inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 hover:bg-[#171614] hover:text-[#FAF8F4] border border-[#DFD8CA] hover:border-[#171614] text-[11px] font-medium text-stone-600 shadow-2xs transition cursor-pointer"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#C84B31]" />
-              <span>Try all {orderedVoices.length || 13} Filipino voices below</span>
+              <span>Try all {orderedVoices.length || 17} Filipino voices below</span>
               <ChevronDown className="w-3.5 h-3.5 text-stone-400 group-hover:text-[#FAF8F4] group-hover:translate-y-0.5 transition-transform" />
             </button>
           </div>
@@ -1174,7 +1174,7 @@ export const HomePage: React.FC<Props> = ({
             const activeHomeAgent = HOME_AGENTS.find((a) => a.id === homeAgent) || HOME_AGENTS[1];
             const activePrompt =
               integrations?.prompts?.[homeAgent]?.github ||
-              `Set up TinigLabs in ${activeHomeAgent.name} using the guide at ${integrations?.installMdGithub || "https://github.com/mlester999/tiniglabs/blob/master/INSTALL.md"}. Register the local TinigLabs MCP server, install the tiniglabs skill, and list my 13 Filipino voices.`;
+              `Set up TinigLabs in ${activeHomeAgent.name} using the guide at ${integrations?.installMdGithub || "https://github.com/mlester999/tiniglabs/blob/master/INSTALL.md"}. Register the local TinigLabs MCP server, install the tiniglabs skill, and list my ${orderedVoices.length || 17} Filipino voices.`;
 
             return (
               <div key="mode-mcp" className="tab-enter p-5 sm:p-7 bg-white grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -1287,7 +1287,7 @@ export const HomePage: React.FC<Props> = ({
                       <div className="text-[11px] leading-relaxed">
                         <div className="font-semibold text-[#171614]">Check it works</div>
                         <p className="text-stone-600 mt-0.5">
-                          Ask {activeHomeAgent.name} to list your 13 Filipino voices and generate a reel.
+                          Ask {activeHomeAgent.name} to list your {orderedVoices.length || 17} Filipino voices and generate a reel.
                         </p>
                       </div>
                     </div>

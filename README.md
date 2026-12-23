@@ -13,7 +13,7 @@
   <a href="https://www.npmjs.com/package/tiniglabs"><img src="https://img.shields.io/npm/v/tiniglabs?color=171614&label=npm" alt="npm version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-171614.svg" alt="License: Apache-2.0" /></a>
   <a href="https://github.com/mlester999/tiniglabs"><img src="https://img.shields.io/badge/Commercial_Use-100%25_Free_%26_Monetizable-047857.svg" alt="100% Free and Monetizable" /></a>
-  <a href="#meet-the-13-filipino-voices"><img src="https://img.shields.io/badge/Audio-Studio_HD_WAV_%26_MP3-A87C2D.svg" alt="Studio HD Audio" /></a>
+  <a href="#meet-the-17-filipino--regional-voices"><img src="https://img.shields.io/badge/Audio-Studio_HD_WAV_%26_MP3-A87C2D.svg" alt="Studio HD Audio" /></a>
   <a href="#connect-to-ai-coding-agents-claude-code-codex-antigravity--cursor"><img src="https://img.shields.io/badge/MCP-Claude_%7C_Codex_%7C_Antigravity_%7C_Cursor-2B211B.svg" alt="MCP Ready" /></a>
   <a href="https://github.com/mlester999/tiniglabs/stargazers"><img src="https://img.shields.io/github/stars/mlester999/tiniglabs?style=social" alt="GitHub Stars" /></a>
 </p>
@@ -133,7 +133,7 @@ node bin/tiniglabs.js serve --open
 
 No coding needed. On your first visit to **Director Studio**, an interactive skippable walkthrough shows you the ropes (and you can click **How to use** anytime):
 
-1. **Choose a Filipino Voice:** Click **Sample** on any voice card on Home or in **Voice Cast** (`/voice-cast`) to audition all 13 Studio Booth voices instantly.
+1. **Choose a Filipino Voice:** Click **Sample** on any voice card on Home or in **Voice Cast** (`/voice-cast`) to audition all 17 Studio Booth voices across Tagalog, Bisaya, Ilonggo, Ilocano, and Batangueño instantly.
 2. **Type Naturally (or Use Visual Beat Cards):** On Home, type your Tagalog or Taglish script with normal `,`, `.`, `?`, and `!` and leave **Smart Pauses & Tone (`Expressive ON`)** enabled. For longer stories or 2-host dialogues, open **Director Studio** (`/director-studio`) and split lines into visual cards with moods like `Curious`, `Suspense`, `Kwela`, `Serious`, or `Warm`.
 3. **Add Custom Pauses:** Click `0.5s` or `0.7s` between cards in Director Studio for extra dramatic timing before reveals or punchlines.
 4. **Generate, Polish & Export:** Click **Generate My Script** (Home) or **Generate Full Voiceover** (Studio). Fine-tune **Studio Mic Clarity**, **Studio Air**, **Clear Boxy / Kulob Tone**, or **Gentle "S" De-Esser** in the **Polish** tab in **0.5 seconds** (no GPU wait), then click **Export** or **Open in Folder** in **History** (`/history`).
@@ -216,7 +216,7 @@ Prefer generating straight from your terminal?
 # Check GPU/CPU readiness score and auto-detected local paths
 node bin/tiniglabs.js doctor
 
-# List all 13 Filipino voices
+# List all 17 Filipino & regional voices
 node bin/tiniglabs.js voices
 
 # Preview how Smart Pauses & Director Mode splits your script (instant, no GPU)
@@ -235,7 +235,7 @@ node bin/tiniglabs.js render --style arturo --text-file script.txt --format mp3 
 Yes. No accounts, no subscriptions, no API bills, and no watermarks. Everything runs locally on your own machine.
 
 **Can I use TinigLabs voices for monetized Facebook Reels, YouTube, TikTok, or client projects?**  
-Yes. TinigLabs and all 13 built-in voices run on **Apache-2.0 VoxCPM2** and **MIT llama.cpp** using 100% original synthetic personas. Always get explicit written permission before cloning any real person's voice.
+Yes. TinigLabs and all 17 built-in voices run on **Apache-2.0 VoxCPM2** and **MIT llama.cpp** using 100% original synthetic personas. Always get explicit written permission before cloning any real person's voice.
 
 **Do voices automatically follow `?`, `!`, commas, periods, and years like `1521` or `1987`?**  
 Yes. **Smart Pauses & Tone** is ON by default on Home, Director Studio, and MCP. It automatically inserts natural breathing pauses at periods, commas, questions, and exclamations, adds vocal-booth expression, and speaks 4-digit years clearly in English.

@@ -62,7 +62,7 @@ const AGENTS: Array<{
     subtitle: "Send 1 setup prompt",
     group: "mcp",
     whereToOpen: "Open a chat in Antigravity, paste this prompt, and press Enter.",
-    step1Hint: "Antigravity will read INSTALL.md, add TinigLabs to mcp_config.json, and verify your 13 local voices.",
+    step1Hint: "Antigravity will read INSTALL.md, add TinigLabs to mcp_config.json, and verify your 17 local voices.",
     step2Note: "Approve adding the local tiniglabs stdio MCP server. Everything runs privately on your computer with zero subscriptions.",
   },
   {
@@ -81,7 +81,7 @@ const AGENTS: Array<{
     group: "mcp",
     whereToOpen: "Paste this prompt into any MCP-compatible AI coding agent, or switch to Manual for the JSON config.",
     step1Hint: "Works with any local stdio MCP client that supports npx -y tiniglabs mcp.",
-    step2Note: "Approve local tool access when prompted. All 8 tools run directly on your own GPU or CPU.",
+    step2Note: "Approve local tool access when prompted. All 10 tools run directly on your own GPU or CPU.",
   },
   {
     id: "cli",
@@ -95,7 +95,7 @@ const AGENTS: Array<{
 ];
 
 const CAPABILITIES = [
-  "13 Filipino Voices",
+  "17 Filipino & Regional Voices",
   "Commercial Safe",
   "Director Mode",
   "Tagalog & Taglish",
@@ -415,7 +415,7 @@ export const McpHub: React.FC<Props> = ({ integrations }) => {
                       Check it works in {activeAgent.name}
                     </h2>
                     <p className="text-xs text-stone-600 mt-0.5">
-                      Send this test message to {activeAgent.name} to list your 13 Filipino voices and generate a sample reel:
+                      Send this test message to {activeAgent.name} to list your 17 Filipino & regional voices and generate a sample reel:
                     </p>
                   </div>
 

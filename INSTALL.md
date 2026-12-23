@@ -73,7 +73,7 @@ Add to `.cursor/mcp.json` (or `~/.cursor/mcp.json`):
 
 ## Step 3: Install the TinigLabs Agent Skill (Optional but Recommended)
 
-Install the `tiniglabs` skill (`skills/tiniglabs/SKILL.md`) so the agent knows Director Mode emotion tags (`[curious]`, `[suspense]`, `[amused]`, `[amazed]`, `[pause 0.6]`) and the 13 named Filipino voices (`Arturo Reyes`, `Jomar Villanueva`, `Marco Soriano`, `Clarisse Dizon`, `Lito Mercado`, `Trixie Bautista`, etc.):
+Install the `tiniglabs` skill (`skills/tiniglabs/SKILL.md`) so the agent knows Director Mode emotion tags (`[curious]`, `[suspense]`, `[amused]`, `[amazed]`, `[pause 0.6]`) and the 17 named Filipino & regional voices (`Arturo Reyes`, `Jomar Villanueva`, `Junrey Alcantara`, `Marisol Lacson`, `Nilo Corpuz`, `Berto Macatangay`, `Clarisse Dizon`, etc.):
 ```bash
 # From local clone:
 npx skills add "<ABSOLUTE_PATH>" --skill tiniglabs

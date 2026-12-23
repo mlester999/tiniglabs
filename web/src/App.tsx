@@ -176,7 +176,7 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    // Load instant studio data first so all 13 Filipino voices appear immediately (no waiting on GPU probe)
+    // Load instant studio data first so all 17 Filipino & regional voices appear immediately (no waiting on GPU probe)
     Promise.all([
       api.getVoices(),
       api.getEmotions(),

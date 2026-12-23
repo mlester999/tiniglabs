@@ -4,7 +4,7 @@ This repository is **TinigLabs**, a 100% free, open-source, commercial-safe (Apa
 
 ## Quick Actions When the User Asks for Voiceovers
 1. **Prefer MCP tools** (auto-loaded via `.mcp.json` at repo root):
-   - `tinig_list_voices`: see all 13 named Filipino voices (`Arturo Reyes`, `Jomar Villanueva`, `Marco Soriano`, `Clarisse Dizon`, `Lito Mercado`, `Trixie Bautista`...)
+   - `tinig_list_voices`: see all 17 named Filipino & regional voices (`Arturo Reyes`, `Jomar Villanueva`, `Junrey Alcantara`, `Marisol Lacson`, `Nilo Corpuz`, `Berto Macatangay`, `Marco Soriano`, `Clarisse Dizon`...)
    - `tinig_preview_script`: dry-run parse beats & pauses
    - `tinig_generate_speech`: render studio 48 kHz WAV/MP3 on local GPU/CPU
    - `tinig_remaster_audio`: instant (`<0.5s`) EQ/de-esser/MP3 re-mastering

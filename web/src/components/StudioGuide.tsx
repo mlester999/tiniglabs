@@ -24,7 +24,7 @@ const STEPS_OVERVIEW = [
   {
     num: "01",
     title: "Pick a voice",
-    desc: "Choose Arturo Reyes, Jomar Villanueva, or any of the 13 Filipino voices on the right panel.",
+    desc: "Choose Arturo Reyes, Jomar Villanueva, Junrey Alcantara, or any of the 17 Filipino & regional voices on the right panel.",
   },
   {
     num: "02",
