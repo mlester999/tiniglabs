@@ -298,8 +298,8 @@ export const VoiceLibrary: React.FC<Props> = ({
                       <p className="text-xs text-stone-600 leading-relaxed">{v.description}</p>
 
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10.5px] font-medium text-stone-600">
-                          {v.category}
+                        <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#DFD8CA] text-[10.5px] font-semibold text-[#171614]">
+                          {v.language}
                         </span>
                         <span className="px-2 py-0.5 rounded-md bg-[#FAF8F4] border border-[#E3DDD2] text-[10.5px] text-stone-500">
                           {v.ageGroup}

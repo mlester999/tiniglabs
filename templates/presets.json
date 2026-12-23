@@ -30,5 +30,29 @@
     "defaultVoice": "lito",
     "defaultMastering": "deep_bass",
     "script": "[whisper] Alas-tres ng madaling araw... nang biglang tumahimik ang buong barangay.\n[pause 0.8]\n[suspense] Walang hangin. Walang tumatahol na aso. Tanging yabag lang sa lumang kahoy na hagdanan.\n[pause 0.7]\n[serious] Hanggang ngayon, walang makapagsabi kung ano talaga ang nangyari noong gabing iyon."
+  },
+  {
+    "id": "junrey_cebu_bisaya",
+    "name": "Junrey · Cebu 1521 (Bisaya)",
+    "channel": "Regional · Bisaya / Cebuano",
+    "defaultVoice": "junrey",
+    "defaultMastering": "story_warm",
+    "script": "[curious] Maayong adlaw mga bai! Kabalo ba mo nga niadtong 1521, sa Sugbo mismo nagsugod ang usa sa pinakadako nga istorya sa atong kasaysayan?\n[pause 0.6]\n[amused] Abi nila ug yano ra nga isla ang ilang abtan... pero puno diay sa kultura ug bulawan!\n[pause 0.5]\n[warm] Grabe ka-nindot paminawon, di ba?"
+  },
+  {
+    "id": "marisol_iloilo_ilonggo",
+    "name": "Marisol · Iloilo Story (Ilonggo)",
+    "channel": "Regional · Ilonggo / Hiligaynon",
+    "defaultVoice": "marisol",
+    "defaultMastering": "female_smooth",
+    "script": "[warm] Maayong adlaw sa inyo tanan.\n[pause 0.5]\n[curious] Kabalo bala kamo nga ang Iloilo ginatawag nga City of Love tungod sa katam-is sang aton panghambal?\n[pause 0.5]\n[warm] Kanami gid pamatian, indi bala?"
+  },
+  {
+    "id": "berto_batangas_barako",
+    "name": "Berto · Kapeng Barako (Batangueño)",
+    "channel": "Regional · Batangueño",
+    "defaultVoice": "berto",
+    "defaultMastering": "story_warm",
+    "script": "[warm] Ala eh, magandang araw sa inyong lahat, mga kabayan.\n[pause 0.5]\n[curious] Alam ga ninyo na dito sa Batangas, mainit pa sa kapeng barako ang ating kuwentuhan?\n[pause 0.5]\n[amused] Ay sus, pagkasarap pakinggan."
   }
 ]

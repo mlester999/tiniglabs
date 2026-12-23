@@ -28,6 +28,10 @@ const PLATE_STYLES: Record<string, PlateStyle> = {
   lito:     { bg: "#262338", accent: "#D87A4A", groove: "#C4BFDC", monogram: "LM", channel: "11", hasBuiltinAvatar: true },
   clarisse: { bg: "#7E3548", accent: "#F2CFA9", groove: "#F3C4CE", monogram: "CD", channel: "12", hasBuiltinAvatar: true },
   trixie:   { bg: "#2A5660", accent: "#E9B872", groove: "#B8DFE6", monogram: "TB", channel: "13", hasBuiltinAvatar: true },
+  junrey:   { bg: "#1B4D5C", accent: "#F2C57C", groove: "#B4DCE6", monogram: "JA", channel: "14", hasBuiltinAvatar: true },
+  marisol:  { bg: "#9B555B", accent: "#F5D5B2", groove: "#F0C5C8", monogram: "ML", channel: "15", hasBuiltinAvatar: true },
+  nilo:     { bg: "#3F4B43", accent: "#E2C084", groove: "#C5D1C8", monogram: "NC", channel: "16", hasBuiltinAvatar: true },
+  berto:    { bg: "#5A3825", accent: "#F3C784", groove: "#E3C5A8", monogram: "BM", channel: "17", hasBuiltinAvatar: true },
 };
 
 export function plateMetaFor(idOrName: string): PlateStyle {

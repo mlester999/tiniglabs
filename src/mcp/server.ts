@@ -42,7 +42,7 @@ function recordMcpActivity(tool: string): void {
 export function createMcpServer(): McpServer {
   const server = new McpServer({
     name: "tiniglabs",
-    version: "1.1.0",
+    version: "1.2.0",
   });
 
   // 1. Hardware & GPU/CPU compatibility health check
@@ -63,7 +63,7 @@ export function createMcpServer(): McpServer {
   // 2. List all named Filipino voices
   server.tool(
     "tinig_list_voices",
-    "List all available Tinig Filipino & Taglish voices (named personas like 'arturo' for Politika Check senior news anchor, 'jomar' for Historyahe #1 storyteller, 'marco', 'clarisse', 'lito', 'trixie', plus custom voices). All 100% Apache-2.0 commercial-safe.",
+    "List all available TinigLabs Filipino & Regional voices (17 named personas: Tagalog/Taglish like 'arturo', 'jomar', 'marco', 'clarisse', 'lito', 'trixie', plus Regional voices 'junrey' Bisaya/Cebuano, 'marisol' Ilonggo/Hiligaynon, 'nilo' Ilocano, and 'berto' Batangueño, plus custom voices). All 100% Apache-2.0 commercial-safe.",
     {
       category: z.string().optional().describe("Optional category filter (e.g. 'Balita', 'Kuwento', 'Dokyu', 'Babaeng Host')"),
     },

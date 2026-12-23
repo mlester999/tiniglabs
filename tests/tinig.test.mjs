@@ -99,6 +99,14 @@ test("Smart Filipino punctuation honors periods, commas, ?, and ! with expressiv
     normalizeFilipinoSpeechText("Parang teleserye lang diba?"),
     "Parang teleserye lang, di ba?",
   );
+  assert.equal(
+    normalizeFilipinoSpeechText("Kanami gid pamatian indi bala?"),
+    "Kanami gid pamatian, indi bala?",
+  );
+  assert.equal(
+    normalizeFilipinoSpeechText("Nagpintas ti pakasaritaan saan kadi?"),
+    "Nagpintas ti pakasaritaan, saan kadi?",
+  );
   assert.equal(normalizeFilipinoSpeechText("Noong 2005 at 1900."), "Noong two thousand five at nineteen hundred.");
   assert.equal(classifyPunctuationTone("Wait lang, seryoso?!"), "surprised_question");
 
@@ -154,12 +162,16 @@ test("Mastering filter builder includes transparent Studio Booth noise floor, wa
   assert.equal(buildMasteringFilter(raw), null);
 });
 
-test("Voice library ships 13 named Filipino commercial-safe voices, aliases, and hardware telemetry", () => {
+test("Voice library ships 17 named Filipino & regional commercial-safe voices, aliases, and hardware telemetry", () => {
   const voices = listVoices();
-  assert.ok(voices.length >= 13, `Expected >= 13 voices, got ${voices.length}`);
+  assert.ok(voices.length >= 17, `Expected >= 17 voices, got ${voices.length}`);
   assert.ok(voices.some((v) => v.id === "arturo" && v.name === "Arturo Reyes" && v.commercialSafe));
   assert.ok(voices.some((v) => v.id === "jomar" && v.name === "Jomar Villanueva" && v.commercialSafe));
   assert.ok(voices.some((v) => v.id === "clarisse" && v.name === "Clarisse Dizon"));
+  assert.ok(voices.some((v) => v.id === "junrey" && v.name === "Junrey Alcantara" && v.language === "Bisaya / Cebuano"));
+  assert.ok(voices.some((v) => v.id === "marisol" && v.name === "Marisol Lacson" && v.language === "Ilonggo / Hiligaynon"));
+  assert.ok(voices.some((v) => v.id === "nilo" && v.name === "Nilo Corpuz" && v.language === "Ilocano"));
+  assert.ok(voices.some((v) => v.id === "berto" && v.name === "Berto Macatangay" && v.language === "Batangueño / Tagalog"));
 
   // Legacy aliases resolve cleanly
   assert.equal(getVoice("reporter")?.id, "arturo");
@@ -184,7 +196,7 @@ test("REST API serves health, voices, dotfile-safe audio, preview, SRT, glossary
     assert.equal(typeof healthRes.health.ready, "boolean");
 
     const voices = await fetch(`${srv.url}/api/voices`).then((r) => r.json());
-    assert.ok(Array.isArray(voices) && voices.length >= 13);
+    assert.ok(Array.isArray(voices) && voices.length >= 17);
 
     const voiceAudioRes = await fetch(`${srv.url}/api/voices/arturo/audio`);
     assert.equal(voiceAudioRes.status, 200);
@@ -199,7 +211,7 @@ test("REST API serves health, voices, dotfile-safe audio, preview, SRT, glossary
     assert.ok(Number(avatarRes.headers.get("content-length") || 0) > 2000);
     await avatarRes.body?.cancel();
 
-    for (const id of ["lito", "trixie"]) {
+    for (const id of ["lito", "trixie", "junrey", "marisol", "nilo", "berto"]) {
       const av = await fetch(`${srv.url}/api/voices/${id}/avatar`);
       assert.equal(av.status, 200);
       await av.body?.cancel();

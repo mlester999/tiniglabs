@@ -19,7 +19,7 @@
 </p>
 
 <p align="center">
-  <strong>🎧 Audition all 13 Filipino Studio HD voices live in your browser:</strong>
+  <strong>🎧 Audition all 17 Filipino &amp; regional Studio HD voices live in your browser:</strong>
   <a href="https://www.tiniglabs.com"><strong>www.tiniglabs.com</strong></a>
 </p>
 
@@ -36,7 +36,7 @@ Most AI voice tools charge expensive monthly subscriptions, mispronounce Tagalog
 - **100% Free & Local Privacy:** Powered by open-source **VoxCPM2 (Apache-2.0)** and **llama.cpp** running on your own GPU or CPU. Your scripts and voiceovers never leave your PC.
 - **Smart Pauses & Tone (`,`, `.`, `?`, `!`, & Years):** Even without manual tags, TinigLabs automatically honors commas (`,`), periods (`.`), rising questions (`?`), surprised questions (`?!`), and punchy exclamations (`!`) with natural breathing pauses, and pronounces years like `1521`, `1987`, and `2026` in clean English.
 - **Soundproof Studio Booth Mastering:** Every voice is anchored in close-mic studio condenser vocal-booth acoustics and mastered with dead-quiet noise-floor cleanup, warm proximity body, surgical non-lispy `"S"` polishing, and 2-pass linear loudness normalization. Re-polish any take in **0.5 seconds** with no GPU wait.
-- **13 Named Filipino Voices with 3D Portraits:** Meet **Jomar Villanueva**, **Arturo Reyes**, **Marco Soriano**, **Clarisse Dizon**, **Lito Mercado**, **Trixie Bautista**, and 7 more original commercial-safe voices with instant studio preview samples (plus custom **Voice Design** and **Voice Cloning** in **Voice Cast**).
+- **17 Named Filipino & Regional Voices with 3D Portraits:** Now covering **Tagalog / Taglish**, **Bisaya (Cebuano)**, **Ilonggo (Hiligaynon)**, **Ilocano**, and **Batangueño**! Meet **Jomar Villanueva**, **Arturo Reyes**, **Junrey Alcantara** *(Bisaya)*, **Marisol Lacson** *(Ilonggo)*, **Nilo Corpuz** *(Ilocano)*, **Berto Macatangay** *(Batangueño)*, **Clarisse Dizon**, and 10 more original commercial-safe voices with instant studio preview samples.
 - **Director Studio with Beat-by-Beat Control:** Break scripts into visual cards with 11 moods (`Curious`, `Suspense`, `Amused`, `Kwela`, `Serious`, `Warm`, etc.), exact silence pauses, live `? Question Tone` / `! Exclamation` badges, and two-host Tagalog dialogues.
 - **Built-In PC Compatibility Check & Clean Routes:** Animated GPU/VRAM/RAM checker with **CPU Fallback Mode**, live generation progress & ETA, clean bookmarkable URLs (`/director-studio`, `/voice-cast`, `/history`, `/connect-agents`, `/hardware-and-gpu`), and 1-click **Open in Folder** / **Copy Path** buttons in **Render History**.
 - **1-Click In-App Setup Downloader:** First-time users can download the free Apache-2.0 voice engine and VoxCPM2 model (3.6 GB) directly inside the Web UI with a live progress bar, no terminal commands required.
@@ -140,25 +140,29 @@ No coding needed. On your first visit to **Director Studio**, an interactive ski
 
 ---
 
-## Meet the 13 Filipino Voices
+## Meet the 17 Filipino & Regional Voices
 
 All built-in voices are **100% synthetic Apache-2.0 personas** with 3D studio portraits and Studio HD previews (zero cloned celebrities or real people). You can also design new voices from text or clone your own voice (with consent) in **Voice Cast**.
 
-| Name | ID | Role & Best For | Category |
-| --- | --- | --- | --- |
-| **Arturo Reyes** ★ | `arturo` | Senior News Anchor · Political Commentary & Explainers | News & Commentary |
-| **Jomar Villanueva** ★ | `jomar` | Witty Storyteller · History & Trivia Reels | Storytelling & Comedy |
-| **Marco Soriano** | `marco` | History & Trivia Host · Sharp Playful Timing | Storytelling & Comedy |
-| **Ramon dela Cruz** | `ramon` | Broadcast Journalist · Breaking Updates | News & Commentary |
-| **Ernesto Velasco** | `ernesto` | Investigative Narrator · Deep Baritone Documentaries | News & Commentary |
-| **Miggy Santos** | `miggy` | Upbeat Comedy Host · Pop Culture & Fun Trivia | Storytelling & Comedy |
-| **Paolo Mendoza** | `paolo` | High-Energy Host · Punchy Reels & TikTok Hooks | Storytelling & Comedy |
-| **Bong Navarro** | `bong` | Comedy Radio DJ · Maximum-Energy Reactions | Storytelling & Comedy |
-| **Dante Alcaraz** | `dante` | Documentary Narrator · Calm Cinema Storytelling | Documentary & Mystery |
-| **Benjie Castillo** | `benjie` | Folklore & Audiobooks · Warm Relatable Delivery | Storytelling & Comedy |
-| **Lito Mercado** | `lito` | Suspenseful Storyteller · Horror & Unsolved Mystery | Documentary & Mystery |
-| **Clarisse Dizon** | `clarisse` | Crisp Podcast Host · Warm Conversational Stories | Female Hosts |
-| **Trixie Bautista** | `trixie` | Social Media & Reels · Bright Expressive Taglish | Female Hosts |
+| Name | ID | Language / Dialect | Role & Best For | Category |
+| --- | --- | --- | --- | --- |
+| **Arturo Reyes** ★ | `arturo` | Tagalog / Taglish | Senior News Anchor · Political Commentary & Explainers | News & Commentary |
+| **Jomar Villanueva** ★ | `jomar` | Tagalog / Taglish | Witty Storyteller · History & Trivia Reels | Storytelling & Comedy |
+| **Junrey Alcantara** | `junrey` | **Bisaya / Cebuano** | Cebuano Storyteller · Bisaya & Bislish Reels | Regional Voices |
+| **Marisol Lacson** | `marisol` | **Ilonggo / Hiligaynon** | Malambing Ilongga Host · Warm Narration & Podcasts | Regional Voices |
+| **Nilo Corpuz** | `nilo` | **Ilocano** | Northern Luzon Narrator · Heritage & News Stories | Regional Voices |
+| **Berto Macatangay** | `berto` | **Batangueño / Tagalog** | Ala Eh Storyteller · Lively Batangas Kuwentuhan | Regional Voices |
+| **Marco Soriano** | `marco` | Tagalog / Taglish | History & Trivia Host · Sharp Playful Timing | Storytelling & Comedy |
+| **Ramon dela Cruz** | `ramon` | Tagalog / Taglish | Broadcast Journalist · Breaking Updates | News & Commentary |
+| **Ernesto Velasco** | `ernesto` | Tagalog / Taglish | Investigative Narrator · Deep Baritone Documentaries | News & Commentary |
+| **Miggy Santos** | `miggy` | Tagalog / Taglish | Upbeat Comedy Host · Pop Culture & Fun Trivia | Storytelling & Comedy |
+| **Paolo Mendoza** | `paolo` | Tagalog / Taglish | High-Energy Host · Punchy Reels & TikTok Hooks | Storytelling & Comedy |
+| **Bong Navarro** | `bong` | Tagalog / Taglish | Comedy Radio DJ · Maximum-Energy Reactions | Storytelling & Comedy |
+| **Dante Alcaraz** | `dante` | Tagalog / Taglish | Documentary Narrator · Calm Cinema Storytelling | Documentary & Mystery |
+| **Benjie Castillo** | `benjie` | Tagalog / Taglish | Folklore & Audiobooks · Warm Relatable Delivery | Storytelling & Comedy |
+| **Lito Mercado** | `lito` | Tagalog / Taglish | Suspenseful Storyteller · Horror & Unsolved Mystery | Documentary & Mystery |
+| **Clarisse Dizon** | `clarisse` | Tagalog / Taglish | Crisp Podcast Host · Warm Conversational Stories | Female Hosts |
+| **Trixie Bautista** | `trixie` | Tagalog / Taglish | Social Media & Reels · Bright Expressive Taglish | Female Hosts |
 
 ---
 

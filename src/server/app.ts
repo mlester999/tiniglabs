@@ -344,7 +344,7 @@ export function buildIntegrationSnippets() {
     skillsAddLocal: `npx skills add . --skill tiniglabs`,
     tools: [
       { name: "tinig_generate_speech", desc: "Render Studio HD Tagalog/Taglish WAV/MP3 + CapCut .srt captions with Director Mode beats, emotions & pauses" },
-      { name: "tinig_list_voices", desc: "List all 13 named Filipino commercial-safe & custom voices (Arturo, Jomar, Clarisse...)" },
+      { name: "tinig_list_voices", desc: "List all 17 named Filipino & regional commercial-safe voices (Tagalog, Bisaya, Ilonggo, Ilocano, Batangueño)" },
       { name: "tinig_list_emotions", desc: "List all acting/emotion cues & Director Mode syntax" },
       { name: "tinig_preview_script", desc: "Dry-run parse a Director script into beats & duration" },
       { name: "tinig_design_voice", desc: "Create & save a new named Filipino Apache-2.0 voice from text" },

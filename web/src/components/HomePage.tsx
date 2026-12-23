@@ -64,6 +64,10 @@ interface Props {
 const FEATURED_ORDER = [
   "jomar",
   "arturo",
+  "junrey",
+  "marisol",
+  "berto",
+  "nilo",
   "marco",
   "clarisse",
   "ramon",
@@ -456,7 +460,7 @@ export const HomePage: React.FC<Props> = ({
                     Studio HD Audio
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-[#A87C2D]/20 border border-[#A87C2D]/40 text-[10px] font-mono font-semibold text-[#F0D399] whitespace-nowrap">
-                    13 Filipino Voices
+                    {orderedVoices.length || 17} PH Voices
                   </span>
                   <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/30 text-[10px] font-mono font-semibold text-emerald-300 whitespace-nowrap">
                     Apache-2.0 · Offline
@@ -550,7 +554,7 @@ export const HomePage: React.FC<Props> = ({
               </button>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.08] text-stone-100 border border-white/10 font-medium">
                 <PhFlagBadge size={13} />
-                <span>Tagalog / Taglish</span>
+                <span>Tagalog · Bisaya · Ilonggo · Ilocano</span>
               </span>
             </div>
           </div>
@@ -699,9 +703,9 @@ export const HomePage: React.FC<Props> = ({
                               <span>Playing</span>
                             </span>
                           ) : (
-                            <span className="h-7 px-2.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 inline-flex items-center truncate">
-                              {v.category}
-                            </span>
+                              <span className="h-7 px-2.5 rounded-md bg-[#F7F4ED] border border-[#E7E1D6] text-[10.5px] font-medium text-stone-600 inline-flex items-center truncate">
+                                {v.category === "Regional Voices" ? v.language : v.category}
+                              </span>
                           )}
 
                           <button

@@ -18,7 +18,7 @@ program
   .description(
     "TinigLabs: Open-source, 100% free local Filipino & Taglish AI Voice Studio (VoxCPM2 Vulkan + Web Studio + CLI + MCP)",
   )
-  .version("1.1.0");
+  .version("1.2.0");
 
 program
   .command("serve", { isDefault: true })
@@ -53,7 +53,7 @@ program
   .command("render [text]")
   .description("Render a Tagalog/Taglish plain or Director Mode script directly from the CLI")
   .option("--text-file <path>", "UTF-8 .txt script file (supports [emotion], [pause X], [voice: name])")
-  .option("--style <voiceId>", "Filipino voice ID (e.g. arturo, jomar, marco, clarisse, lito, trixie)", "jomar")
+  .option("--style <voiceId>", "Filipino voice ID (e.g. arturo, jomar, junrey, marisol, nilo, berto, clarisse)", "jomar")
   .option("--voice-design <desc>", "Free-text English voice description instead of reference voice")
   .option("--emotion <tag>", "Default acting cue (curious, suspense, whisper, amused, kwela, amazed, serious, sad, excited, warm)")
   .option("--mastering <preset>", "broadcast_warm | story_warm | kwela_crisp | deep_bass | female_smooth | raw")

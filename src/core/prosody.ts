@@ -113,10 +113,10 @@ export function normalizeFilipinoSpeechText(
   // Split common colloquial Tagalog question tag "diba" -> "di ba" for clearer syllable lift
   text = text.replace(/\bdiba\b/gi, (m) => (m[0] === m[0].toUpperCase() ? "Di ba" : "di ba"));
 
-  // Add a subtle breathing comma before trailing Filipino question tags when missing
-  // e.g., "Parang teleserye lang di ba?" -> "Parang teleserye lang, di ba?"
+  // Add a subtle breathing comma before trailing Filipino/regional question tags when missing
+  // Supports Tagalog (di ba, hindi ba, tama ba), Bisaya (dili ba), Ilonggo (indi bala), Ilocano (saan kadi), Batangueño (hindi ga)
   text = text.replace(
-    /(\S+\s+\S+)(?<![,;:!?.\-])\s+(di ba|hindi ba|tama ba)\s*(\?+!*)$/i,
+    /(\S+\s+\S+)(?<![,;:!?.\-])\s+(di ba|hindi ba|tama ba|dili ba|indi bala|saan kadi|hindi ga)\s*(\?+!*)$/i,
     "$1, $2$3",
   );
 

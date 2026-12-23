@@ -1,6 +1,6 @@
 {
   "name": "tiniglabs",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "TinigLabs: Open-source, 100% free local Filipino & Taglish AI Voice Studio powered by VoxCPM2 + llama.cpp Vulkan. Director Mode acting cues, Broadcast De-Esser, Web Studio, npx CLI, MCP Server & Agent Skills for Claude Code, Codex & Antigravity.",
   "license": "Apache-2.0",
   "author": "mlester999",
