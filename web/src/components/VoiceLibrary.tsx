@@ -20,6 +20,26 @@ interface Props {
   onPlayTrack: (track: PlayerTrack, autoPlay?: boolean, forceRestart?: boolean) => void;
 }
 
+type LanguageTabId = "all" | "filipino" | "bisaya" | "ilonggo" | "ilocano" | "batangueno";
+
+const LANGUAGE_TABS: Array<{
+  id: LanguageTabId;
+  label: string;
+  match: (v: VoiceProfile) => boolean;
+}> = [
+  { id: "all", label: "All Languages", match: () => true },
+  {
+    id: "filipino",
+    label: "Filipino / Tagalog",
+    match: (v) =>
+      /tagalog|taglish|filipino/i.test(v.language) && !/batangue/i.test(v.language),
+  },
+  { id: "bisaya", label: "Bisaya", match: (v) => /bisaya|cebuano/i.test(v.language) },
+  { id: "ilonggo", label: "Ilonggo", match: (v) => /ilonggo|hiligaynon/i.test(v.language) },
+  { id: "ilocano", label: "Ilocano", match: (v) => /ilocano/i.test(v.language) },
+  { id: "batangueno", label: "Batangueño", match: (v) => /batangue/i.test(v.language) },
+];
+
 export const VoiceLibrary: React.FC<Props> = ({
   voices,
   playback,
@@ -28,6 +48,7 @@ export const VoiceLibrary: React.FC<Props> = ({
   onPlayTrack,
 }) => {
   const [tab, setTab] = useState<"browse" | "design" | "upload">("browse");
+  const [filterLang, setFilterLang] = useState<LanguageTabId>("all");
   const [filterCat, setFilterCat] = useState<string>("All");
 
   const [designPrompt, setDesignPrompt] = useState(
@@ -54,14 +75,39 @@ export const VoiceLibrary: React.FC<Props> = ({
   const [err, setErr] = useState<string | null>(null);
   const unsubRef = useRef<(() => void) | null>(null);
 
+  const langCounts = useMemo(() => {
+    const counts: Record<LanguageTabId, number> = {
+      all: voices.length,
+      filipino: 0,
+      bisaya: 0,
+      ilonggo: 0,
+      ilocano: 0,
+      batangueno: 0,
+    };
+    for (const t of LANGUAGE_TABS) {
+      if (t.id !== "all") {
+        counts[t.id] = voices.filter(t.match).length;
+      }
+    }
+    return counts;
+  }, [voices]);
+
+  const langFiltered = useMemo(() => {
+    const active = LANGUAGE_TABS.find((t) => t.id === filterLang) || LANGUAGE_TABS[0];
+    return voices.filter(active.match);
+  }, [voices, filterLang]);
+
   const categories = useMemo(
-    () => ["All", ...Array.from(new Set(voices.map((v) => v.category)))],
-    [voices],
+    () => ["All", ...Array.from(new Set(langFiltered.map((v) => v.category)))],
+    [langFiltered],
   );
 
   const filtered = useMemo(
-    () => (filterCat === "All" ? voices : voices.filter((v) => v.category === filterCat)),
-    [voices, filterCat],
+    () =>
+      filterCat === "All"
+        ? langFiltered
+        : langFiltered.filter((v) => v.category === filterCat),
+    [langFiltered, filterCat],
   );
 
   const runDesignAudition = async () => {
@@ -224,24 +270,74 @@ export const VoiceLibrary: React.FC<Props> = ({
 
         {tab === "browse" && (
           <>
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-              {categories.map((cat) => (
-                <button
-                  key={cat}
-                  onClick={() => setFilterCat(cat)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border transition cursor-pointer ${
-                    filterCat === cat
-                      ? "bg-[#171614] border-[#171614] text-white"
-                      : "bg-white border-[#E3DDD2] text-stone-600 hover:text-[#171614] hover:border-[#C9C0B0]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              ))}
+            <div className="space-y-2.5">
+              {/* Primary Language / Dialect Tabs */}
+              <div
+                className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                role="tablist"
+                aria-label="Filter Voice Cast by Philippine language or dialect"
+              >
+                {LANGUAGE_TABS.map((t) => {
+                  const count = langCounts[t.id] || 0;
+                  if (t.id !== "all" && count === 0) return null;
+                  const isActive = filterLang === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => {
+                        setFilterLang(t.id);
+                        setFilterCat("All");
+                      }}
+                      className={`btn-press px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border inline-flex items-center gap-1.5 transition cursor-pointer ${
+                        isActive
+                          ? "bg-[#171614] border-[#171614] text-white shadow-2xs"
+                          : "bg-white border-[#E3DDD2] text-stone-600 hover:text-[#171614] hover:border-[#C9C0B0]"
+                      }`}
+                    >
+                      <span>{t.label}</span>
+                      <span
+                        className={`px-1.5 py-0.2 rounded text-[10px] font-mono leading-tight ${
+                          isActive
+                            ? "bg-white/15 text-stone-200"
+                            : "bg-[#F3EFE7] text-stone-500"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Secondary Voice Role / Style Filter (shown when multiple categories exist) */}
+              {categories.length > 2 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                  <span className="text-[10.5px] font-mono uppercase tracking-[0.08em] text-stone-400 mr-1 shrink-0">
+                    Style
+                  </span>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setFilterCat(cat)}
+                      className={`px-3 py-1 rounded-md text-[11.5px] font-medium whitespace-nowrap border transition cursor-pointer ${
+                        filterCat === cat
+                          ? "bg-[#C84B31]/10 border-[#C84B31]/35 text-[#C84B31] font-semibold"
+                          : "bg-[#F7F4ED] border-[#E7E1D6] text-stone-600 hover:text-[#171614] hover:border-[#CFC7B8]"
+                      }`}
+                    >
+                      {cat === "All" ? "All Styles" : cat}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div
-              key={`cast-${filterCat}`}
+              key={`cast-${filterLang}-${filterCat}`}
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"
             >
               {filtered.map((v, idx) => {

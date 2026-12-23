@@ -139,6 +139,29 @@ const HOME_AGENTS: Array<{ id: HomeAgentId; name: string; hint: string }> = [
   },
 ];
 
+type LanguageTabId = "all" | "filipino" | "bisaya" | "ilonggo" | "ilocano" | "batangueno";
+
+const LANGUAGE_TABS: Array<{
+  id: LanguageTabId;
+  label: string;
+  match: (v: VoiceProfile) => boolean;
+}> = [
+  { id: "all", label: "All", match: () => true },
+  {
+    id: "filipino",
+    label: "Filipino / Tagalog",
+    match: (v) =>
+      /tagalog|taglish|filipino/i.test(v.language) && !/batangue/i.test(v.language),
+  },
+  { id: "bisaya", label: "Bisaya", match: (v) => /bisaya|cebuano/i.test(v.language) },
+  { id: "ilonggo", label: "Ilonggo", match: (v) => /ilonggo|hiligaynon/i.test(v.language) },
+  { id: "ilocano", label: "Ilocano", match: (v) => /ilocano/i.test(v.language) },
+  { id: "batangueno", label: "Batangueño", match: (v) => /batangue/i.test(v.language) },
+];
+
+const GITHUB_VOICE_REQUEST_URL =
+  "https://github.com/mlester999/tiniglabs/issues/new?template=voice_request.yml";
+
 export const HomePage: React.FC<Props> = ({
   voices,
   templates,
@@ -156,6 +179,7 @@ export const HomePage: React.FC<Props> = ({
 }) => {
   const [consoleMode, setConsoleMode] = useState<"audition" | "director" | "mcp">("audition");
   const [homeAgent, setHomeAgent] = useState<HomeAgentId>("codex");
+  const [langTab, setLangTab] = useState<LanguageTabId>("all");
   const [selectedId, setSelectedId] = useState<string>("jomar");
   const [pageIdx, setPageIdx] = useState<number>(0);
   const [slideDir, setSlideDir] = useState<"next" | "prev">("next");
@@ -187,9 +211,56 @@ export const HomePage: React.FC<Props> = ({
     return [...voices].sort((a, b) => rank(a.id) - rank(b.id));
   }, [voices]);
 
-  const totalPages = Math.max(1, Math.ceil(orderedVoices.length / PAGE_SIZE));
+  const activeLangDef = useMemo(
+    () => LANGUAGE_TABS.find((t) => t.id === langTab) || LANGUAGE_TABS[0],
+    [langTab],
+  );
+
+  const langCounts = useMemo(() => {
+    const counts: Record<LanguageTabId, number> = {
+      all: orderedVoices.length,
+      filipino: 0,
+      bisaya: 0,
+      ilonggo: 0,
+      ilocano: 0,
+      batangueno: 0,
+    };
+    for (const tab of LANGUAGE_TABS) {
+      if (tab.id !== "all") {
+        counts[tab.id] = orderedVoices.filter(tab.match).length;
+      }
+    }
+    return counts;
+  }, [orderedVoices]);
+
+  const filteredVoices = useMemo(
+    () => orderedVoices.filter(activeLangDef.match),
+    [orderedVoices, activeLangDef],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(filteredVoices.length / PAGE_SIZE));
   const safePage = Math.min(pageIdx, totalPages - 1);
-  const visibleVoices = orderedVoices.slice(safePage * PAGE_SIZE, safePage * PAGE_SIZE + PAGE_SIZE);
+  const visibleVoices = filteredVoices.slice(
+    safePage * PAGE_SIZE,
+    safePage * PAGE_SIZE + PAGE_SIZE,
+  );
+
+  const handleSelectLangTab = (nextTab: LanguageTabId) => {
+    if (nextTab === langTab) return;
+    setLangTab(nextTab);
+    setPageIdx(0);
+    setSlideDir("next");
+    setSlideNonce((n) => n + 1);
+    const def = LANGUAGE_TABS.find((t) => t.id === nextTab) || LANGUAGE_TABS[0];
+    const nextList = orderedVoices.filter(def.match);
+    if (nextList.length > 0 && !nextList.some((v) => v.id === selectedId)) {
+      const first = nextList[0];
+      setSelectedId(first.id);
+      if (!hasCustomScript && first.sampleText) {
+        setText(first.sampleText);
+      }
+    }
+  };
 
   const selectedVoice = useMemo(
     () => orderedVoices.find((v) => v.id === selectedId) || orderedVoices[0],
@@ -570,7 +641,8 @@ export const HomePage: React.FC<Props> = ({
                       Choose a Filipino Voice
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-white border border-[#E3DDD2] text-[10.5px] font-mono text-stone-600">
-                      Page {safePage + 1} of {totalPages} · {orderedVoices.length} voices
+                      {totalPages > 1 ? `Page ${safePage + 1} of ${totalPages} · ` : ""}
+                      {filteredVoices.length} {filteredVoices.length === 1 ? "voice" : "voices"}
                     </span>
                   </div>
 
@@ -579,65 +651,107 @@ export const HomePage: React.FC<Props> = ({
                       onClick={() => onOpenPage("voices")}
                       className="hidden sm:inline-flex text-xs font-medium text-stone-600 hover:text-[#C84B31] mr-1 transition cursor-pointer"
                     >
-                      Browse all 13 voices →
+                      Browse all {orderedVoices.length} voices →
                     </button>
 
                     {/* Animated Clickable Page Dots */}
-                    <div className="hidden sm:flex items-center gap-1 mr-1" aria-label="Voice pages">
-                      {Array.from({ length: totalPages }, (_, i) => {
-                        const isCur = i === safePage;
-                        return (
+                    {totalPages > 1 && (
+                      <>
+                        <div className="hidden sm:flex items-center gap-1 mr-1" aria-label="Voice pages">
+                          {Array.from({ length: totalPages }, (_, i) => {
+                            const isCur = i === safePage;
+                            return (
+                              <button
+                                key={i}
+                                type="button"
+                                onClick={() => {
+                                  if (i === safePage) return;
+                                  setSlideDir(i > safePage ? "next" : "prev");
+                                  setPageIdx(i);
+                                  setSlideNonce((n) => n + 1);
+                                }}
+                                aria-label={`Go to voice page ${i + 1}`}
+                                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                                  isCur
+                                    ? "w-5 bg-[#C84B31]"
+                                    : "w-1.5 bg-[#D5CCB9] hover:bg-stone-500"
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+
+                        <div className="flex items-center gap-1">
                           <button
-                            key={i}
                             type="button"
                             onClick={() => {
-                              if (i === safePage) return;
-                              setSlideDir(i > safePage ? "next" : "prev");
-                              setPageIdx(i);
+                              setSlideDir("prev");
+                              setPageIdx((p) => (p - 1 + totalPages) % totalPages);
                               setSlideNonce((n) => n + 1);
                             }}
-                            aria-label={`Go to voice page ${i + 1}`}
-                            className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                              isCur
-                                ? "w-5 bg-[#C84B31]"
-                                : "w-1.5 bg-[#D5CCB9] hover:bg-stone-500"
-                            }`}
-                          />
-                        );
-                      })}
-                    </div>
-
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSlideDir("prev");
-                          setPageIdx((p) => (p - 1 + totalPages) % totalPages);
-                          setSlideNonce((n) => n + 1);
-                        }}
-                        aria-label="Previous voices"
-                        className="group btn-press w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] hover:bg-[#FAF8F4] flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
-                      >
-                        <ChevronLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSlideDir("next");
-                          setPageIdx((p) => (p + 1) % totalPages);
-                          setSlideNonce((n) => n + 1);
-                        }}
-                        aria-label="Next voices"
-                        className="group btn-press w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] hover:bg-[#FAF8F4] flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
-                      >
-                        <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                      </button>
-                    </div>
+                            aria-label="Previous voices"
+                            className="group btn-press w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] hover:bg-[#FAF8F4] flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
+                          >
+                            <ChevronLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSlideDir("next");
+                              setPageIdx((p) => (p + 1) % totalPages);
+                              setSlideNonce((n) => n + 1);
+                            }}
+                            aria-label="Next voices"
+                            className="group btn-press w-7 h-7 rounded-md bg-white border border-[#DCD5C8] hover:border-[#171614] hover:bg-[#FAF8F4] flex items-center justify-center text-stone-700 cursor-pointer shadow-2xs"
+                          >
+                            <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                          </button>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
+                {/* Language / Dialect Switcher Tabs */}
                 <div
-                  key={`voices-page-${safePage}-${slideNonce}`}
+                  className="flex items-center gap-1.5 overflow-x-auto pb-0.5"
+                  role="tablist"
+                  aria-label="Filter voices by Philippine language or dialect"
+                >
+                  {LANGUAGE_TABS.map((t) => {
+                    const count = langCounts[t.id] || 0;
+                    if (t.id !== "all" && count === 0) return null;
+                    const isActive = langTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => handleSelectLangTab(t.id)}
+                        className={`btn-press px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border inline-flex items-center gap-1.5 transition cursor-pointer ${
+                          isActive
+                            ? "bg-[#171614] border-[#171614] text-white shadow-2xs"
+                            : "bg-white border-[#E3DDD2] text-stone-600 hover:text-[#171614] hover:border-[#C7BEB0]"
+                        }`}
+                      >
+                        <span>{t.label}</span>
+                        <span
+                          className={`px-1.5 py-0.2 rounded text-[10px] font-mono leading-tight ${
+                            isActive
+                              ? "bg-white/15 text-stone-200"
+                              : "bg-[#F3EFE7] text-stone-500"
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div
+                  key={`voices-page-${langTab}-${safePage}-${slideNonce}`}
                   className="grid grid-cols-1 md:grid-cols-3 gap-3.5 overflow-hidden py-0.5"
                   role="radiogroup"
                   aria-label="Choose a Filipino Voice"
@@ -748,6 +862,44 @@ export const HomePage: React.FC<Props> = ({
                       </div>
                     );
                   })}
+                  {langTab !== "all" && visibleVoices.length < PAGE_SIZE && (
+                    <div
+                      className={`rounded-xl border border-dashed border-[#D6CEC0] bg-white/55 p-4 flex flex-col justify-between gap-3 ${
+                        visibleVoices.length === 1 ? "md:col-span-2" : "md:col-span-1"
+                      }`}
+                    >
+                      <div className="space-y-1.5">
+                        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10px] font-mono uppercase tracking-[0.08em] text-[#C84B31] font-semibold">
+                          Regional Voice Expansion
+                        </span>
+                        <div className="text-[14px] font-semibold text-[#171614]">
+                          Want more {activeLangDef.label} voices?
+                        </div>
+                        <p className="text-xs text-stone-600 leading-relaxed max-w-lg">
+                          Need a female {activeLangDef.label} host, news anchor, or provincial
+                          accent? Design or clone one privately in Voice Cast, or request a new
+                          community voice on GitHub.
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#EFEAE0]">
+                        <button
+                          type="button"
+                          onClick={() => onOpenPage("voices")}
+                          className="btn-press h-7 px-3 rounded-md bg-[#171614] hover:bg-[#C84B31] text-white text-[11px] font-semibold transition cursor-pointer"
+                        >
+                          Open Voice Cast →
+                        </button>
+                        <a
+                          href={GITHUB_VOICE_REQUEST_URL}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="h-7 px-3 rounded-md bg-white hover:bg-[#F3EFE7] border border-[#DFD8CA] text-[11px] font-semibold text-[#171614] inline-flex items-center transition"
+                        >
+                          Request {activeLangDef.label} Voice
+                        </a>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -757,7 +909,7 @@ export const HomePage: React.FC<Props> = ({
                 <div className="lg:col-span-7 p-5 sm:p-6 flex flex-col gap-3.5 bg-white">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-xs font-semibold text-[#171614]">
-                      Your Tagalog or Taglish Script
+                      Your {selectedVoice?.language || "Filipino"} Script
                     </span>
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="px-2 py-0.5 rounded-md bg-[#F3EFE7] border border-[#E3DDD2] text-[10.5px] font-mono text-stone-700">
@@ -777,7 +929,7 @@ export const HomePage: React.FC<Props> = ({
                         setText(e.target.value);
                         setHasCustomScript(true);
                       }}
-                      placeholder="Type your Tagalog or Taglish lines here, then click Generate Voiceover on the right..."
+                      placeholder={`Type your ${selectedVoice?.language || "Tagalog or Taglish"} lines here, then click Generate Voiceover on the right...`}
                       className="flex-1 w-full bg-transparent px-4 pt-3.5 pb-3 text-[15px] leading-relaxed text-[#171614] placeholder:text-stone-400 focus:outline-none resize-none"
                     />
                     <div className="px-3.5 py-2 border-t border-[#ECE7DD] bg-[#F4EFE6]/85 flex flex-wrap items-center justify-between gap-2">
