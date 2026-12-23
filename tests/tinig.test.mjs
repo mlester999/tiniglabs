@@ -402,8 +402,8 @@ test("Localhost security hardening blocks DNS rebinding, cross-origin CSRF, and 
     assert.equal(badDevice.status, 400);
     await badDevice.body?.cancel();
 
-    // Valid config patch passes strict validator
-    const goodPatch = validateConfigPatch({
+    // Valid config patches pass strict validator on both Windows and POSIX paths
+    const goodPatchWin = validateConfigPatch({
       llamaTtsPath: "C:\\runtime\\bin\\llama-tts.exe",
       modelPath: "C:\\runtime\\models\\VoxCPM2-Q8_0.gguf",
       mmprojPath: "C:\\runtime\\models\\mmproj-VoxCPM2-BF16.gguf",
@@ -412,7 +412,14 @@ test("Localhost security hardening blocks DNS rebinding, cross-origin CSRF, and 
       defaultTemp: 1.0,
       defaultSeed: 42,
     });
-    assert.equal(goodPatch.ok, true);
+    assert.equal(goodPatchWin.ok, true);
+
+    const goodPatchPosix = validateConfigPatch({
+      llamaTtsPath: "/usr/local/bin/llama-tts",
+      modelPath: "/home/user/.tinig/runtime/models/VoxCPM2-Q8_0.gguf",
+      vkDevice: "0",
+    });
+    assert.equal(goodPatchPosix.ok, true);
   } finally {
     await srv.close();
   }

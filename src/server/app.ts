@@ -113,7 +113,7 @@ export function validateConfigPatch(
     if (err) return { ok: false, error: err };
     const trimmed = (body.llamaTtsPath as string).trim();
     if (trimmed) {
-      const base = path.basename(trimmed).toLowerCase();
+      const base = path.posix.basename(trimmed.replace(/\\/g, "/")).toLowerCase();
       if (base !== "llama-tts" && base !== "llama-tts.exe") {
         return {
           ok: false,
@@ -200,7 +200,7 @@ export function validateConfigPatch(
 }
 
 function sanitizeDownloadFilename(name: string): string {
-  const cleaned = path.basename(name).replace(/["\r\n\\\/]/g, "_").trim();
+  const cleaned = path.posix.basename(name.replace(/\\/g, "/")).replace(/["\r\n\\\/]/g, "_").trim();
   return cleaned || "tiniglabs_audio.wav";
 }
 
