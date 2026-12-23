@@ -164,8 +164,10 @@ export const VoiceLibrary: React.FC<Props> = ({
                 Voice Cast
               </h1>
               <p className="text-xs sm:text-sm text-stone-600 max-w-2xl">
-                13 synthetic Filipino voice actors cleared for monetized Facebook Reels, YouTube Shorts,
-                TikTok, podcasts, and client work, plus custom Voice Design and Cloning.
+                {voices.length} synthetic Filipino &amp; regional voice actors (Tagalog, Taglish,
+                Bisaya, Ilonggo, Ilocano &amp; Batangueño) cleared for monetized Facebook Reels,
+                YouTube Shorts, TikTok, podcasts, and client work, plus custom Voice Design and
+                Cloning.
               </p>
             </div>
 
